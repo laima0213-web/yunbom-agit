@@ -1,0 +1,1033 @@
+/* ===== 윤·봄 비밀 아지트 — app ===== */
+'use strict';
+
+/* ---------- 기본 설정 ---------- */
+var FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDKviQMHHcZiBCHKH_G8YqHWSEZj_NrE2o",
+  authDomain: "family-dashboard-782e7.firebaseapp.com",
+  databaseURL: "https://family-dashboard-782e7-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "family-dashboard-782e7",
+  storageBucket: "family-dashboard-782e7.firebasestorage.app",
+  messagingSenderId: "530235893435",
+  appId: "1:530235893435:web:a5f2030bc6310f1933eb9e"
+};
+var DB_PATH = "homes/6013b071e038aa90/agit/yunbom_agit_v1";   /* 이 잎 경로만 쓴다 */
+var FAMILY_ID = "ourhome@family.local";                       /* 암호는 코드에 없다 */
+var PIN_HASH = "e4782cfc2b471cd4e24686f692188416d8a313cccb62679dc08c348447c2507b";
+var DASH_URL = "https://laima0213-web.github.io/family-dashboard/";
+var CACHE_KEY = "agit.root.v1";
+var WHO_KEY = "agit.who.v1";
+var SEED_KEY = "agit.seed.v1";
+var SDK = {
+  app: "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js",
+  auth: "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js",
+  db: "https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"
+};
+
+var KIDS = {
+  k1: { name: '윤', base: 5, av: 'av-yun.jpg', cls: 'yun', emb: '🐰', tag: '첫째' },
+  k2: { name: '봄', base: 2, av: 'av-bom.jpg', cls: 'bom', emb: '🐶', tag: '둘째' }
+};
+var SUBJ = {
+  korean: { name: '한국사', emoji: '🏯', cls: 'korean', color: '#5E9E86' },
+  science: { name: '과학', emoji: '🔬', cls: 'science', color: '#54809F' },
+  world: { name: '세계사', emoji: '🌍', cls: 'world', color: '#7A66B5' }
+};
+var AGIT_LV = [0, 4, 10, 18, 28, 40, 54, 70, 88, 108, 130, 155];
+var AGIT_NAME = ['새싹 아지트', '나무집 아지트', '등불 아지트', '책방 아지트', '망원경 아지트', '별빛 아지트',
+                 '달빛 아지트', '무지개 아지트', '은하수 아지트', '전설 아지트', '환상 아지트', '비밀왕국 아지트'];
+var TYPE_COLOR = { '풀': '#7FC08A', '독': '#B07CC6', '불꽃': '#F08A5D', '물': '#6FA8DC', '벌레': '#A3C05B',
+  '비행': '#9BB7E0', '노말': '#C9B79C', '전기': '#E3BE4A', '땅': '#C9A06A', '바위': '#B8A47C',
+  '격투': '#D0715E', '에스퍼': '#E290B3', '고스트': '#8E7CC3', '얼음': '#7FC7CE', '드래곤': '#7D7AD6',
+  '강철': '#9AA6B2', '페어리': '#EFA8C4' };
+var DEF_COUPONS = [
+  { id: 'seed1', name: '간식 고르기권', cost: 5, emoji: '🍦' },
+  { id: 'seed2', name: '보드게임 30분', cost: 3, emoji: '🎲' },
+  { id: 'seed3', name: '만화 한 편 더', cost: 4, emoji: '📺' },
+  { id: 'seed4', name: '치킨 먹는 날', cost: 8, emoji: '🍗' },
+  { id: 'seed5', name: '늦잠 30분', cost: 6, emoji: '🛏️' }
+];
+var EMOJI_PICK = ['🍦', '🎲', '📺', '🍗', '🛏️', '🎮', '🍿', '🎨', '⚽', '🍰', '🎤', '📚'];
+
+/* ---------- 작은 도구 ---------- */
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function nf(n) { return (Number(n) || 0).toLocaleString('ko-KR'); }
+function won(n) { return nf(n) + '원'; }
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function ymd(d) { d = d || new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function ym(d) { d = d || new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1); }
+function today() { return ymd(new Date()); }
+var WD = ['일', '월', '화', '수', '목', '금', '토'];
+function dayLabel(s) {
+  if (!s) return '';
+  var p = s.split('-');
+  var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  return Number(p[1]) + '월 ' + Number(p[2]) + '일 (' + WD[dt.getDay()] + ')';
+}
+function monthLabel(s) {
+  var p = String(s).split('-');
+  return p[0] + '년 ' + Number(p[1]) + '월';
+}
+function shiftMonth(s, d) {
+  var p = String(s).split('-');
+  var dt = new Date(Number(p[0]), Number(p[1]) - 1 + d, 1);
+  return ym(dt);
+}
+function gradeOf(id) {
+  var g = KIDS[id].base + (new Date().getFullYear() - 2026);
+  if (g <= 6) return '초' + g;
+  if (g <= 9) return '중' + (g - 6);
+  return '고' + (g - 9);
+}
+function rid(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function toast(msg) {
+  var t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function () { t.classList.remove('on'); }, 2100);
+}
+function poke(id) {
+  return (window.POKE || []).filter(function (p) { return p[0] === Number(id); })[0] || null;
+}
+var spriteUrl = function (id) { return 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/' + Number(id) + '.png'; };
+var artUrl = function (id) { return 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/' + Number(id) + '.png'; };
+
+/* ---------- 상태 ---------- */
+var S = {
+  who: null, view: 'map', root: null, want: null,
+  online: false, authed: false, pending: {}, retry: 0,
+  month: ym(), quiz: { sub: 'korean', set: null, i: 0, right: 0, picked: -1, practice: false, last: null },
+  dex: { sort: 'no', box: 0 }, mom: false, booted: false
+};
+
+function normKid(k) {
+  k = k || {};
+  return {
+    money: { tx: (k.money && k.money.tx) || {} },
+    quiz: { log: (k.quiz && k.quiz.log) || {}, solved: (k.quiz && k.quiz.solved) || {} },
+    stickers: Number(k.stickers) || 0,
+    earned: Number(k.earned) || 0,
+    dex: k.dex || {},
+    tickets: k.tickets || {}
+  };
+}
+function normRoot(r) {
+  r = r || {};
+  return { k1: normKid(r.k1), k2: normKid(r.k2), coupons: r.coupons || {} };
+}
+function K() { return S.root[S.who]; }
+function kidOf(id) { return S.root[id]; }
+
+function cache() {
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify(S.root)); } catch (e) { }
+}
+function loadCache() {
+  try {
+    var raw = localStorage.getItem(CACHE_KEY);
+    if (!raw) return null;
+    return normRoot(JSON.parse(raw));
+  } catch (e) { return null; }
+}
+
+/* 잎 경로만 골라 쓰기 — 다른 가족 데이터(state·academy 등)는 절대 건드리지 않는다 */
+function setPath(obj, parts, val) {
+  var o = obj;
+  for (var i = 0; i < parts.length - 1; i++) {
+    var p = parts[i];
+    if (!o[p] || typeof o[p] !== 'object') o[p] = {};
+    o = o[p];
+  }
+  if (val === null) delete o[parts[parts.length - 1]];
+  else o[parts[parts.length - 1]] = val;
+}
+function writeMany(map) {
+  var k;
+  for (k in map) {
+    if (!Object.prototype.hasOwnProperty.call(map, k)) continue;
+    setPath(S.root, k.split('/'), map[k]);
+    S.pending[k] = map[k];
+  }
+  cache();
+  if (S.booted) render();
+  scheduleFlush(60);
+}
+function write(path, val) { var m = {}; m[path] = val; writeMany(m); }
+
+var flushTimer = null, flushing = false;
+function scheduleFlush(ms) {
+  clearTimeout(flushTimer);
+  flushTimer = setTimeout(flush, ms || 80);
+}
+function flush() {
+  if (flushing) return;
+  var keys = Object.keys(S.pending);
+  if (!keys.length) return;
+  if (!FB.ref || !FB.user) return;   /* 로그인 전에는 기기에만 쌓아 둔다 */
+  var paths = {};
+  keys.forEach(function (k) { paths[k] = S.pending[k]; });
+  flushing = true;
+  FB.ref.update(paths).then(function () {
+    flushing = false;
+    S.retry = 0;
+    keys.forEach(function (k) {
+      if (JSON.stringify(S.pending[k]) === JSON.stringify(paths[k])) delete S.pending[k];
+    });
+    if (Object.keys(S.pending).length) scheduleFlush(300);
+  }).catch(function () {
+    flushing = false;
+    S.retry++;
+    if (S.retry < 20) scheduleFlush(Math.min(30000, 1500 * S.retry));
+  });
+}
+
+/* ---------- Firebase ---------- */
+var FB = { app: null, auth: null, db: null, ref: null, user: null, tried: false };
+
+function loadScript(src) {
+  return new Promise(function (res, rej) {
+    var s = document.createElement('script');
+    s.src = src; s.async = true;
+    s.onload = function () { res(); };
+    s.onerror = function () { rej(new Error('load-fail ' + src)); };
+    document.head.appendChild(s);
+  });
+}
+function fbInit() {
+  if (FB._p) return FB._p;
+  FB._p = (async function () {
+    await loadScript(SDK.app);
+    await loadScript(SDK.auth);
+    await loadScript(SDK.db);
+    if (typeof firebase === 'undefined') throw new Error('sdk');
+    if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+    FB.auth = firebase.auth();
+    try { await FB.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch (e) { }
+    FB.user = await new Promise(function (res) {
+      var done = false;
+      var un = FB.auth.onAuthStateChanged(function (u) { if (done) return; done = true; un(); res(u || null); },
+        function () { if (done) return; done = true; res(null); });
+      setTimeout(function () { if (done) return; done = true; res(FB.auth.currentUser || null); }, 7000);
+    });
+    if (FB.user) connectDb();
+    return FB.user;
+  })().catch(function (e) { FB._p = null; throw e; });
+  return FB._p;
+}
+function connectDb() {
+  FB.db = firebase.database();
+  FB.ref = FB.db.ref(DB_PATH);
+  FB.ref.on('value', function (snap) { onRemote(snap.val()); }, function () { setOnline(false); });
+  FB.db.ref('.info/connected').on('value', function (s) { setOnline(!!(s && s.val())); });
+  setOnline(true);
+  scheduleFlush(300);
+}
+function setOnline(v) {
+  if (S.online === v) return;
+  S.online = v;
+  if (S.booted) { renderMapWarn(); if (!v) flush(); else scheduleFlush(100); }
+}
+function onRemote(val) {
+  S.root = normRoot(val);
+  Object.keys(S.pending).forEach(function (p) {
+    if (S.pending[p] === null) setPath(S.root, p.split('/'), null);
+    else setPath(S.root, p.split('/'), S.pending[p]);
+  });
+  cache();
+  if (S.booted) { render(); maybeSeedCoupons(); }
+}
+function signInFamily(pw) {
+  return fbInit().then(function () {
+    if (FB.user) return FB.user;
+    return FB.auth.signInWithEmailAndPassword(FAMILY_ID, String(pw)).then(function (cred) {
+      FB.user = cred.user || FB.auth.currentUser;
+      connectDb();
+      return FB.user;
+    });
+  });
+}
+function authMsg(e) {
+  var c = (e && e.code) || '';
+  if (c === 'auth/wrong-password' || c === 'auth/invalid-credential' || c === 'auth/invalid-login-credentials') return '가족 암호가 맞지 않아요';
+  if (c === 'auth/too-many-requests') return '잠시 뒤에 다시 해 주세요';
+  if (c === 'auth/network-request-failed') return '인터넷 연결을 확인해 주세요';
+  if ((e && e.message) === 'sdk') return '잠시 뒤 다시 시도해 주세요';
+  return '열지 못했어요 · 다시 해 주세요';
+}
+
+/* ---------- 처음 화면 ---------- */
+function showGate(mode) {
+  var g = $('#gate'), inner = $('#gateInner');
+  g.classList.add('on');
+  if (mode === 'lock') {
+    inner.innerHTML =
+      '<div class="logo">🔐</div>' +
+      '<h1>아지트 문 열기</h1>' +
+      '<p class="pick2">엄마가 가족 암호를 <b>한 번만</b> 넣어 주세요<br>다음부터는 저절로 열려요</p>' +
+      '<input class="ipt" id="pwInput" type="password" inputmode="numeric" autocomplete="current-password" placeholder="가족 암호">' +
+      '<div style="height:10px"></div>' +
+      '<button class="btn pri" style="width:100%" data-act="unlock">열기</button>' +
+      '<div style="height:8px"></div>' +
+      '<button class="btn ghost" style="width:100%" data-act="skip">이 기기에만 받아 두기</button>' +
+      '<p style="font-size:11.5px;color:#B39B88;margin-top:16px;line-height:1.7">기기에만 받아 두면 혼자 쓰는 동안은 저장되지만,<br>엄마 폰과 함께 맞춰지지는 않아요.</p>';
+    setTimeout(function () { var i = $('#pwInput'); if (i) i.focus(); }, 200);
+  } else {
+    inner.innerHTML =
+      '<div class="logo">🏰</div>' +
+      '<h1>비밀 아지트</h1>' +
+      '<p class="pick2">내 이름을 누르면 <b>내 것만</b> 보여요</p>' +
+      '<button class="kidcard yun" data-act="pick" data-who="k1">' +
+        '<img src="av-yun.jpg" alt="윤"><div style="flex:1"><div class="kn">윤</div><div class="kg">' + gradeOf('k1') + ' · ' + KIDS.k1.tag + '</div></div><span class="kgo">›</span></button>' +
+      '<button class="kidcard bom" data-act="pick" data-who="k2">' +
+        '<img src="av-bom.jpg" alt="봄"><div style="flex:1"><div class="kn">봄</div><div class="kg">' + gradeOf('k2') + ' · ' + KIDS.k2.tag + '</div></div><span class="kgo">›</span></button>' +
+      '<p style="font-size:11.5px;color:#B39B88;margin-top:14px">용돈 · 퀴즈 · 포켓몬 · 쿠폰은 서로 섞이지 않아요</p>';
+  }
+}
+function hideGate() { $('#gate').classList.remove('on'); }
+
+/* ---------- 화면 전환 ---------- */
+function go(view) {
+  if (!S.who) { showGate('pick'); return; }
+  S.view = view;
+  $$('.screen').forEach(function (s) { s.classList.remove('on'); });
+  var el = $('#view-' + view);
+  if (el) el.classList.add('on');
+  if (view === 'quiz' && !S.quiz.set) S.quiz.sub = S.quiz.sub || 'korean';
+  render();
+  window.scrollTo(0, 0);
+}
+
+function render() {
+  if (!S.booted) return;
+  $$('#tabbar button').forEach(function (b) {
+    b.classList.toggle('on', b.getAttribute('data-view') === S.view);
+  });
+  if (!S.root || !S.who) return;
+  renderMap();
+  if (S.view === 'money') renderMoney();
+  if (S.view === 'quiz') renderQuiz();
+  if (S.view === 'dex') renderDex();
+  if (S.view === 'coupons') renderCoupons();
+}
+
+/* ---------- 아지트(맵) ---------- */
+function loadInfo(k) {
+  var owned = k.dex || {}, n = 0, power = 0;
+  Object.keys(owned).forEach(function (id) { n++; power += Number(owned[id].lv) || 1; });
+  var lv = 1;
+  for (var i = 0; i < AGIT_LV.length; i++) if (power >= AGIT_LV[i]) lv = i + 1;
+  return { count: n, power: power, lv: lv, name: AGIT_NAME[lv - 1], next: AGIT_LV[lv] || null, prev: AGIT_LV[lv - 1] };
+}
+function renderMap() {
+  var k = K();
+  var info = loadInfo(k);
+  $('#mapAv').src = KIDS[S.who].av;
+  $('#mapName').textContent = KIDS[S.who].name;
+  $('#mapGrade').textContent = gradeOf(S.who);
+  $('#mapStar').textContent = k.stickers;
+  $('#mapLv').textContent = 'Lv.' + info.lv;
+  renderMapWarn();
+}
+function renderMapWarn() {
+  var box = $('#mapWarn');
+  var need = S.root && S.pending && Object.keys(S.pending).length;
+  var show = !FB.user;
+  if (!box) {
+    if (!show) { return; }
+    box = document.createElement('div');
+    box.id = 'mapWarn';
+    box.className = 'warnbar';
+    var head = $('.maphead');
+    head.insertBefore(box, head.children[1] || null);
+  }
+  if (!show) { box.remove(); return; }
+  box.innerHTML = '<span>🔒 기기에만 저장 중</span><button data-act="unlock-sheet">엄마, 열어주기</button>';
+}
+
+/* ---------- 용돈 통장 ---------- */
+function txArr(month) {
+  var tx = K().money.tx, out = [];
+  Object.keys(tx).forEach(function (id) {
+    var t = tx[id];
+    if (!t || !t.d) return;
+    if (month && String(t.d).slice(0, 7) !== month) return;
+    out.push({ id: id, d: t.d, t: t.t, p: t.p || '', m: t.m || '', a: Number(t.a) || 0, at: t.at || 0 });
+  });
+  out.sort(function (a, b) { return b.d.localeCompare(a.d) || b.at - a.at; });
+  return out;
+}
+function balanceOf() {
+  var tx = K().money.tx, bal = 0;
+  Object.keys(tx).forEach(function (id) {
+    var t = tx[id]; if (!t) return;
+    bal += (t.t === 'in' ? 1 : -1) * (Number(t.a) || 0);
+  });
+  return bal;
+}
+function renderMoney() {
+  var name = KIDS[S.who].name;
+  var month = S.month, arr = txArr(month), all = txArr(null);
+  var inc = 0, out = 0;
+  arr.forEach(function (t) { if (t.t === 'in') inc += t.a; else out += t.a; });
+  var bal = balanceOf();
+
+  $('#moneyHead').innerHTML =
+    '<div class="phead"><div><h2>🪙 용돈 통장</h2><p class="sub">' + esc(name) + '이의 통장</p></div></div>' +
+    '<div class="balcard">' +
+      '<div class="lbl">지금 잔액</div>' +
+      '<div class="amt">' + nf(bal) + '<small>원</small></div>' +
+      '<div class="mrow"><div class="mnav"><button data-act="m-prev">◀</button><b>' + monthLabel(month) + '</b><button data-act="m-next">▶</button></div></div>' +
+      '<div class="msum"><span class="in">수입 +' + nf(inc) + '</span><span class="out">지출 −' + nf(out) + '</span><span class="net">남은 돈 ' + nf(inc - out) + '</span></div>' +
+    '</div>';
+
+  var html = '';
+  if (!arr.length) {
+    html += '<div class="empty">' + monthLabel(month) + '에는 기록이 없어요.<br>아래 버튼으로 수입이나 지출을 적어 보세요!' + '</div>';
+  } else {
+    var lastDay = '';
+    arr.forEach(function (t) {
+      if (t.d !== lastDay) { html += '<div class="dayhead">' + dayLabel(t.d) + '</div>'; lastDay = t.d; }
+      var isOut = t.t !== 'in';
+      var main = isOut ? (t.p || '사용처') + ' · ' + (t.m || '내용') : (t.p || '받은 곳') + ' · ' + (t.m || '용돈');
+      html += '<button class="tx ' + (isOut ? 'out' : 'in') + '" data-act="tx-open" data-id="' + esc(t.id) + '">' +
+        '<span class="tico">' + (isOut ? '🛍️' : '🪙') + '</span>' +
+        '<span class="tmid"><span class="tmain">' + esc(main) + '</span>' +
+        '<span class="tsub">' + dayLabel(t.d) + '</span></span>' +
+        '<span class="tamt">' + (isOut ? '−' : '+') + nf(t.a) + '원</span></button>';
+    });
+  }
+  if (all.length > arr.length && month !== ym()) {
+    html += '<div style="text-align:center;margin-top:10px"><button class="btn sm ghost" data-act="m-now">이번 달로 돌아가기</button></div>';
+  }
+
+  $('#moneyBody').innerHTML = html +
+    '<div class="fabrow"><button class="btn in" data-act="m-add" data-type="in">＋ 수입</button>' +
+    '<button class="btn out" data-act="m-add" data-type="out">− 지출</button></div>';
+}
+
+function openMoneySheet(type) {
+  var isOut = type === 'out';
+  var places = isOut ? ['문구점', '편의점', '분식집', '마트', '온라인', '학교 앞'] : ['엄마', '아빠', '할머니', '할아버지', '세뱃돈'];
+  openSheet(
+    '<div class="grab"></div>' +
+    '<h3>' + (isOut ? '− 지출 적기' : '＋ 수입 적기') + '</h3>' +
+    '<p class="hint">' + (isOut ? '어디서, 뭘 샀는지 적어 주세요' : '누구에게, 왜 받았는지 적어 주세요') + '</p>' +
+    '<label class="fl">' + (isOut ? '어디서 썼어요?' : '어디서 받았어요?') + '</label>' +
+    '<input id="fPlace" class="ipt" placeholder="' + (isOut ? '예) 문구점' : '예) 엄마') + '">' +
+    '<div class="pillrow">' + places.map(function (p) { return '<button data-act="f-chip" data-v="' + p + '">' + p + '</button>'; }).join('') + '</div>' +
+    '<label class="fl">' + (isOut ? '뭘 샀어요?' : '무슨 돈이에요?') + '</label>' +
+    '<input id="fMemo" class="ipt" placeholder="' + (isOut ? '예) 샤프' : '예) 용돈') + '">' +
+    '<label class="fl">얼마였어요?</label>' +
+    '<input id="fAmt" class="ipt" inputmode="numeric" placeholder="예) 2500">' +
+    '<label class="fl">언제?</label>' +
+    '<input id="fDate" class="ipt" type="date" value="' + today() + '">' +
+    '<div class="foot"><button class="btn ghost" data-act="sheet-close">취소</button>' +
+    '<button class="btn pri" data-act="m-save" data-type="' + type + '">저장</button></div>'
+  );
+  $$('#sheet .pillrow button').forEach(function (b) {
+    b.type = 'button';
+  });
+}
+function saveTx(type) {
+  var place = ($('#fPlace') && $('#fPlace').value || '').trim();
+  var memo = ($('#fMemo') && $('#fMemo').value || '').trim();
+  var amtRaw = ($('#fAmt') && $('#fAmt').value || '').replace(/[^0-9]/g, '');
+  var date = ($('#fDate') && $('#fDate').value) || today();
+  var amt = parseInt(amtRaw, 10);
+  if (!place) { toast(type === 'out' ? '어디서 썼는지 적어 주세요' : '어디서 받았는지 적어 주세요'); return; }
+  if (!memo) { toast(type === 'out' ? '뭘 샀는지 적어 주세요' : '무슨 돈인지 적어 주세요'); return; }
+  if (!amt || amt <= 0) { toast('금액을 숫자로 적어 주세요'); return; }
+  var id = rid('t');
+  var obj = { d: date, t: type, p: place, m: memo, a: amt, at: Date.now() };
+  write(S.who + '/money/tx/' + id, obj);
+  S.month = String(date).slice(0, 7);
+  closeSheet();
+  toast(type === 'out' ? '−' + nf(amt) + '원 적었어요' : '+' + nf(amt) + '원 적었어요');
+}
+function openTxDetail(id) {
+  var t = K().money.tx[id];
+  if (!t) return;
+  var isOut = t.t !== 'in';
+  openSheet(
+    '<div class="grab"></div>' +
+    '<h3>' + (isOut ? '🛍️ 지출' : '🪙 수입') + '</h3>' +
+    '<p class="hint">' + dayLabel(t.d) + '</p>' +
+    '<div class="card" style="margin-top:8px">' +
+      '<div style="font-family:Jua;font-size:25px;color:' + (isOut ? '#D0705F' : '#3F9D74') + '">' + (isOut ? '−' : '+') + nf(t.a) + '원</div>' +
+      '<div style="margin-top:8px;font-size:14px"><b>' + esc(t.p) + '</b> · ' + esc(t.m) + '</div>' +
+    '</div>' +
+    '<div class="foot"><button class="btn warn" data-act="tx-del" data-id="' + esc(id) + '">이 기록 지우기</button>' +
+    '<button class="btn ghost" data-act="sheet-close">닫기</button></div>'
+  );
+}
+function delTx(id) {
+  var t = K().money.tx[id];
+  if (!t) { closeSheet(); return; }
+  write(S.who + '/money/tx/' + id, null);
+  closeSheet();
+  toast('기록을 지웠어요');
+}
+
+/* ---------- 퀴즈 ---------- */
+function quizDoneKey(sub) { return today() + '|' + sub; }
+function renderQuiz() {
+  var k = K();
+  var sub = S.quiz.sub;
+  var log = k.quiz.log || {};
+  var html = '<div class="phead"><div><h2>📚 오늘의 퀴즈</h2><p class="sub">' + esc(KIDS[S.who].name) + '이의 문제 · 5문제에 도전!</p></div></div>';
+  html += '<div class="subjrow">' + Object.keys(SUBJ).map(function (id) {
+    var s = SUBJ[id], done = !!log[quizDoneKey(id)];
+    return '<button class="subj ' + s.cls + (id === sub ? ' on' : '') + '" data-act="q-sub" data-sub="' + id + '">' +
+      '<span class="se">' + s.emoji + '</span><span class="sn">' + s.name + '</span>' +
+      '<span class="ss">' + (done ? '오늘 완료 ⭐' : '도전!') + '</span></button>';
+  }).join('') + '</div>';
+
+  if (!S.quiz.set) {
+    var done = !!log[quizDoneKey(sub)];
+    html += '<div class="qcard quizstart">' +
+      '<div class="big">' + SUBJ[sub].emoji + '</div>' +
+      '<h3>' + SUBJ[sub].name + ' 5문제</h3>' +
+      '<p>' + (done ? '오늘 스티커는 이미 받았어요.<br>연습으로 한 번 더 풀 수 있어요!' : '5문제 중 <b>3개 이상</b> 맞히면<br>⭐ 스티커 1개를 받아요') + '</p>' +
+      '<button class="btn pri" style="width:100%" data-act="q-start">' + (done ? '연습으로 풀기' : '시작하기') + '</button>' +
+      '</div>';
+  } else if (S.quiz.i < S.quiz.set.length) {
+    var q = S.quiz.set[S.quiz.i];
+    html += '<div class="qcard">' +
+      '<div class="progress"><i style="width:' + Math.round((S.quiz.i / S.quiz.set.length) * 100) + '%"></i></div>' +
+      '<div class="qtop"><span class="qn">' + (S.quiz.i + 1) + ' / ' + S.quiz.set.length + '</span>' +
+      '<span>' + SUBJ[sub].emoji + ' ' + SUBJ[sub].name + '</span>' +
+      (S.quiz.practice ? '<span style="margin-left:auto;color:#B39B88">연습</span>' : '') + '</div>' +
+      '<div class="qtext">' + esc(q.q) + '</div>' +
+      '<div class="opts">' + q.opts.map(function (o, i) {
+        var cls = '';
+        if (S.quiz.picked >= 0) {
+          if (o.ok) cls = ' ok';
+          else if (i === S.quiz.picked) cls = ' no';
+        }
+        return '<button class="opt' + cls + '" data-act="q-pick" data-i="' + i + '"' + (S.quiz.picked >= 0 ? ' disabled' : '') + '>' +
+          '<span class="num">' + ['①', '②', '③', '④'][i] + '</span><span>' + esc(o.t) + '</span></button>';
+      }).join('') + '</div>' +
+      (S.quiz.picked >= 0 ? '<div class="exp"><b>' + (q.opts[S.quiz.picked].ok ? '정답이에요! ' : '아쉬워요. ') + '</b>' + esc(q.e) + '</div>' : '') +
+      (S.quiz.picked >= 0 ? '<button class="btn pri" style="width:100%;margin-top:12px" data-act="q-next">' + (S.quiz.i + 1 < S.quiz.set.length ? '다음 문제' : '결과 보기') + '</button>' : '') +
+      '</div>';
+  } else {
+    var r = S.quiz.last || { right: S.quiz.right, total: S.quiz.set.length, sticker: false };
+    html += '<div class="qcard result">' +
+      '<div class="em">' + (r.right >= 3 ? '🎉' : '💪') + '</div>' +
+      '<h3>' + r.right + ' / ' + r.total + ' 문제 맞혔어요</h3>' +
+      '<div class="sc">' + (r.sticker ? '⭐ 스티커 1개를 받았어요!' : (r.practice ? '오늘 스티커는 이미 받아서 연습으로 풀었어요.' : '3개 이상 맞히면 스티커를 받을 수 있어요. 한 번 더 도전!')) + '</div>' +
+      (r.sticker ? '<button class="btn pri" style="width:100%;margin-bottom:8px" data-act="q-reward">만난 포켓몬 보기</button>' : '') +
+      '<button class="btn ghost" style="width:100%" data-act="q-again">한 번 더 풀기</button>' +
+      '</div>';
+  }
+  $('#quizBody').innerHTML = html;
+}
+function prepQ(q, idx) {
+  var opts = q.o.map(function (t, j) { return { t: t, ok: j === q.a }; });
+  for (var i = opts.length - 1; i > 0; i--) {
+    var r = Math.floor(Math.random() * (i + 1));
+    var tmp = opts[i]; opts[i] = opts[r]; opts[r] = tmp;
+  }
+  return { idx: idx, q: q.q, e: q.e, opts: opts };
+}
+function startQuiz() {
+  var sub = S.quiz.sub;
+  var k = K();
+  var solved = k.quiz.solved[sub] || {};
+  var all = QUIZ[sub].qs.map(function (q, i) { return i; });
+  all.sort(function (a, b) {
+    var d = (solved[a] || 0) - (solved[b] || 0);
+    if (d) return d;
+    return Math.random() - 0.5;
+  });
+  S.quiz.set = all.slice(0, 5).map(function (i) { return prepQ(QUIZ[sub].qs[i], i); });
+  S.quiz.i = 0; S.quiz.right = 0; S.quiz.picked = -1; S.quiz.last = null;
+  S.quiz.practice = !!k.quiz.log[quizDoneKey(sub)];
+  renderQuiz();
+}
+function pickOpt(i) {
+  if (S.quiz.picked >= 0) return;
+  var q = S.quiz.set[S.quiz.i];
+  S.quiz.picked = i;
+  if (q.opts[i].ok) S.quiz.right++;
+  renderQuiz();
+}
+function nextQ() {
+  S.quiz.i++;
+  S.quiz.picked = -1;
+  if (S.quiz.i >= S.quiz.set.length) finishQuiz();
+  else renderQuiz();
+}
+function finishQuiz() {
+  var sub = S.quiz.sub, k = K(), key = quizDoneKey(sub);
+  var total = S.quiz.set.length, right = S.quiz.right;
+  var practice = !!k.quiz.log[key];
+  var upd = {};
+  S.quiz.set.forEach(function (q) {
+    upd[S.who + '/quiz/solved/' + sub + '/' + q.idx] = (Number((k.quiz.solved[sub] || {})[q.idx]) || 0) + 1;
+  });
+  var reward = null;
+  if (!practice && right >= total - 2) {
+    var earned = k.earned + 1, stick = k.stickers + 1;
+    var pid = 1 + Math.floor(Math.random() * 151);
+    var cur = k.dex[String(pid)];
+    var lv = cur ? (Number(cur.lv) || 1) + 1 : 1;
+    var ts = Date.now();
+    upd[S.who + '/quiz/log/' + key] = right;
+    upd[S.who + '/earned'] = earned;
+    upd[S.who + '/stickers'] = stick;
+    upd[S.who + '/dex/' + pid] = { lv: lv, at: cur && cur.at ? cur.at : ts, last: ts };
+    reward = { pid: pid, lv: lv, isNew: !cur };
+  }
+  S.quiz.last = { right: right, total: total, sticker: !!reward, practice: practice, reward: reward };
+  writeMany(upd);
+  renderQuiz();
+  if (reward) setTimeout(function () { openDraw(reward); }, 420);
+}
+
+/* ---------- 포켓몬 뽑기 연출 ---------- */
+function openDraw(r) {
+  var p = poke(r.pid);
+  if (!p) return;
+  openSheet(
+    '<div class="grab"></div>' +
+    '<div class="drawbox">' +
+      '<div class="rays"><img src="' + artUrl(r.pid) + '" alt=""></div>' +
+      '<div style="margin-top:6px">' + (r.isNew ? '<span class="newtag">NEW!</span>' : '<span class="newtag" style="background:#7A66B5">레벨 업!</span>') + '</div>' +
+      '<h3>' + esc(p[1]) + '</h3>' +
+      '<p>No.' + String(r.pid).padStart(3, '0') + ' · Lv.' + r.lv + '</p>' +
+      '<div class="types" style="margin-top:8px">' + p[2].map(function (t) {
+        return '<span class="type" style="background:' + (TYPE_COLOR[t] || '#B39B88') + '">' + t + '</span>';
+      }).join('') + '</div>' +
+      '<p style="font-size:12.5px;color:#6F5947;line-height:1.6;padding:0 6px">' + esc(p[3]) + '</p>' +
+    '</div>' +
+    '<div class="foot"><button class="btn ghost" data-act="sheet-close">닫기</button>' +
+    '<button class="btn pri" data-act="draw-dex" data-id="' + r.pid + '">도감에서 보기</button></div>'
+  );
+}
+
+/* ---------- 도감 ---------- */
+function dexOrder(k) {
+  var ids = (window.POKE || []).map(function (p) { return p[0]; });
+  var dex = k.dex || {};
+  if (S.dex.sort === 'no') return ids;
+  var owned = ids.filter(function (id) { return dex[String(id)]; });
+  var none = ids.filter(function (id) { return !dex[String(id)]; });
+  if (S.dex.sort === 'new') {
+    owned.sort(function (a, b) { return (dex[a].at || 0) - (dex[b].at || 0); });
+    return owned.concat(none);
+  }
+  owned.sort(function (a, b) {
+    var d = (Number(dex[b].lv) || 1) - (Number(dex[a].lv) || 1);
+    if (d) return d;
+    return (dex[a].at || 0) - (dex[b].at || 0);
+  });
+  return owned.concat(none);
+}
+function renderDex() {
+  var k = K(), info = loadInfo(k);
+  var order = dexOrder(k), per = 30;
+  var boxes = Math.max(1, Math.ceil(order.length / per));
+  if (S.dex.box >= boxes) S.dex.box = 0;
+  var slice = order.slice(S.dex.box * per, S.dex.box * per + per);
+  var first = S.dex.box * per + 1, last = S.dex.box * per + slice.length;
+  var prog = info.next ? Math.min(100, Math.round(((info.power - info.prev) / (info.next - info.prev)) * 100)) : 100;
+
+  var html = '<div class="phead"><div><h2>⚡ 포켓몬 도감</h2><p class="sub">' + esc(KIDS[S.who].name) + '이의 1세대 도감</p></div>' +
+    '<div class="right"><button class="iconbtn" data-act="mom" aria-label="엄마 메뉴">⚙️</button></div></div>';
+
+  html += '<div class="dexstat">' +
+    '<div class="lvbadge"><div class="t">아지트 레벨</div><div class="v">Lv.' + info.lv + ' · ' + info.name + '</div>' +
+    '<div class="bar"><i style="width:' + prog + '%"></i></div>' +
+    '<div class="t" style="margin-top:4px">' + (info.next ? '다음 레벨까지 ' + (info.next - info.power) : '최고 레벨!') + '</div></div>' +
+    '<div class="dexcount"><div class="t">보유</div><div class="v">' + info.count + '/151</div></div>' +
+    '<div class="dexcount"><div class="t">스티커</div><div class="v">⭐' + k.stickers + '</div></div>' +
+    '</div>';
+
+  html += '<div class="seg" style="margin-bottom:9px">' +
+    [['no', '번호순'], ['new', '획득순'], ['lv', '레벨순']].map(function (a) {
+      return '<button class="' + (S.dex.sort === a[0] ? 'on' : '') + '" data-act="d-sort" data-sort="' + a[0] + '">' + a[1] + '</button>';
+    }).join('') + '</div>';
+
+  html += '<div class="boxbar"><button data-act="d-box" data-dir="-1">◀</button>' +
+    '<b>' + first + '~' + last + ' · ' + (S.dex.box + 1) + ' / ' + boxes + ' 박스</b>' +
+    '<button data-act="d-box" data-dir="1">▶</button></div>';
+
+  if (!info.count) {
+    html += '<div class="empty" style="background:#FFFBF3;border-radius:16px;padding:16px 12px;margin-bottom:9px;box-shadow:0 2px 8px rgba(120,88,58,.06)">' +
+      '아직 만난 포켓몬이 없어요.<br>퀴즈를 풀어 ⭐ 스티커를 모으면<br>1세대 포켓몬이 한 마리씩 나타나요!</div>';
+  }
+  html += '<div class="dexgrid">' + slice.map(function (id) {
+    var p = poke(id), o = k.dex[String(id)];
+    var lv = o ? (Number(o.lv) || 1) : 0;
+    return '<button class="cell' + (o ? '' : ' none') + '" data-act="d-open" data-id="' + id + '">' +
+      (o ? '<span class="lv">' + lv + '</span>' : '') +
+      '<img src="' + spriteUrl(id) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' +
+      '<span class="nm">' + (o ? esc(p[1]) : '???') + '</span>' +
+      '<span class="no">' + String(id).padStart(3, '0') + '</span></button>';
+  }).join('') + '</div>';
+
+  html += '<div style="text-align:center;margin-top:14px"><button class="btn sm ghost" data-act="go" data-view="quiz">📚 퀴즈 풀고 포켓몬 모으기</button></div>';
+  $('#dexBody').innerHTML = html;
+}
+function openPoke(id, onlyInfo) {
+  var p = poke(id); if (!p) return;
+  var o = K().dex[String(id)];
+  var lv = o ? (Number(o.lv) || 1) : 0;
+  var m = $('#pmodal');
+  m.innerHTML =
+    '<div class="bg" data-act="p-close"></div>' +
+    '<div class="pcard">' +
+      '<button class="pclose" data-act="p-close">✕</button>' +
+      '<img class="art" src="' + (o ? artUrl(id) : spriteUrl(id)) + '" alt="" style="' + (o ? '' : 'filter:brightness(0);opacity:.28') + '">' +
+      '<div class="pno">No.' + String(id).padStart(3, '0') + '</div>' +
+      '<div class="pnm">' + (o ? esc(p[1]) : '???') + '</div>' +
+      (o ? '<div class="plv">Lv.' + lv + '</div>' : '<div style="font-size:12.5px;color:#B39B88;margin:4px 0 8px">아직 만나지 못했어요</div>') +
+      '<div class="types">' + p[2].map(function (t) {
+        return '<span class="type" style="background:' + (TYPE_COLOR[t] || '#B39B88') + '">' + t + '</span>';
+      }).join('') + '</div>' +
+      '<div class="pdesc">' + (o ? esc(p[3]) : '퀴즈를 풀어 스티커를 모으면 이 포켓몬을 만날 수 있어요!') + '</div>' +
+      (o ? '<div class="pmeta">' + (o.n ? '' : '') + '획득한 지 ' + daysAgo(o.at) + '일째 · 최고 Lv.' + lv + '</div>' : '') +
+    '</div>';
+  m.classList.add('on');
+}
+function daysAgo(at) {
+  if (!at) return 0;
+  return Math.max(0, Math.floor((Date.now() - at) / 86400000));
+}
+
+/* ---------- 쿠폰 ---------- */
+function couponList() {
+  var c = S.root.coupons || {}, out = [];
+  Object.keys(c).forEach(function (id) {
+    var v = c[id]; if (!v) return;
+    out.push({ id: id, name: v.name || '쿠폰', cost: Number(v.cost) || 1, emoji: v.emoji || '🎟️', at: v.at || 0 });
+  });
+  out.sort(function (a, b) { return a.cost - b.cost || a.at - b.at; });
+  return out;
+}
+function renderCoupons() {
+  var k = K(), list = couponList(), name = KIDS[S.who].name;
+  var tickets = [];
+  Object.keys(k.tickets || {}).forEach(function (id) {
+    var t = k.tickets[id]; if (!t) return;
+    tickets.push({ id: id, name: t.name, emoji: t.emoji || '🎟️', cost: t.cost || 0, at: t.at || 0, used: !!t.used });
+  });
+  tickets.sort(function (a, b) { return b.at - a.at; });
+  var usable = tickets.filter(function (t) { return !t.used; });
+
+  var html = '<div class="phead"><div><h2>🎟️ 소원 쿠폰</h2><p class="sub">' + esc(name) + '이의 쿠폰함</p></div>' +
+    '<div class="right"><button class="iconbtn" data-act="mom" aria-label="엄마 메뉴">⚙️</button></div></div>';
+
+  html += '<div class="stickerbig"><span class="s1">⭐</span><div><div class="st">내 스티커</div><div class="sv">' + k.stickers + '개</div></div>' +
+    '<div class="sr">퀴즈 5문제 맞히면<br>스티커 1개!</div></div>';
+
+  html += '<div class="sec-title">엄마가 준비한 쿠폰 <small>' + list.length + '개</small></div>';
+  if (!list.length) {
+    html += '<div class="empty">아직 쿠폰이 없어요.<br>엄마가 ⚙️ 메뉴에서 쿠폰을 만들 수 있어요.</div>';
+  } else {
+    html += list.map(function (c) {
+      var can = k.stickers >= c.cost;
+      return '<div class="cp"><span class="ce">' + esc(c.emoji) + '</span>' +
+        '<div><div class="cn">' + esc(c.name) + '</div><div class="cc">⭐ 스티커 ' + c.cost + '개 필요</div></div>' +
+        '<button class="btn sm cbtn ' + (can ? 'pri' : 'ghost') + '" data-act="c-redeem" data-id="' + esc(c.id) + '"' + (can ? '' : ' disabled') + '>' +
+        (can ? '교환' : (c.cost - k.stickers) + '개 더') + '</button></div>';
+    }).join('');
+  }
+
+  html += '<div class="sec-title">내 쿠폰함 <small>' + (usable.length ? usable.length + '장 사용 가능' : '아직 없어요') + '</small></div>';
+  if (!tickets.length) {
+    html += '<div class="empty">스티커를 모아 쿠폰으로 바꿔 보세요!</div>';
+  } else {
+    html += tickets.map(function (t) {
+      return '<div class="ticket' + (t.used ? ' used' : '') + '"><span class="te">' + esc(t.emoji) + '</span>' +
+        '<div style="flex:1"><div class="tn">' + esc(t.name) + '</div><div class="td">' + dayLabel(ymd(new Date(t.at))) + ' 받음</div></div>' +
+        '<button class="btn sm ' + (t.used ? 'ghost' : 'pri') + '" data-act="c-use" data-id="' + esc(t.id) + '">' +
+        (t.used ? '사용 완료' : '사용했어요') + '</button></div>';
+    }).join('');
+  }
+  $('#couponBody').innerHTML = html;
+}
+function redeem(id) {
+  var c = couponList().filter(function (x) { return x.id === id; })[0];
+  if (!c) return;
+  var k = K();
+  if (k.stickers < c.cost) { toast('스티커가 ' + (c.cost - k.stickers) + '개 더 필요해요'); return; }
+  var tid = rid('k');
+  var upd = {};
+  upd[S.who + '/stickers'] = k.stickers - c.cost;
+  upd[S.who + '/tickets/' + tid] = { name: c.name, emoji: c.emoji, cost: c.cost, at: Date.now(), used: false };
+  writeMany(upd);
+  openSheet('<div class="grab"></div><div style="text-align:center;padding:8px 0 4px">' +
+    '<div style="font-size:52px">' + esc(c.emoji) + '</div>' +
+    '<h3>' + esc(c.name) + '</h3>' +
+    '<p class="hint">쿠폰을 받았어요! 엄마에게 보여 주세요 😊</p>' +
+    '<div class="foot"><button class="btn pri" data-act="sheet-close">좋아!</button></div></div>');
+}
+function toggleTicket(id) {
+  var t = K().tickets[id]; if (!t) return;
+  write(S.who + '/tickets/' + id + '/used', !t.used);
+  toast(!t.used ? '사용 완료로 표시했어요' : '다시 사용할 수 있게 했어요');
+}
+
+/* ---------- 엄마 메뉴 ---------- */
+function openMom() {
+  if (S.mom) { openMomMenu(); return; }
+  openSheet(
+    '<div class="grab"></div>' +
+    '<h3>👩 엄마 메뉴</h3>' +
+    '<p class="hint">엄마만 들어올 수 있어요 (숫자 4자리)</p>' +
+    '<input class="ipt" id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="엄마 비밀번호">' +
+    '<div style="height:4px"></div>' +
+    (FB.user ? '' : '<button class="btn sm ghost" style="width:100%;margin-top:6px" data-act="unlock-sheet">🔒 가족 암호로 서버 연결하기</button>') +
+    '<div class="foot"><button class="btn ghost" data-act="sheet-close">닫기</button>' +
+    '<button class="btn pri" data-act="pin-ok">들어가기</button></div>'
+  );
+  setTimeout(function () { var i = $('#pinInput'); if (i) i.focus(); }, 220);
+}
+async function checkPin() {
+  var v = ($('#pinInput') && $('#pinInput').value || '').trim();
+  var hex = '';
+  try {
+    if (window.crypto && crypto.subtle) {
+      var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v));
+      hex = Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    }
+  } catch (e) { hex = ''; }
+  var ok = hex ? (hex === PIN_HASH) : (v === atob('MDQyNw=='));
+  if (!ok) { toast('비밀번호가 맞지 않아요'); return; }
+  S.mom = true;
+  openMomMenu();
+}
+function openMomMenu() {
+  var list = couponList();
+  var yun = kidOf('k1'), bom = kidOf('k2');
+  var html = '<div class="grab"></div>' +
+    '<h3>👩 엄마 메뉴</h3>' +
+    '<p class="hint">소원 쿠폰을 만들고 지울 수 있어요</p>' +
+    '<div class="card" style="margin:8px 0 4px;display:flex;gap:10px;align-items:center;font-size:12.5px">' +
+      '<img src="av-yun.jpg" style="width:30px;height:30px;border-radius:50%;object-fit:cover"><b>윤</b> ⭐' + yun.stickers + ' · ⚡Lv.' + loadInfo(yun).lv +
+      '<span style="color:#DCD2C4">|</span>' +
+      '<img src="av-bom.jpg" style="width:30px;height:30px;border-radius:50%;object-fit:cover"><b>봄</b> ⭐' + bom.stickers + ' · ⚡Lv.' + loadInfo(bom).lv +
+    '</div>';
+
+  html += '<label class="fl">새 쿠폰 이름</label>' +
+    '<input class="ipt" id="cName" placeholder="예) 아이스크림 먹기">' +
+    '<label class="fl">필요한 스티커</label>' +
+    '<input class="ipt" id="cCost" inputmode="numeric" value="5">' +
+    '<label class="fl">그림 고르기</label>' +
+    '<div class="pillrow" id="cEmoji">' + EMOJI_PICK.map(function (e, i) {
+      return '<button data-act="c-emoji" data-e="' + e + '" style="font-size:17px;padding:5px 9px">' + e + '</button>';
+    }).join('') + '</div>' +
+    '<div style="height:10px"></div>' +
+    '<button class="btn pri" style="width:100%" data-act="mom-add">＋ 쿠폰 만들기</button>';
+
+  html += '<div class="sec-title">쿠폰 목록 <small>' + list.length + '개</small></div>';
+  if (!list.length) html += '<div class="empty">쿠폰이 없어요.</div>';
+  else html += list.map(function (c) {
+    return '<div class="cp"><span class="ce">' + esc(c.emoji) + '</span>' +
+      '<div><div class="cn">' + esc(c.name) + '</div><div class="cc">⭐ ' + c.cost + '개</div></div>' +
+      '<button class="btn sm warn cbtn" data-act="mom-del" data-id="' + esc(c.id) + '">지우기</button></div>';
+  }).join('');
+
+  html += '<div class="foot"><button class="btn ghost" data-act="sheet-close">닫기</button></div>';
+  openSheet(html);
+  S.momSel = EMOJI_PICK[0];
+  $$('#cEmoji button').forEach(function (b) {
+    if (b.getAttribute('data-e') === S.momSel) b.style.background = '#E6F4EC';
+  });
+}
+function addCoupon() {
+  var name = ($('#cName') && $('#cName').value || '').trim();
+  var cost = parseInt((($('#cCost') && $('#cCost').value) || '').replace(/[^0-9]/g, ''), 10);
+  if (!name) { toast('쿠폰 이름을 적어 주세요'); return; }
+  if (!cost || cost <= 0) { toast('필요한 스티커 수를 적어 주세요'); return; }
+  var id = rid('c');
+  var upd = {};
+  upd['coupons/' + id] = { name: name, cost: cost, emoji: S.momSel || '🎟️', at: Date.now() };
+  writeMany(upd);
+  toast('쿠폰을 만들었어요');
+  openMomMenu();
+}
+function delCoupon(id) {
+  write('coupons/' + id, null);
+  toast('쿠폰을 지웠어요');
+  openMomMenu();
+}
+function maybeSeedCoupons() {
+  if (!S.root) return;
+  var c = S.root.coupons || {};
+  if (Object.keys(c).length) return;
+  try { if (localStorage.getItem(SEED_KEY)) return; } catch (e) { }
+  var upd = {};
+  DEF_COUPONS.forEach(function (x) { upd['coupons/' + x.id] = { name: x.name, cost: x.cost, emoji: x.emoji, at: Date.now() }; });
+  try { localStorage.setItem(SEED_KEY, '1'); } catch (e) { }
+  writeMany(upd);
+}
+
+/* ---------- 시트/모달 ---------- */
+function openSheet(html) {
+  var sh = $('#sheet');
+  sh.innerHTML = html;
+  sh.classList.add('on');
+  $('#backdrop').classList.add('on');
+}
+function closeSheet() {
+  $('#sheet').classList.remove('on');
+  $('#backdrop').classList.remove('on');
+}
+function closeModal() { $('#pmodal').classList.remove('on'); }
+
+/* ---------- 이벤트 ---------- */
+document.addEventListener('click', function (ev) {
+  var el = ev.target.closest ? ev.target.closest('[data-act]') : null;
+  if (!el) return;
+  var act = el.getAttribute('data-act');
+  switch (act) {
+    case 'go': go(el.getAttribute('data-view')); break;
+    case 'family': window.open(DASH_URL, '_blank', 'noopener'); break;
+    case 'switch': showGate('pick'); break;
+    case 'pick':
+      S.who = el.getAttribute('data-who');
+      try { localStorage.setItem(WHO_KEY, S.who); } catch (e) { }
+      hideGate(); S.view = 'map'; go('map'); break;
+
+    case 'unlock': {
+      var pw = ($('#pwInput') && $('#pwInput').value) || '';
+      if (!pw) { toast('가족 암호를 넣어 주세요'); break; }
+      el.disabled = true; el.textContent = '여는 중…';
+      signInFamily(pw).then(function () {
+        S.authed = true; S.retry = 0;
+        closeSheet();
+        hideGate();
+        scheduleFlush(200);
+        toast('연결됐어요!');
+        if (!S.who) showGate('pick'); else go(S.view === 'map' ? 'map' : S.view);
+        renderMapWarn();
+      }).catch(function (e) {
+        el.disabled = false; el.textContent = '열기';
+        toast(authMsg(e));
+      });
+      break;
+    }
+    case 'skip':
+      hideGate();
+      if (!S.who) showGate('pick'); else { S.view = 'map'; go('map'); }
+      break;
+    case 'unlock-sheet':
+      openSheet('<div class="grab"></div><h3>🔒 가족 암호</h3><p class="hint">엄마가 가족 암호를 넣으면 폰끼리 함께 저장돼요</p>' +
+        '<input class="ipt" id="pwInput" type="password" inputmode="numeric" placeholder="가족 암호">' +
+        '<div class="foot"><button class="btn ghost" data-act="sheet-close">닫기</button>' +
+        '<button class="btn pri" data-act="unlock">열기</button></div>');
+      break;
+
+    case 'm-prev': S.month = shiftMonth(S.month, -1); renderMoney(); break;
+    case 'm-next': S.month = shiftMonth(S.month, 1); renderMoney(); break;
+    case 'm-now': S.month = ym(); renderMoney(); break;
+    case 'm-add': openMoneySheet(el.getAttribute('data-type')); break;
+    case 'f-chip': {
+      var inp = $('#fPlace'); if (inp) inp.value = el.getAttribute('data-v');
+      break;
+    }
+    case 'm-save': saveTx(el.getAttribute('data-type')); break;
+    case 'tx-open': openTxDetail(el.getAttribute('data-id')); break;
+    case 'tx-del': delTx(el.getAttribute('data-id')); break;
+
+    case 'q-sub':
+      if (S.quiz.set && S.quiz.i < S.quiz.set.length) { /* 문제 푸는 중이면 그대로 */ }
+      S.quiz.sub = el.getAttribute('data-sub');
+      S.quiz.set = null; S.quiz.picked = -1; S.quiz.last = null;
+      renderQuiz(); break;
+    case 'q-start': startQuiz(); break;
+    case 'q-pick': pickOpt(Number(el.getAttribute('data-i'))); break;
+    case 'q-next': nextQ(); break;
+    case 'q-again': S.quiz.set = null; S.quiz.last = null; renderQuiz(); break;
+    case 'q-reward':
+      if (S.quiz.last && S.quiz.last.reward) openDraw(S.quiz.last.reward);
+      break;
+
+    case 'd-sort': S.dex.sort = el.getAttribute('data-sort'); S.dex.box = 0; renderDex(); break;
+    case 'd-box': {
+      var dir = Number(el.getAttribute('data-dir'));
+      var boxes = Math.max(1, Math.ceil(151 / 30));
+      S.dex.box = (S.dex.box + dir + boxes) % boxes;
+      renderDex(); break;
+    }
+    case 'd-open': openPoke(Number(el.getAttribute('data-id'))); break;
+    case 'p-close': closeModal(); break;
+    case 'draw-dex':
+      closeSheet();
+      if (S.view !== 'dex') go('dex');
+      openPoke(Number(el.getAttribute('data-id')));
+      break;
+
+    case 'c-redeem': redeem(el.getAttribute('data-id')); break;
+    case 'c-use': toggleTicket(el.getAttribute('data-id')); break;
+
+    case 'mom': openMom(); break;
+    case 'pin-ok': checkPin(); break;
+    case 'mom-add': addCoupon(); break;
+    case 'mom-del': delCoupon(el.getAttribute('data-id')); break;
+    case 'c-emoji': {
+      S.momSel = el.getAttribute('data-e');
+      $$('#cEmoji button').forEach(function (b) { b.style.background = '#F7F0E6'; });
+      el.style.background = '#E6F4EC';
+      break;
+    }
+    case 'sheet-close': closeSheet(); break;
+  }
+});
+document.addEventListener('keydown', function (ev) {
+  if (ev.key !== 'Enter') return;
+  if (ev.target.id === 'pwInput') { var b = $('[data-act="unlock"]'); if (b) b.click(); }
+  if (ev.target.id === 'pinInput') { var p = $('[data-act="pin-ok"]'); if (p) p.click(); }
+});
+
+/* ---------- 시작 ---------- */
+function boot() {
+  S.who = null;
+  try { S.who = localStorage.getItem(WHO_KEY) || null; } catch (e) { }
+  if (S.who && !KIDS[S.who]) S.who = null;
+  S.root = loadCache() || normRoot({});
+  S.booted = true;
+  $('#backdrop').addEventListener('click', closeSheet);
+
+  var hadCache = !!localStorage.getItem(CACHE_KEY);
+  if (!hadCache) {
+    showGate('lock');
+  } else if (!S.who) {
+    showGate('pick');
+  } else {
+    go('map');
+  }
+  /* 서버 연결은 뒤에서 조용히 시도 */
+  fbInit().then(function (u) {
+    if (u) {
+      S.authed = true;
+      /* 이미 저장된 로그인이 있으면 암호를 다시 묻지 않는다 */
+      if ($('#gate').classList.contains('on')) {
+        if (!S.who) showGate('pick');
+        else { hideGate(); go(S.view || 'map'); }
+      }
+      renderMapWarn();
+      maybeSeedCoupons();
+    } else {
+      renderMapWarn();
+    }
+  }).catch(function () { renderMapWarn(); });
+
+  setTimeout(maybeSeedCoupons, 1500);
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () { });
+  });
+}
+boot();

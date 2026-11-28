@@ -1,0 +1,88 @@
+/* 윤·봄 비밀 아지트 — service worker */
+var V = 'agit-v1';
+var CORE = [
+  './',
+  'index.html',
+  'css/app.css',
+  'js/pokemon.js',
+  'js/quiz.js',
+  'js/app.js',
+  'manifest.json',
+  'agit-map.jpg',
+  'av-yun.jpg',
+  'av-bom.jpg',
+  'icon-192.png',
+  'icon-512.png',
+  'icon-180.png',
+  'icon-maskable-512.png',
+  'favicon-96.png'
+];
+
+self.addEventListener('install', function (e) {
+  e.waitUntil(
+    caches.open(V).then(function (c) {
+      return Promise.all(CORE.map(function (u) {
+        return c.add(new Request(u, { cache: 'reload' })).catch(function () { });
+      }));
+    }).then(function () { return self.skipWaiting(); })
+  );
+});
+
+self.addEventListener('activate', function (e) {
+  e.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.filter(function (k) { return k !== V; }).map(function (k) { return caches.delete(k); }));
+    }).then(function () { return self.clients.claim(); })
+  );
+});
+
+self.addEventListener('fetch', function (e) {
+  var req = e.request;
+  if (req.method !== 'GET') return;
+  var url = new URL(req.url);
+
+  /* 화면 요청: 새로 받고, 실패하면 캐시 */
+  if (req.mode === 'navigate') {
+    e.respondWith(
+      fetch(req).then(function (res) {
+        var copy = res.clone();
+        caches.open(V).then(function (c) { c.put('index.html', copy); });
+        return res;
+      }).catch(function () {
+        return caches.match('index.html').then(function (r) { return r || caches.match('./'); });
+      })
+    );
+    return;
+  }
+
+  /* 같은 곳 파일: 캐시 먼저, 없으면 받아서 저장 */
+  if (url.origin === location.origin) {
+    e.respondWith(
+      caches.match(req).then(function (hit) {
+        if (hit) return hit;
+        return fetch(req).then(function (res) {
+          if (res && res.status === 200) {
+            var copy = res.clone();
+            caches.open(V).then(function (c) { c.put(req, copy); });
+          }
+          return res;
+        }).catch(function () { return hit; });
+      })
+    );
+    return;
+  }
+
+  /* 포켓몬 그림·폰트 등 바깥 그림: 한 번 받으면 캐시에서 */
+  e.respondWith(
+    caches.match(req).then(function (hit) {
+      var net = fetch(req).then(function (res) {
+        if (res && res.status === 200) {
+          var copy = res.clone();
+          caches.open(V + '-ext').then(function (c) { c.put(req, copy); });
+        }
+        return res;
+      }).catch(function () { return hit; });
+      return hit || net;
+    })
+  );
+});

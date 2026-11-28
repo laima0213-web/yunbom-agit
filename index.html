@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>윤·봄 비밀 아지트</title>
+<meta name="description" content="윤·봄 남매의 비밀 아지트 — 용돈 통장, 한국사·과학·세계사 퀴즈, 1세대 포켓몬 도감, 소원 쿠폰">
+<meta name="theme-color" content="#FDF9F2">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="비밀 아지트">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon-96.png" sizes="96x96">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== 처음 화면: 윤 / 봄 선택 · 가족 암호 ===== -->
+  <div id="gate" class="gate">
+    <div class="inner" id="gateInner"></div>
+  </div>
+
+  <!-- ===== 아지트 맵 ===== -->
+  <section id="view-map" class="screen map">
+    <div class="mapbg"></div>
+    <div class="maphead">
+      <div class="maprow">
+        <button class="who" data-act="switch">
+          <img id="mapAv" src="av-yun.jpg" alt="">
+          <span class="whoname" id="mapName">윤</span>
+          <span class="whogr" id="mapGrade">초5</span>
+          <span class="whoswap">바꾸기</span>
+        </button>
+        <div class="mapchips">
+          <span class="chip">⭐ <b id="mapStar">0</b></span>
+          <span class="chip">⚡ <b id="mapLv">Lv.1</b></span>
+          <button class="iconbtn" data-act="mom" aria-label="엄마 메뉴">⚙️</button>
+        </div>
+      </div>
+      <div class="brandwrap">
+        <div class="brandsub">YUN · BOM</div>
+        <h1 class="brand"><b>윤·봄</b> 비밀 아지트</h1>
+      </div>
+    </div>
+    <div class="badges">
+      <button class="badge b1" data-act="family">
+        <span class="bi">👨‍👩‍👧‍👦</span>
+        <span class="bt">윤봄패밀리 <span class="arr">↗</span></span>
+      </button>
+      <button class="badge b2" data-act="go" data-view="money">
+        <span class="bi">🐷</span>
+        <span class="bt">내 용돈 통장</span>
+      </button>
+      <button class="badge b3" data-act="go" data-view="quiz">
+        <span class="bi">🌏</span>
+        <span class="bt two">한국사·과학·<br>세계사 퀴즈</span>
+      </button>
+      <button class="badge b4" data-act="go" data-view="dex">
+        <span class="bi">⚡</span>
+        <span class="bt two">포켓몬 도감<br>&amp; 소원 쿠폰</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== 용돈 통장 ===== -->
+  <section id="view-money" class="screen">
+    <div id="moneyHead"></div>
+    <div id="moneyBody"></div>
+  </section>
+
+  <!-- ===== 퀴즈 ===== -->
+  <section id="view-quiz" class="screen">
+    <div id="quizBody"></div>
+  </section>
+
+  <!-- ===== 포켓몬 도감 ===== -->
+  <section id="view-dex" class="screen">
+    <div id="dexBody"></div>
+  </section>
+
+  <!-- ===== 소원 쿠폰 ===== -->
+  <section id="view-coupons" class="screen">
+    <div id="couponBody"></div>
+  </section>
+
+  <nav class="tabbar" id="tabbar">
+    <button data-act="go" data-view="map"><span class="ti">🏠</span>아지트</button>
+    <button data-act="go" data-view="money"><span class="ti">🪙</span>용돈</button>
+    <button data-act="go" data-view="quiz"><span class="ti">📚</span>퀴즈</button>
+    <button data-act="go" data-view="dex"><span class="ti">⚡</span>도감</button>
+    <button data-act="go" data-view="coupons"><span class="ti">🎟️</span>쿠폰</button>
+  </nav>
+</div>
+
+<div id="backdrop" class="backdrop"></div>
+<div id="sheet" class="sheet"></div>
+<div id="pmodal" class="pmodal"></div>
+<div id="toast"></div>
+
+<script src="js/pokemon.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
