@@ -1,5 +1,5 @@
 /* 윤·봄 비밀 아지트 — service worker */
-var V = 'agit-v2';
+var V = 'agit-v3';
 var CORE = [
   './',
   'index.html',

@@ -104,7 +104,7 @@ var S = {
   who: null, view: 'map', root: null, want: null,
   online: false, authed: false, pending: {}, retry: 0,
   month: ym(), quiz: { sub: 'korean', set: null, i: 0, right: 0, picked: -1, practice: false, last: null },
-  dex: { sort: 'no', box: 0 }, mom: false, booted: false
+  dex: { sort: 'no', box: 0 }, mom: false, momSel: null, editSel: null, booted: false
 };
 
 function normKid(k) {
@@ -766,7 +766,7 @@ function openMom() {
     '<div class="grab"></div>' +
     '<h3>👩 엄마 메뉴</h3>' +
     '<p class="hint">엄마만 들어올 수 있어요 (숫자 4자리)</p>' +
-    '<input class="ipt" id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="엄마 비밀번호">' +
+    '<input class="ipt pinmask" id="pinInput" type="tel" inputmode="numeric" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" maxlength="4" placeholder="엄마 비밀번호">' +
     '<div style="height:4px"></div>' +
     (FB.user ? '' : '<button class="btn sm ghost" style="width:100%;margin-top:6px" data-act="unlock-sheet">🔒 가족 암호로 서버 연결하기</button>') +
     '<div class="foot"><button class="btn ghost" data-act="sheet-close">닫기</button>' +
@@ -793,7 +793,7 @@ function openMomMenu() {
   var yun = kidOf('k1'), bom = kidOf('k2');
   var html = '<div class="grab"></div>' +
     '<h3>👩 엄마 메뉴</h3>' +
-    '<p class="hint">소원 쿠폰을 만들고 지울 수 있어요</p>' +
+    '<p class="hint">소원 쿠폰을 만들고 · 고치고 · 지울 수 있어요</p>' +
     '<div class="card" style="margin:8px 0 4px;display:flex;gap:10px;align-items:center;font-size:12.5px">' +
       '<img src="av-yun.jpg" style="width:30px;height:30px;border-radius:50%;object-fit:cover"><b>윤</b> ⭐' + yun.stickers + ' · ⚡Lv.' + loadInfo(yun).lv +
       '<span style="color:#DCD2C4">|</span>' +
@@ -816,7 +816,9 @@ function openMomMenu() {
   else html += list.map(function (c) {
     return '<div class="cp"><span class="ce">' + esc(c.emoji) + '</span>' +
       '<div><div class="cn">' + esc(c.name) + '</div><div class="cc">⭐ ' + c.cost + '개</div></div>' +
-      '<button class="btn sm warn cbtn" data-act="mom-del" data-id="' + esc(c.id) + '">지우기</button></div>';
+      '<div class="cacts">' +
+      '<button class="btn sm ghost" data-act="mom-edit" data-id="' + esc(c.id) + '">✏️ 수정</button>' +
+      '<button class="btn sm warn" data-act="mom-del" data-id="' + esc(c.id) + '">지우기</button></div></div>';
   }).join('');
 
   html += '<div class="foot"><button class="btn ghost" data-act="sheet-close">닫기</button></div>';
@@ -836,6 +838,51 @@ function addCoupon() {
   upd['coupons/' + id] = { name: name, cost: cost, emoji: S.momSel || '🎟️', at: Date.now() };
   writeMany(upd);
   toast('쿠폰을 만들었어요');
+  openMomMenu();
+}
+function openCouponEdit(id) {
+  var c = couponList().filter(function (x) { return x.id === id; })[0];
+  if (!c) { openMomMenu(); return; }
+  S.editSel = c.emoji;
+  var picks = EMOJI_PICK.slice();
+  if (c.emoji && picks.indexOf(c.emoji) < 0) picks.unshift(c.emoji);
+  openSheet(
+    '<div class="grab"></div>' +
+    '<h3>✏️ 쿠폰 수정</h3>' +
+    '<p class="hint">이름 · 필요한 스티커 · 그림을 바꿀 수 있어요</p>' +
+    '<label class="fl">쿠폰 이름</label>' +
+    '<input class="ipt" id="eName" value="' + esc(c.name) + '" placeholder="예) 아이스크림 먹기">' +
+    '<label class="fl">필요한 스티커</label>' +
+    '<input class="ipt" id="eCost" inputmode="numeric" value="' + c.cost + '">' +
+    '<label class="fl">그림 고르기</label>' +
+    '<div class="pillrow" id="eEmoji">' + picks.map(function (e) {
+      return '<button data-act="e-emoji" data-e="' + e + '" style="font-size:17px;padding:5px 9px">' + e + '</button>';
+    }).join('') + '</div>' +
+    '<div class="foot"><button class="btn ghost" data-act="mom-back">취소</button>' +
+    '<button class="btn pri" data-act="mom-edit-save" data-id="' + esc(id) + '">저장</button></div>'
+  );
+  paintEmoji('#eEmoji', S.editSel);
+}
+function paintEmoji(sel, val) {
+  $$(sel + ' button').forEach(function (b) {
+    b.style.background = b.getAttribute('data-e') === val ? '#E6F4EC' : '#F7F0E6';
+  });
+}
+function saveCouponEdit(id) {
+  var cur = couponList().filter(function (x) { return x.id === id; })[0];
+  if (!cur) { openMomMenu(); return; }
+  var name = ($('#eName') && $('#eName').value || '').trim();
+  var cost = parseInt((($('#eCost') && $('#eCost').value) || '').replace(/[^0-9]/g, ''), 10);
+  if (!name) { toast('쿠폰 이름을 적어 주세요'); return; }
+  if (!cost || cost <= 0) { toast('필요한 스티커 수를 적어 주세요'); return; }
+  var emoji = S.editSel || cur.emoji || '🎟️';
+  var upd = {};
+  /* 잎 경로만 바꾼다 — 쿠폰의 다른 값과 아이들 쿠폰함은 그대로 */
+  upd['coupons/' + id + '/name'] = name;
+  upd['coupons/' + id + '/cost'] = cost;
+  upd['coupons/' + id + '/emoji'] = emoji;
+  writeMany(upd);
+  toast('쿠폰을 고쳤어요');
   openMomMenu();
 }
 function delCoupon(id) {
@@ -953,10 +1000,18 @@ document.addEventListener('click', function (ev) {
     case 'pin-ok': checkPin(); break;
     case 'mom-add': addCoupon(); break;
     case 'mom-del': delCoupon(el.getAttribute('data-id')); break;
+    case 'mom-edit': openCouponEdit(el.getAttribute('data-id')); break;
+    case 'mom-edit-save': saveCouponEdit(el.getAttribute('data-id')); break;
+    case 'mom-back': openMomMenu(); break;
     case 'c-emoji': {
       S.momSel = el.getAttribute('data-e');
       $$('#cEmoji button').forEach(function (b) { b.style.background = '#F7F0E6'; });
       el.style.background = '#E6F4EC';
+      break;
+    }
+    case 'e-emoji': {
+      S.editSel = el.getAttribute('data-e');
+      paintEmoji('#eEmoji', S.editSel);
       break;
     }
     case 'sheet-close': closeSheet(); break;

@@ -93,6 +93,7 @@ input,select,textarea{font-size:15px;color:var(--brown)}
 label.fl{display:block;font-size:12.5px;color:var(--brown-2);font-weight:700;margin:12px 0 5px}
 input.ipt,select.ipt,textarea.ipt{width:100%;padding:12px 13px;border-radius:13px;border:1.5px solid var(--line);background:#fff;outline:none}
 input.ipt:focus,select.ipt:focus{border-color:var(--mint)}
+input.ipt.pinmask{-webkit-text-security:disc;text-security:disc;text-align:center;letter-spacing:.25em;text-indent:.25em;font-size:19px}
 input[type=date].ipt{min-height:46px}
 .pillrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
 .pillrow button{font-size:12.5px;background:#F7F0E6;color:var(--brown-2);border-radius:999px;padding:6px 10px}
@@ -199,6 +200,8 @@ input[type=date].ipt{min-height:46px}
 .cp .cn{font-weight:700;font-size:14.5px;line-height:1.3}
 .cp .cc{font-size:11.5px;color:var(--brown-2);margin-top:1px}
 .cp .cbtn{margin-left:auto;flex:0 0 auto}
+.cp .cacts{margin-left:auto;display:flex;gap:5px;flex:0 0 auto}
+.cp .cacts .btn{padding:7px 8px;font-size:12px;border-radius:10px;white-space:nowrap}
 .cp:before{content:'';position:absolute;left:-6px;top:50%;width:12px;height:12px;border-radius:50%;background:var(--cream);transform:translateY(-50%)}
 .ticket{background:linear-gradient(150deg,#FFFDF9,#F4EEFF);border-radius:16px;padding:12px;box-shadow:var(--shadow-s);margin-bottom:8px;display:flex;align-items:center;gap:10px;border:1.5px dashed #D8CBEE}
 .ticket.used{opacity:.55;filter:grayscale(.4)}
