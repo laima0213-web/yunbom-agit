@@ -356,50 +356,41 @@ function txArr(month) {
   Object.keys(tx).forEach(function (id) {
     var t = tx[id];
     if (!t || !t.d) return;
+    if (t.t === 'in') return;                 /* 지출 전용 통장 — 예전 수입 기록은 목록에 넣지 않는다 */
     if (month && String(t.d).slice(0, 7) !== month) return;
     out.push({ id: id, d: t.d, t: t.t, p: t.p || '', m: t.m || '', a: Number(t.a) || 0, at: t.at || 0 });
   });
   out.sort(function (a, b) { return b.d.localeCompare(a.d) || b.at - a.at; });
   return out;
 }
-function balanceOf() {
-  var tx = K().money.tx, bal = 0;
-  Object.keys(tx).forEach(function (id) {
-    var t = tx[id]; if (!t) return;
-    bal += (t.t === 'in' ? 1 : -1) * (Number(t.a) || 0);
-  });
-  return bal;
-}
 function renderMoney() {
   var name = KIDS[S.who].name;
   var month = S.month, arr = txArr(month), all = txArr(null);
-  var inc = 0, out = 0;
-  arr.forEach(function (t) { if (t.t === 'in') inc += t.a; else out += t.a; });
-  var bal = balanceOf();
+  var out = 0;
+  arr.forEach(function (t) { out += t.a; });
 
   $('#moneyHead').innerHTML =
     '<div class="phead"><div><h2>🪙 용돈 통장</h2><p class="sub">' + esc(name) + '이의 통장</p></div></div>' +
     '<div class="balcard">' +
-      '<div class="lbl">지금 잔액</div>' +
-      '<div class="amt">' + nf(bal) + '<small>원</small></div>' +
-      '<div class="mrow"><div class="mnav"><button data-act="m-prev">◀</button><b>' + monthLabel(month) + '</b><button data-act="m-next">▶</button></div></div>' +
-      '<div class="msum"><span class="in">수입 +' + nf(inc) + '</span><span class="out">지출 −' + nf(out) + '</span><span class="net">남은 돈 ' + nf(inc - out) + '</span></div>' +
+      '<div class="lbl">이번 달 지출</div>' +
+      '<div class="amt">' + nf(out) + '<small>원</small></div>' +
+      '<div class="mrow"><div class="mnav"><button data-act="m-prev">◀</button><b>' + monthLabel(month) + '</b><button data-act="m-next">▶</button></div>' +
+      '<span class="mcount">기록 ' + arr.length + '건</span></div>' +
     '</div>';
 
   var html = '';
   if (!arr.length) {
-    html += '<div class="empty">' + monthLabel(month) + '에는 기록이 없어요.<br>아래 버튼으로 수입이나 지출을 적어 보세요!' + '</div>';
+    html += '<div class="empty">' + monthLabel(month) + '에는 기록이 없어요.<br>아래 버튼으로 지출을 적어 보세요!' + '</div>';
   } else {
     var lastDay = '';
     arr.forEach(function (t) {
       if (t.d !== lastDay) { html += '<div class="dayhead">' + dayLabel(t.d) + '</div>'; lastDay = t.d; }
-      var isOut = t.t !== 'in';
-      var main = isOut ? (t.p || '사용처') + ' · ' + (t.m || '내용') : (t.p || '받은 곳') + ' · ' + (t.m || '용돈');
-      html += '<button class="tx ' + (isOut ? 'out' : 'in') + '" data-act="tx-open" data-id="' + esc(t.id) + '">' +
-        '<span class="tico">' + (isOut ? '🛍️' : '🪙') + '</span>' +
+      var main = (t.p || '사용처') + ' · ' + (t.m || '내용');
+      html += '<button class="tx out" data-act="tx-open" data-id="' + esc(t.id) + '">' +
+        '<span class="tico">🛍️</span>' +
         '<span class="tmid"><span class="tmain">' + esc(main) + '</span>' +
         '<span class="tsub">' + dayLabel(t.d) + '</span></span>' +
-        '<span class="tamt">' + (isOut ? '−' : '+') + nf(t.a) + '원</span></button>';
+        '<span class="tamt">−' + nf(t.a) + '원</span></button>';
     });
   }
   if (all.length > arr.length && month !== ym()) {
@@ -407,59 +398,51 @@ function renderMoney() {
   }
 
   $('#moneyBody').innerHTML = html +
-    '<div class="fabrow"><button class="btn in" data-act="m-add" data-type="in">＋ 수입</button>' +
-    '<button class="btn out" data-act="m-add" data-type="out">− 지출</button></div>';
+    '<div class="fabrow"><button class="btn out" data-act="m-add">− 지출 적기</button></div>';
 }
 
-function openMoneySheet(type) {
-  var isOut = type === 'out';
-  var places = isOut ? ['문구점', '편의점', '분식집', '마트', '온라인', '학교 앞'] : ['엄마', '아빠', '할머니', '할아버지', '세뱃돈'];
+function openMoneySheet() {
   openSheet(
     '<div class="grab"></div>' +
-    '<h3>' + (isOut ? '− 지출 적기' : '＋ 수입 적기') + '</h3>' +
-    '<p class="hint">' + (isOut ? '어디서, 뭘 샀는지 적어 주세요' : '누구에게, 왜 받았는지 적어 주세요') + '</p>' +
-    '<label class="fl">' + (isOut ? '어디서 썼어요?' : '어디서 받았어요?') + '</label>' +
-    '<input id="fPlace" class="ipt" placeholder="' + (isOut ? '예) 문구점' : '예) 엄마') + '">' +
-    '<div class="pillrow">' + places.map(function (p) { return '<button data-act="f-chip" data-v="' + p + '">' + p + '</button>'; }).join('') + '</div>' +
-    '<label class="fl">' + (isOut ? '뭘 샀어요?' : '무슨 돈이에요?') + '</label>' +
-    '<input id="fMemo" class="ipt" placeholder="' + (isOut ? '예) 샤프' : '예) 용돈') + '">' +
+    '<h3>− 지출 적기</h3>' +
+    '<p class="hint">어디서, 뭘 샀는지 적어 주세요</p>' +
+    '<label class="fl">어디서 썼어요?</label>' +
+    '<input id="fPlace" class="ipt" placeholder="예) 문구점">' +
+    '<label class="fl">뭘 샀어요?</label>' +
+    '<input id="fMemo" class="ipt" placeholder="예) 샤프">' +
     '<label class="fl">얼마였어요?</label>' +
     '<input id="fAmt" class="ipt" inputmode="numeric" placeholder="예) 2500">' +
     '<label class="fl">언제?</label>' +
     '<input id="fDate" class="ipt" type="date" value="' + today() + '">' +
     '<div class="foot"><button class="btn ghost" data-act="sheet-close">취소</button>' +
-    '<button class="btn pri" data-act="m-save" data-type="' + type + '">저장</button></div>'
+    '<button class="btn pri" data-act="m-save">저장</button></div>'
   );
-  $$('#sheet .pillrow button').forEach(function (b) {
-    b.type = 'button';
-  });
 }
-function saveTx(type) {
+function saveTx() {
   var place = ($('#fPlace') && $('#fPlace').value || '').trim();
   var memo = ($('#fMemo') && $('#fMemo').value || '').trim();
   var amtRaw = ($('#fAmt') && $('#fAmt').value || '').replace(/[^0-9]/g, '');
   var date = ($('#fDate') && $('#fDate').value) || today();
   var amt = parseInt(amtRaw, 10);
-  if (!place) { toast(type === 'out' ? '어디서 썼는지 적어 주세요' : '어디서 받았는지 적어 주세요'); return; }
-  if (!memo) { toast(type === 'out' ? '뭘 샀는지 적어 주세요' : '무슨 돈인지 적어 주세요'); return; }
+  if (!place) { toast('어디서 썼는지 적어 주세요'); return; }
+  if (!memo) { toast('뭘 샀는지 적어 주세요'); return; }
   if (!amt || amt <= 0) { toast('금액을 숫자로 적어 주세요'); return; }
   var id = rid('t');
-  var obj = { d: date, t: type, p: place, m: memo, a: amt, at: Date.now() };
+  var obj = { d: date, t: 'out', p: place, m: memo, a: amt, at: Date.now() };
   write(S.who + '/money/tx/' + id, obj);
   S.month = String(date).slice(0, 7);
   closeSheet();
-  toast(type === 'out' ? '−' + nf(amt) + '원 적었어요' : '+' + nf(amt) + '원 적었어요');
+  toast('−' + nf(amt) + '원 적었어요');
 }
 function openTxDetail(id) {
   var t = K().money.tx[id];
   if (!t) return;
-  var isOut = t.t !== 'in';
   openSheet(
     '<div class="grab"></div>' +
-    '<h3>' + (isOut ? '🛍️ 지출' : '🪙 수입') + '</h3>' +
+    '<h3>🛍️ 지출</h3>' +
     '<p class="hint">' + dayLabel(t.d) + '</p>' +
     '<div class="card" style="margin-top:8px">' +
-      '<div style="font-family:Jua;font-size:25px;color:' + (isOut ? '#D0705F' : '#3F9D74') + '">' + (isOut ? '−' : '+') + nf(t.a) + '원</div>' +
+      '<div style="font-family:Jua;font-size:25px;color:#D0705F">−' + nf(t.a) + '원</div>' +
       '<div style="margin-top:8px;font-size:14px"><b>' + esc(t.p) + '</b> · ' + esc(t.m) + '</div>' +
     '</div>' +
     '<div class="foot"><button class="btn warn" data-act="tx-del" data-id="' + esc(id) + '">이 기록 지우기</button>' +
@@ -930,12 +913,8 @@ document.addEventListener('click', function (ev) {
     case 'm-prev': S.month = shiftMonth(S.month, -1); renderMoney(); break;
     case 'm-next': S.month = shiftMonth(S.month, 1); renderMoney(); break;
     case 'm-now': S.month = ym(); renderMoney(); break;
-    case 'm-add': openMoneySheet(el.getAttribute('data-type')); break;
-    case 'f-chip': {
-      var inp = $('#fPlace'); if (inp) inp.value = el.getAttribute('data-v');
-      break;
-    }
-    case 'm-save': saveTx(el.getAttribute('data-type')); break;
+    case 'm-add': openMoneySheet(); break;
+    case 'm-save': saveTx(); break;
     case 'tx-open': openTxDetail(el.getAttribute('data-id')); break;
     case 'tx-del': delTx(el.getAttribute('data-id')); break;
 
