@@ -33,13 +33,9 @@ var SUBJ = {
   science: { name: '과학', emoji: '🔬', cls: 'science', color: '#54809F' },
   world: { name: '세계사', emoji: '🌍', cls: 'world', color: '#7A66B5' }
 };
-var AGIT_LV = [0, 4, 10, 18, 28, 40, 54, 70, 88, 108, 130, 155];
+var AGIT_LV = [0, 3, 8, 15, 24, 34, 45, 57, 70, 84, 100, 120];   /* 12마리 x Lv.10 = 120 */
 var AGIT_NAME = ['새싹 아지트', '나무집 아지트', '등불 아지트', '책방 아지트', '망원경 아지트', '별빛 아지트',
                  '달빛 아지트', '무지개 아지트', '은하수 아지트', '전설 아지트', '환상 아지트', '비밀왕국 아지트'];
-var TYPE_COLOR = { '풀': '#7FC08A', '독': '#B07CC6', '불꽃': '#F08A5D', '물': '#6FA8DC', '벌레': '#A3C05B',
-  '비행': '#9BB7E0', '노말': '#C9B79C', '전기': '#E3BE4A', '땅': '#C9A06A', '바위': '#B8A47C',
-  '격투': '#D0715E', '에스퍼': '#E290B3', '고스트': '#8E7CC3', '얼음': '#7FC7CE', '드래곤': '#7D7AD6',
-  '강철': '#9AA6B2', '페어리': '#EFA8C4' };
 var DEF_COUPONS = [
   { id: 'seed1', name: '간식 고르기권', cost: 5, emoji: '🍦' },
   { id: 'seed2', name: '보드게임 30분', cost: 3, emoji: '🎲' },
@@ -93,11 +89,6 @@ function toast(msg) {
   clearTimeout(toast._t);
   toast._t = setTimeout(function () { t.classList.remove('on'); }, 2100);
 }
-function poke(id) {
-  return (window.POKE || []).filter(function (p) { return p[0] === Number(id); })[0] || null;
-}
-var spriteUrl = function (id) { return 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/' + Number(id) + '.png'; };
-var artUrl = function (id) { return 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/' + Number(id) + '.png'; };
 
 /* ---------- 상태 ---------- */
 var S = {
@@ -114,7 +105,8 @@ function normKid(k) {
     quiz: { log: (k.quiz && k.quiz.log) || {}, solved: (k.quiz && k.quiz.solved) || {} },
     stickers: Number(k.stickers) || 0,
     earned: Number(k.earned) || 0,
-    dex: k.dex || {},
+    dex: k.dex || {},      /* 예전 포켓몬 도감 기록 — 지우지 않고 그대로 둔다 */
+    pets: k.pets || {},    /* 🥚 아기 동물 12종 (잎 경로만 쓴다) */
     tickets: k.tickets || {}
   };
 }
@@ -286,7 +278,7 @@ function showGate(mode) {
         '<img src="av-yun.jpg" alt="윤"><div style="flex:1"><div class="kn">윤</div><div class="kg">' + gradeOf('k1') + ' · ' + KIDS.k1.tag + '</div></div><span class="kgo">›</span></button>' +
       '<button class="kidcard bom" data-act="pick" data-who="k2">' +
         '<img src="av-bom.jpg" alt="봄"><div style="flex:1"><div class="kn">봄</div><div class="kg">' + gradeOf('k2') + ' · ' + KIDS.k2.tag + '</div></div><span class="kgo">›</span></button>' +
-      '<p style="font-size:11.5px;color:#B39B88;margin-top:14px">용돈 · 퀴즈 · 포켓몬 · 쿠폰은 서로 섞이지 않아요</p>';
+      '<p style="font-size:11.5px;color:#B39B88;margin-top:14px">용돈 · 퀴즈 · 아기 동물 · 쿠폰은 서로 섞이지 않아요</p>';
   }
 }
 function hideGate() { $('#gate').classList.remove('on'); }
@@ -312,14 +304,14 @@ function render() {
   renderMap();
   if (S.view === 'money') renderMoney();
   if (S.view === 'quiz') renderQuiz();
-  if (S.view === 'dex') renderDex();
+  if (S.view === 'dex') renderPets();
   if (S.view === 'coupons') renderCoupons();
 }
 
 /* ---------- 아지트(맵) ---------- */
 function loadInfo(k) {
-  var owned = k.dex || {}, n = 0, power = 0;
-  Object.keys(owned).forEach(function (id) { n++; power += Number(owned[id].lv) || 1; });
+  var owned = k.pets || {}, n = 0, power = 0;
+  Object.keys(owned).forEach(function (id) { n++; power += petLv(owned[id]); });
   var lv = 1;
   for (var i = 0; i < AGIT_LV.length; i++) if (power >= AGIT_LV[i]) lv = i + 1;
   return { count: n, power: power, lv: lv, name: AGIT_NAME[lv - 1], next: AGIT_LV[lv] || null, prev: AGIT_LV[lv - 1] };
@@ -505,7 +497,7 @@ function renderQuiz() {
       '<div class="em">' + (r.right >= 3 ? '🎉' : '💪') + '</div>' +
       '<h3>' + r.right + ' / ' + r.total + ' 문제 맞혔어요</h3>' +
       '<div class="sc">' + (r.sticker ? '⭐ 스티커 1개를 받았어요!' : (r.practice ? '오늘 스티커는 이미 받아서 연습으로 풀었어요.' : '3개 이상 맞히면 스티커를 받을 수 있어요. 한 번 더 도전!')) + '</div>' +
-      (r.sticker ? '<button class="btn pri" style="width:100%;margin-bottom:8px" data-act="q-reward">만난 포켓몬 보기</button>' : '') +
+      (r.sticker ? '<button class="btn pri" style="width:100%;margin-bottom:8px" data-act="q-egg">🥚 알 부화하러 가기</button>' : '') +
       '<button class="btn ghost" style="width:100%" data-act="q-again">한 번 더 풀기</button>' +
       '</div>';
   }
@@ -558,131 +550,184 @@ function finishQuiz() {
   var reward = null;
   if (!practice && right >= total - 2) {
     var earned = k.earned + 1, stick = k.stickers + 1;
-    var pid = 1 + Math.floor(Math.random() * 151);
-    var cur = k.dex[String(pid)];
-    var lv = cur ? (Number(cur.lv) || 1) + 1 : 1;
-    var ts = Date.now();
     upd[S.who + '/quiz/log/' + key] = right;
     upd[S.who + '/earned'] = earned;
     upd[S.who + '/stickers'] = stick;
-    upd[S.who + '/dex/' + pid] = { lv: lv, at: cur && cur.at ? cur.at : ts, last: ts };
-    reward = { pid: pid, lv: lv, isNew: !cur };
+    reward = { sticker: true };
   }
   S.quiz.last = { right: right, total: total, sticker: !!reward, practice: practice, reward: reward };
   writeMany(upd);
   renderQuiz();
-  if (reward) setTimeout(function () { openDraw(reward); }, 420);
+  if (reward) setTimeout(openStickerGain, 420);
 }
 
-/* ---------- 포켓몬 뽑기 연출 ---------- */
-function openDraw(r) {
-  var p = poke(r.pid);
-  if (!p) return;
+/* ---------- 스티커 획득 연출 ---------- */
+function openStickerGain() {
   openSheet(
     '<div class="grab"></div>' +
-    '<div class="drawbox">' +
-      '<div class="rays"><img src="' + artUrl(r.pid) + '" alt=""></div>' +
-      '<div style="margin-top:6px">' + (r.isNew ? '<span class="newtag">NEW!</span>' : '<span class="newtag" style="background:#7A66B5">레벨 업!</span>') + '</div>' +
-      '<h3>' + esc(p[1]) + '</h3>' +
-      '<p>No.' + String(r.pid).padStart(3, '0') + ' · Lv.' + r.lv + '</p>' +
-      '<div class="types" style="margin-top:8px">' + p[2].map(function (t) {
-        return '<span class="type" style="background:' + (TYPE_COLOR[t] || '#B39B88') + '">' + t + '</span>';
-      }).join('') + '</div>' +
-      '<p style="font-size:12.5px;color:#6F5947;line-height:1.6;padding:0 6px">' + esc(p[3]) + '</p>' +
+    '<div class="hatchbox">' +
+      '<div class="starbig">⭐</div>' +
+      '<div><span class="newtag">+1</span></div>' +
+      '<h3>스티커 1개!</h3>' +
+      '<p>아지트에서 🥚 알을 부화해 보세요</p>' +
     '</div>' +
     '<div class="foot"><button class="btn ghost" data-act="sheet-close">닫기</button>' +
-    '<button class="btn pri" data-act="draw-dex" data-id="' + r.pid + '">도감에서 보기</button></div>'
+    '<button class="btn pri" data-act="q-egg">알 부화하러 가기</button></div>'
   );
 }
 
-/* ---------- 도감 ---------- */
-function dexOrder(k) {
-  var ids = (window.POKE || []).map(function (p) { return p[0]; });
-  var dex = k.dex || {};
-  if (S.dex.sort === 'no') return ids;
-  var owned = ids.filter(function (id) { return dex[String(id)]; });
-  var none = ids.filter(function (id) { return !dex[String(id)]; });
-  if (S.dex.sort === 'new') {
-    owned.sort(function (a, b) { return (dex[a].at || 0) - (dex[b].at || 0); });
-    return owned.concat(none);
-  }
-  owned.sort(function (a, b) {
-    var d = (Number(dex[b].lv) || 1) - (Number(dex[a].lv) || 1);
-    if (d) return d;
-    return (dex[a].at || 0) - (dex[b].at || 0);
-  });
-  return owned.concat(none);
+/* ---------- 아기 동물 돌봄 (서프라이즈 알 · Lv.1~10) ---------- */
+var MAX_LV = 10, FEED_FULL = 18, FEED_HAPPY = 12, PAT_HAPPY = 9;
+function petList() { return window.PETS || []; }
+function petLv(o) { return o ? Math.min(MAX_LV, Math.max(1, Number(o.lv) || 1)) : 0; }
+function petAllMax(k) {
+  var list = petList();
+  if (!list.length) return false;
+  return list.every(function (p) { return petLv(k.pets[String(p.id)]) >= MAX_LV; });
 }
-function renderDex() {
-  var k = K(), info = loadInfo(k);
-  var order = dexOrder(k), per = 30;
-  var boxes = Math.max(1, Math.ceil(order.length / per));
-  if (S.dex.box >= boxes) S.dex.box = 0;
-  var slice = order.slice(S.dex.box * per, S.dex.box * per + per);
-  var first = S.dex.box * per + 1, last = S.dex.box * per + slice.length;
+
+function renderPets() {
+  var k = K(), info = loadInfo(k), list = petList(), all = list.length, n = info.count;
+  var maxed = petAllMax(k);
   var prog = info.next ? Math.min(100, Math.round(((info.power - info.prev) / (info.next - info.prev)) * 100)) : 100;
 
-  var html = '<div class="phead"><div><h2>⚡ 포켓몬 도감</h2><p class="sub">' + esc(KIDS[S.who].name) + '이의 1세대 도감</p></div>' +
+  var html = '<div class="phead"><div><h2>🐣 아기 동물</h2><p class="sub">' + esc(KIDS[S.who].name) + '이의 서프라이즈 알 12종</p></div>' +
     '<div class="right"><button class="iconbtn" data-act="mom" aria-label="엄마 메뉴">⚙️</button></div></div>';
 
+  /* 서프라이즈 알 카드 */
+  var eggSub = maxed ? '12마리 모두 Lv.10 · 최고예요! 👑'
+    : (n >= all ? '12종을 다 모았어요 · 보너스 성장' : '스티커 1개 · 아직 없는 친구가 나와요');
+  html += '<button class="eggcard' + (k.stickers < 1 || maxed ? ' off' : '') + '" data-act="hatch">' +
+      '<span class="eggi">🥚</span>' +
+      '<span class="eggtx"><b>' + (maxed ? '모두 다 컸어요!' : '알 부화하기!') + '</b>' +
+      '<span>' + eggSub + '</span></span>' +
+      '<span class="eggcost">⭐ ' + (maxed ? '—' : '1개') + '</span></button>';
+
+  /* 아지트 레벨 · 도감 · 스티커 */
   html += '<div class="dexstat">' +
     '<div class="lvbadge"><div class="t">아지트 레벨</div><div class="v">Lv.' + info.lv + ' · ' + info.name + '</div>' +
     '<div class="bar"><i style="width:' + prog + '%"></i></div>' +
     '<div class="t" style="margin-top:4px">' + (info.next ? '다음 레벨까지 ' + (info.next - info.power) : '최고 레벨!') + '</div></div>' +
-    '<div class="dexcount"><div class="t">보유</div><div class="v">' + info.count + '/151</div></div>' +
+    '<div class="dexcount"><div class="t">도감</div><div class="v">' + n + ' / ' + all + '</div></div>' +
     '<div class="dexcount"><div class="t">스티커</div><div class="v">⭐' + k.stickers + '</div></div>' +
     '</div>';
 
-  html += '<div class="seg" style="margin-bottom:9px">' +
-    [['no', '번호순'], ['new', '획득순'], ['lv', '레벨순']].map(function (a) {
-      return '<button class="' + (S.dex.sort === a[0] ? 'on' : '') + '" data-act="d-sort" data-sort="' + a[0] + '">' + a[1] + '</button>';
-    }).join('') + '</div>';
+  html += '<div class="sec-title" style="margin-top:4px">내 아기 동물 <small>' + n + ' / ' + all + '마리</small></div>';
 
-  html += '<div class="boxbar"><button data-act="d-box" data-dir="-1">◀</button>' +
-    '<b>' + first + '~' + last + ' · ' + (S.dex.box + 1) + ' / ' + boxes + ' 박스</b>' +
-    '<button data-act="d-box" data-dir="1">▶</button></div>';
-
-  if (!info.count) {
-    html += '<div class="empty" style="background:#FFFBF3;border-radius:16px;padding:16px 12px;margin-bottom:9px;box-shadow:0 2px 8px rgba(120,88,58,.06)">' +
-      '아직 만난 포켓몬이 없어요.<br>퀴즈를 풀어 ⭐ 스티커를 모으면<br>1세대 포켓몬이 한 마리씩 나타나요!</div>';
-  }
-  html += '<div class="dexgrid">' + slice.map(function (id) {
-    var p = poke(id), o = k.dex[String(id)];
-    var lv = o ? (Number(o.lv) || 1) : 0;
-    return '<button class="cell' + (o ? '' : ' none') + '" data-act="d-open" data-id="' + id + '">' +
-      (o ? '<span class="lv">' + lv + '</span>' : '') +
-      '<img src="' + spriteUrl(id) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' +
-      '<span class="nm">' + (o ? esc(p[1]) : '???') + '</span>' +
-      '<span class="no">' + String(id).padStart(3, '0') + '</span></button>';
+  html += '<div class="petgrid">' + list.map(function (p) {
+    var o = k.pets[String(p.id)];
+    if (!o) {
+      return '<div class="petcard none">' +
+        '<div class="ph"><img src="' + p.img + '" alt=""><span class="qmark">?</span></div>' +
+        '<div class="pn">???</div>' +
+        '<div class="pnone">알에서 만나요</div></div>';
+    }
+    var lv = petLv(o);
+    var full = Math.min(100, Math.max(0, Number(o.full) || 0));
+    var happy = Math.min(100, Math.max(0, Number(o.happy) || 0));
+    return '<div class="petcard">' +
+      '<div class="ph"><img src="' + p.img + '" alt="' + esc(p.name) + '">' +
+        '<span class="plvb">Lv.' + lv + '/' + MAX_LV + '</span>' +
+        (lv >= MAX_LV ? '<span class="crown">👑</span>' : '') + '</div>' +
+      '<div class="pn">' + esc(p.name) + '</div>' +
+      '<div class="gauge full"><span class="gl">포만감</span><span class="gb"><i style="width:' + full + '%"></i></span></div>' +
+      '<div class="gauge happy"><span class="gl">행복도</span><span class="gb"><i style="width:' + happy + '%"></i></span></div>' +
+      '<div class="prow">' +
+        (lv >= MAX_LV
+          ? '<button class="btn sm ghost pbtn" disabled>👑 다 컸어요</button>'
+          : '<button class="btn sm pbtn" data-act="feed" data-id="' + p.id + '">밥 주기 🍓</button>') +
+        '<button class="btn sm ghost pbtn" data-act="pat" data-id="' + p.id + '">쓰다듬기 💛</button>' +
+      '</div></div>';
   }).join('') + '</div>';
 
-  html += '<div style="text-align:center;margin-top:14px"><button class="btn sm ghost" data-act="go" data-view="quiz">📚 퀴즈 풀고 포켓몬 모으기</button></div>';
+  html += '<p class="phint">🍓 밥 주기는 ⭐ 스티커 1개 · 💛 쓰다듬기는 무료예요</p>' +
+    '<div style="text-align:center;margin-top:10px"><button class="btn sm ghost" data-act="go" data-view="quiz">📚 퀴즈 풀고 스티커 모으기</button></div>';
+
   $('#dexBody').innerHTML = html;
 }
-function openPoke(id, onlyInfo) {
-  var p = poke(id); if (!p) return;
-  var o = K().dex[String(id)];
-  var lv = o ? (Number(o.lv) || 1) : 0;
-  var m = $('#pmodal');
-  m.innerHTML =
-    '<div class="bg" data-act="p-close"></div>' +
-    '<div class="pcard">' +
-      '<button class="pclose" data-act="p-close">✕</button>' +
-      '<img class="art" src="' + (o ? artUrl(id) : spriteUrl(id)) + '" alt="" style="' + (o ? '' : 'filter:brightness(0);opacity:.28') + '">' +
-      '<div class="pno">No.' + String(id).padStart(3, '0') + '</div>' +
-      '<div class="pnm">' + (o ? esc(p[1]) : '???') + '</div>' +
-      (o ? '<div class="plv">Lv.' + lv + '</div>' : '<div style="font-size:12.5px;color:#B39B88;margin:4px 0 8px">아직 만나지 못했어요</div>') +
-      '<div class="types">' + p[2].map(function (t) {
-        return '<span class="type" style="background:' + (TYPE_COLOR[t] || '#B39B88') + '">' + t + '</span>';
-      }).join('') + '</div>' +
-      '<div class="pdesc">' + (o ? esc(p[3]) : '퀴즈를 풀어 스티커를 모으면 이 포켓몬을 만날 수 있어요!') + '</div>' +
-      (o ? '<div class="pmeta">' + (o.n ? '' : '') + '획득한 지 ' + daysAgo(o.at) + '일째 · 최고 Lv.' + lv + '</div>' : '') +
-    '</div>';
-  m.classList.add('on');
+
+function hatchEgg() {
+  var k = K(), list = petList();
+  if (!list.length) return;
+  if (petAllMax(k)) { toast('12마리 모두 Lv.10이에요 · 최고! 👑'); return; }
+  if (k.stickers < 1) { toast('스티커가 1개 필요해요 · 퀴즈로 모아 보세요'); return; }
+  var ts = Date.now(), upd = {};
+  var missing = list.filter(function (p) { return !k.pets[String(p.id)]; });
+  upd[S.who + '/stickers'] = k.stickers - 1;
+
+  if (missing.length) {
+    var p = missing[Math.floor(Math.random() * missing.length)];
+    upd[S.who + '/pets/' + p.id] = { lv: 1, at: ts, last: ts, full: 55, happy: 60 };
+    writeMany(upd);
+    openMoment(p, 'new');
+    return;
+  }
+  /* 12종을 다 모았으면 가장 어린 친구가 한 살 더 자란다 */
+  var low = null;
+  list.forEach(function (p2) {
+    var o2 = k.pets[String(p2.id)];
+    if (petLv(o2) >= MAX_LV) return;
+    if (!low || petLv(o2) < petLv(k.pets[String(low.id)])) low = p2;
+  });
+  if (!low) { toast('12마리 모두 Lv.10이에요 · 최고! 👑'); return; }
+  var o = k.pets[String(low.id)];
+  upd[S.who + '/pets/' + low.id + '/lv'] = petLv(o) + 1;
+  upd[S.who + '/pets/' + low.id + '/full'] = Math.min(100, (Number(o.full) || 0) + FEED_FULL);
+  upd[S.who + '/pets/' + low.id + '/happy'] = Math.min(100, (Number(o.happy) || 0) + FEED_HAPPY);
+  upd[S.who + '/pets/' + low.id + '/last'] = ts;
+  writeMany(upd);
+  openMoment(low, 'bonus');
 }
-function daysAgo(at) {
-  if (!at) return 0;
-  return Math.max(0, Math.floor((Date.now() - at) / 86400000));
+
+function feedPet(id) {
+  var k = K(), o = k.pets[String(id)];
+  if (!o) return;
+  var p = petList().filter(function (x) { return x.id === Number(id); })[0];
+  if (!p) return;
+  var lv = petLv(o);
+  if (lv >= MAX_LV) { toast(p.name + '는 이미 Lv.10 · 왕관을 썼어요 👑'); return; }
+  if (k.stickers < 1) { toast('스티커가 1개 필요해요 · 퀴즈로 모아 보세요'); return; }
+  var upd = {};
+  upd[S.who + '/stickers'] = k.stickers - 1;
+  upd[S.who + '/pets/' + id + '/lv'] = lv + 1;
+  upd[S.who + '/pets/' + id + '/full'] = Math.min(100, (Number(o.full) || 0) + FEED_FULL);
+  upd[S.who + '/pets/' + id + '/happy'] = Math.min(100, (Number(o.happy) || 0) + FEED_HAPPY);
+  upd[S.who + '/pets/' + id + '/last'] = Date.now();
+  writeMany(upd);
+  if (lv + 1 >= MAX_LV) openMoment(p, 'crown');
+  else toast('🍓 ' + p.name + '가 Lv.' + (lv + 1) + '이 됐어요!');
+}
+
+function patPet(id) {
+  var k = K(), o = k.pets[String(id)];
+  if (!o) return;
+  var p = petList().filter(function (x) { return x.id === Number(id); })[0];
+  if (!p) return;
+  var happy = Math.min(100, Math.max(0, Number(o.happy) || 0));
+  var upd = {};
+  upd[S.who + '/pets/' + id + '/happy'] = Math.min(100, happy + PAT_HAPPY);
+  upd[S.who + '/pets/' + id + '/last'] = Date.now();
+  writeMany(upd);
+  toast(happy >= 100 ? '💛 ' + p.name + '는 이미 아주 행복해요' : '💛 ' + p.name + '가 행복해해요');
+}
+
+function openMoment(p, mode) {
+  var k = K(), lv = petLv(k.pets[String(p.id)]);
+  var tag = mode === 'new' ? 'NEW!' : (mode === 'crown' ? '👑 Lv.10' : '🎉 보너스 성장');
+  var line = mode === 'new' ? '알에서 나왔어요! Lv.1/' + MAX_LV
+    : (mode === 'crown' ? 'Lv.' + MAX_LV + ' 달성 · 왕관을 썼어요!'
+      : '12종을 다 모았어요! ' + p.name + '가 한 살 더 컸어요 · Lv.' + lv + '/' + MAX_LV);
+  openSheet(
+    '<div class="grab"></div>' +
+    '<div class="hatchbox">' +
+      '<div class="hatchimg"><img src="' + p.img + '" alt=""></div>' +
+      '<div><span class="newtag">' + tag + '</span></div>' +
+      '<h3>' + esc(p.name) + '</h3>' +
+      '<p>' + line + '</p>' +
+      '<div class="hdesc">' + esc(p.desc) + '</div>' +
+    '</div>' +
+    '<div class="foot"><button class="btn pri" data-act="sheet-close">좋아!</button></div>'
+  );
 }
 
 /* ---------- 쿠폰 ---------- */
@@ -974,24 +1019,14 @@ document.addEventListener('click', function (ev) {
     case 'q-pick': pickOpt(Number(el.getAttribute('data-i'))); break;
     case 'q-next': nextQ(); break;
     case 'q-again': S.quiz.set = null; S.quiz.last = null; renderQuiz(); break;
-    case 'q-reward':
-      if (S.quiz.last && S.quiz.last.reward) openDraw(S.quiz.last.reward);
-      break;
-
-    case 'd-sort': S.dex.sort = el.getAttribute('data-sort'); S.dex.box = 0; renderDex(); break;
-    case 'd-box': {
-      var dir = Number(el.getAttribute('data-dir'));
-      var boxes = Math.max(1, Math.ceil(151 / 30));
-      S.dex.box = (S.dex.box + dir + boxes) % boxes;
-      renderDex(); break;
-    }
-    case 'd-open': openPoke(Number(el.getAttribute('data-id'))); break;
-    case 'p-close': closeModal(); break;
-    case 'draw-dex':
+    case 'q-egg':
       closeSheet();
       if (S.view !== 'dex') go('dex');
-      openPoke(Number(el.getAttribute('data-id')));
       break;
+
+    case 'hatch': hatchEgg(); break;
+    case 'feed': feedPet(el.getAttribute('data-id')); break;
+    case 'pat': patPet(el.getAttribute('data-id')); break;
 
     case 'c-redeem': redeem(el.getAttribute('data-id')); break;
     case 'c-use': toggleTicket(el.getAttribute('data-id')); break;

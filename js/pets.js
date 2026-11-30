@@ -1,0 +1,27 @@
+/* 🥚 서프라이즈 알 — 실사 느낌 아기 동물 12종 (강아지 4 · 고양이 4 · 토끼 4) */
+window.PETS = [
+  { id: 1,  name: '비글',       kind: '강아지', emoji: '🐶', img: 'pets/01-beagle.jpg',
+    desc: '코가 아주 좋은 강아지예요. 냄새를 맡으며 신나게 뛰어다녀요.' },
+  { id: 2,  name: '말티즈',     kind: '강아지', emoji: '🐶', img: 'pets/02-maltese.jpg',
+    desc: '하얀 털이 솜사탕 같아요. 사람 품에 안기는 걸 제일 좋아해요.' },
+  { id: 3,  name: '초코 시츄',  kind: '강아지', emoji: '🐶', img: 'pets/03-shih-tzu.jpg',
+    desc: '초콜릿색 털에 눈이 동글동글해요. 조용하고 다정한 친구예요.' },
+  { id: 4,  name: '크림 푸들',  kind: '강아지', emoji: '🐶', img: 'pets/04-poodle.jpg',
+    desc: '곱슬곱슬 크림색 털이에요. 공놀이를 아주 좋아해요.' },
+  { id: 5,  name: '치즈 태비',  kind: '고양이', emoji: '🐱', img: 'pets/05-cheese-tabby.jpg',
+    desc: '치즈색 줄무늬 고양이예요. 햇볕 아래 낮잠이 제일 좋아요.' },
+  { id: 6,  name: '고등어 태비', kind: '고양이', emoji: '🐱', img: 'pets/06-grey-tabby.jpg',
+    desc: '회색 줄무늬가 멋져요. 호기심이 많아 이곳저곳 살펴봐요.' },
+  { id: 7,  name: '랙돌',       kind: '고양이', emoji: '🐱', img: 'pets/07-ragdoll.jpg',
+    desc: '파란 눈에 크림색 털이에요. 안아 주면 몸에 힘을 쭉 빼요.' },
+  { id: 8,  name: '삼색냥',     kind: '고양이', emoji: '🐱', img: 'pets/08-calico.jpg',
+    desc: '흰색·주황·검정이 섞인 행운의 고양이예요. 만지면 복이 와요.' },
+  { id: 9,  name: '하얀 토끼',  kind: '토끼',   emoji: '🐰', img: 'pets/09-white-rabbit.jpg',
+    desc: '눈처럼 하얀 토끼예요. 당근을 오독오독 아주 잘 먹어요.' },
+  { id: 10, name: '롭이어',     kind: '토끼',   emoji: '🐰', img: 'pets/10-lop.jpg',
+    desc: '축 처진 긴 귀가 매력이에요. 포근하게 안겨 주는 걸 좋아해요.' },
+  { id: 11, name: '회색 드워프', kind: '토끼',  emoji: '🐰', img: 'pets/11-grey-dwarf.jpg',
+    desc: '작고 동그란 회색 토끼예요. 깡충깡충 뛰어다녀요.' },
+  { id: 12, name: '라이언헤드', kind: '토끼',   emoji: '🐰', img: 'pets/12-lionhead.jpg',
+    desc: '갈색 갈기가 사자 같아요. 수염이 아주 길어요.' }
+];

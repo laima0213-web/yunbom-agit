@@ -1,10 +1,10 @@
 /* 윤·봄 비밀 아지트 — service worker */
-var V = 'agit-v3';
+var V = 'agit-v4';
 var CORE = [
   './',
   'index.html',
   'css/app.css',
-  'js/pokemon.js',
+  'js/pets.js',
   'js/quiz.js',
   'js/app.js',
   'manifest.json',
@@ -15,7 +15,19 @@ var CORE = [
   'icon-512.png',
   'icon-180.png',
   'icon-maskable-512.png',
-  'favicon-96.png'
+  'favicon-96.png',
+  'pets/01-beagle.jpg',
+  'pets/02-maltese.jpg',
+  'pets/03-shih-tzu.jpg',
+  'pets/04-poodle.jpg',
+  'pets/05-cheese-tabby.jpg',
+  'pets/06-grey-tabby.jpg',
+  'pets/07-ragdoll.jpg',
+  'pets/08-calico.jpg',
+  'pets/09-white-rabbit.jpg',
+  'pets/10-lop.jpg',
+  'pets/11-grey-dwarf.jpg',
+  'pets/12-lionhead.jpg'
 ];
 
 self.addEventListener('install', function (e) {
