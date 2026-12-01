@@ -1,11 +1,12 @@
 /* 윤·봄 비밀 아지트 — service worker */
-var V = 'agit-v5';
+var V = 'agit-v6';
 var CORE = [
   './',
   'index.html',
   'css/app.css',
   'js/pets.js',
   'js/quiz.js',
+  'js/cafe.js',
   'js/app.js',
   'manifest.json',
   'agit-map.jpg',
@@ -27,7 +28,16 @@ var CORE = [
   'pets/09-white-rabbit.jpg',
   'pets/10-lop.jpg',
   'pets/11-grey-dwarf.jpg',
-  'pets/12-lionhead.jpg'
+  'pets/12-lionhead.jpg',
+  'cafe/counter-bg.jpg',
+  'cafe/cat-1.png',
+  'cafe/cat-2.png',
+  'cafe/cat-3.png',
+  'cafe/cat-4.png',
+  'cafe/dog-1.png',
+  'cafe/dog-2.png',
+  'cafe/dog-3.png',
+  'cafe/dog-4.png'
 ];
 
 self.addEventListener('install', function (e) {

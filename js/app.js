@@ -109,6 +109,7 @@ function normKid(k) {
     earned: Number(k.earned) || 0,
     dex: k.dex || {},      /* 예전 포켓몬 도감 기록 — 지우지 않고 그대로 둔다 */
     pets: k.pets || {},    /* 🥚 아기 동물 12종 (잎 경로만 쓴다) */
+    cafe: k.cafe || {},    /* ☕ 별빛 냥멍 카페 (잎 경로만 쓴다) */
     tickets: k.tickets || {}
   };
 }
@@ -281,7 +282,7 @@ function showGate(mode) {
         '<img src="av-yun.jpg" alt="윤"><div style="flex:1"><div class="kn">윤</div><div class="kg">' + gradeOf('k1') + ' · ' + KIDS.k1.tag + '</div></div><span class="kgo">›</span></button>' +
       '<button class="kidcard bom" data-act="pick" data-who="k2">' +
         '<img src="av-bom.jpg" alt="봄"><div style="flex:1"><div class="kn">봄</div><div class="kg">' + gradeOf('k2') + ' · ' + KIDS.k2.tag + '</div></div><span class="kgo">›</span></button>' +
-      '<p style="font-size:11.5px;color:#B39B88;margin-top:14px">용돈 · 퀴즈 · 아기 동물 · 쿠폰은 서로 섞이지 않아요</p>';
+      '<p style="font-size:11.5px;color:#B39B88;margin-top:14px">용돈 · 퀴즈 · 카페 · 쿠폰은 서로 섞이지 않아요</p>';
   }
   /* 이미 아지트를 쓰던 중에 '바꾸기'로 연 이름 화면이면 뒤로가기로 닫을 수 있게 한 층 */
   if (!was && S.who && !LAYER.gate) { LAYER.gate = true; histPush('gate'); }
@@ -320,21 +321,34 @@ function render() {
   $$('#tabbar button').forEach(function (b) {
     b.classList.toggle('on', b.getAttribute('data-view') === S.view);
   });
+  var tb = $('#tabbar');
+  if (tb) tb.classList.toggle('dark', S.view === 'cafe');
   if (!S.root || !S.who) return;
   renderMap();
   if (S.view === 'money') renderMoney();
   if (S.view === 'quiz') renderQuiz();
-  if (S.view === 'dex') renderPets();
+  if (S.view === 'dex' && $('#dexBody')) renderPets();
+  if (S.view === 'cafe') renderCafe();
   if (S.view === 'coupons') renderCoupons();
+}
+function renderCafe() {
+  if (window.CAFE) window.CAFE.enter();
 }
 
 /* ---------- 아지트(맵) ---------- */
 function loadInfo(k) {
   var owned = k.pets || {}, n = 0, power = 0;
   Object.keys(owned).forEach(function (id) { n++; power += petLv(owned[id]); });
+  /* ☕ 카페 알바생 레벨도 아지트 힘에 더한다 */
+  if (window.CAFE) { try { power += CAFE.power(); } catch (e) { } }
   var lv = 1;
   for (var i = 0; i < AGIT_LV.length; i++) if (power >= AGIT_LV[i]) lv = i + 1;
   return { count: n, power: power, lv: lv, name: AGIT_NAME[lv - 1], next: AGIT_LV[lv] || null, prev: AGIT_LV[lv - 1] };
+}
+function gemVal(k) {
+  var c = k && k.cafe;
+  if (c && typeof c.gem !== 'undefined' && c.gem !== null) return Number(c.gem) || 0;
+  return 200;
 }
 function renderMap() {
   var k = K();
@@ -516,8 +530,8 @@ function renderQuiz() {
     html += '<div class="qcard result">' +
       '<div class="em">' + (r.right >= 3 ? '🎉' : '💪') + '</div>' +
       '<h3>' + r.right + ' / ' + r.total + ' 문제 맞혔어요</h3>' +
-      '<div class="sc">' + (r.sticker ? '⭐ 스티커 1개를 받았어요!' : (r.practice ? '오늘 스티커는 이미 받아서 연습으로 풀었어요.' : '3개 이상 맞히면 스티커를 받을 수 있어요. 한 번 더 도전!')) + '</div>' +
-      (r.sticker ? '<button class="btn pri" style="width:100%;margin-bottom:8px" data-act="q-egg">🥚 알 부화하러 가기</button>' : '') +
+      '<div class="sc">' + (r.sticker ? '⭐ 스티커 1개 + 💎 보석 40을 받았어요!' : (r.practice ? '오늘 스티커는 이미 받아서 연습으로 풀었어요.' : '3개 이상 맞히면 스티커와 보석을 받을 수 있어요. 한 번 더 도전!')) + '</div>' +
+      (r.sticker ? '<button class="btn pri" style="width:100%;margin-bottom:8px" data-act="q-cafe">☕ 별빛 냥멍 카페 가기</button>' : '') +
       '<button class="btn ghost" style="width:100%" data-act="q-again">한 번 더 풀기</button>' +
       '</div>';
   }
@@ -573,10 +587,12 @@ function finishQuiz() {
     upd[S.who + '/quiz/log/' + key] = right;
     upd[S.who + '/earned'] = earned;
     upd[S.who + '/stickers'] = stick;
-    reward = { sticker: true };
+    reward = { sticker: true, gem: 40 };
   }
   S.quiz.last = { right: right, total: total, sticker: !!reward, practice: practice, reward: reward };
   writeMany(upd);
+  /* ☕ 카페 보석 +40 — 퀴즈를 통과하면 카페가 자란다 */
+  if (reward && window.CAFE) { try { CAFE.award(40); } catch (e) { } }
   renderQuiz();
   if (reward) setTimeout(openStickerGain, 420);
 }
@@ -589,10 +605,10 @@ function openStickerGain() {
       '<div class="starbig">⭐</div>' +
       '<div><span class="newtag">+1</span></div>' +
       '<h3>스티커 1개!</h3>' +
-      '<p>아지트에서 🥚 알을 부화해 보세요</p>' +
+      '<p>💎 보석 40도 함께 받았어요<br>별빛 냥멍 카페에서 간식을 주세요</p>' +
     '</div>' +
     '<div class="foot"><button class="btn ghost" data-act="sheet-close">닫기</button>' +
-    '<button class="btn pri" data-act="q-egg">알 부화하러 가기</button></div>'
+    '<button class="btn pri" data-act="q-cafe">☕ 카페 가보기</button></div>'
   );
 }
 
@@ -860,9 +876,9 @@ function openMomMenu() {
     '<h3>👩 엄마 메뉴</h3>' +
     '<p class="hint">소원 쿠폰을 만들고 · 고치고 · 지울 수 있어요</p>' +
     '<div class="card" style="margin:8px 0 4px;display:flex;gap:10px;align-items:center;font-size:12.5px">' +
-      '<img src="av-yun.jpg" style="width:30px;height:30px;border-radius:50%;object-fit:cover"><b>윤</b> ⭐' + yun.stickers + ' · ⚡Lv.' + loadInfo(yun).lv +
+      '<img src="av-yun.jpg" style="width:30px;height:30px;border-radius:50%;object-fit:cover"><b>윤</b> ⭐' + yun.stickers + ' · ⚡Lv.' + loadInfo(yun).lv + ' · 💎' + gemVal(yun) +
       '<span style="color:#DCD2C4">|</span>' +
-      '<img src="av-bom.jpg" style="width:30px;height:30px;border-radius:50%;object-fit:cover"><b>봄</b> ⭐' + bom.stickers + ' · ⚡Lv.' + loadInfo(bom).lv +
+      '<img src="av-bom.jpg" style="width:30px;height:30px;border-radius:50%;object-fit:cover"><b>봄</b> ⭐' + bom.stickers + ' · ⚡Lv.' + loadInfo(bom).lv + ' · 💎' + gemVal(bom) +
     '</div>';
 
   html += '<label class="fl">새 쿠폰 이름</label>' +
@@ -1105,9 +1121,13 @@ document.addEventListener('click', function (ev) {
     case 'q-pick': pickOpt(Number(el.getAttribute('data-i'))); break;
     case 'q-next': nextQ(); break;
     case 'q-again': S.quiz.set = null; S.quiz.last = null; renderQuiz(); break;
+    case 'q-cafe':
+      closeSheet();
+      if (S.view !== 'cafe') go('cafe');
+      break;
     case 'q-egg':
       closeSheet();
-      if (S.view !== 'dex') go('dex');
+      if (S.view !== 'cafe') go('cafe');
       break;
 
     case 'hatch': hatchEgg(); break;

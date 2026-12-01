@@ -361,3 +361,125 @@ body.appon{overflow:hidden}
   .cell img{width:38px;height:38px}
   .cell{min-height:66px}
 }
+
+/* ===== ☕ 별빛 냥멍 카페 ===== */
+.screen.cafe{background:#0B1020;padding:0 0 100px;min-height:100vh;color:#EDE4D6}
+.cf-root{padding:0 0 8px}
+.cf-top{display:flex;align-items:center;gap:5px;padding:10px 12px 8px}
+.cf-pill{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(180deg,#1B2340,#141A2E);
+  border:1px solid #2C3557;border-radius:999px;padding:6px 10px;font-size:11.5px;color:#B9C0D8;
+  box-shadow:0 3px 10px rgba(0,0,0,.35);white-space:nowrap}
+.cf-pill b{font-family:'Jua';font-weight:400;font-size:13.5px;color:#F7E3B4}
+.cf-topbtns{margin-left:auto;display:flex;gap:5px}
+.cf-ico{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:14px;
+  background:#1B2340;border:1px solid #2C3557;color:#D8DCEA}
+.cf-ico:active{transform:scale(.94)}
+
+.cf-stage{position:relative;margin:0 8px;border-radius:18px;overflow:hidden;aspect-ratio:3/2;
+  background:#0E1526 url('../cafe/counter-bg.jpg') center 34%/cover no-repeat;
+  border:1px solid #2A3352;box-shadow:0 10px 24px rgba(0,0,0,.5);cursor:pointer;
+  transition:box-shadow .2s,border-color .2s}
+.cf-stage:active{filter:brightness(1.06)}
+.cf-stage.fever{border-color:#FFC46B;box-shadow:0 0 0 1px #FFC46B,0 0 26px rgba(255,170,60,.5)}
+.cf-stage.fever:after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle at 50% 110%,rgba(255,200,110,.30),rgba(255,200,110,0) 62%);
+  animation:cfGlow .9s ease-in-out infinite alternate}
+@keyframes cfGlow{from{opacity:.35}to{opacity:.9}}
+
+.cf-actors{position:absolute;left:3%;right:3%;bottom:15%;display:flex;justify-content:center;gap:6px;align-items:flex-end;z-index:2}
+.cf-actor{width:21.5%;position:relative;text-align:center}
+.cf-actor img{width:100%;display:block;
+  -webkit-mask-image:radial-gradient(closest-side at 50% 44%,#000 58%,rgba(0,0,0,.72) 76%,rgba(0,0,0,0) 100%);
+  mask-image:radial-gradient(closest-side at 50% 44%,#000 58%,rgba(0,0,0,.72) 76%,rgba(0,0,0,0) 100%)}
+.cf-nametag{position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);
+  background:rgba(16,22,40,.92);border:1px solid #46527E;color:#F3D9A6;font-size:9.5px;
+  padding:1px 6px;border-radius:999px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.cf-bubble{position:absolute;left:50%;bottom:92%;transform:translateX(-50%) translateY(6px);
+  background:#FFF6E2;color:#5B3E22;font-size:10px;line-height:1.22;padding:2px 7px;border-radius:9px;
+  width:max-content;max-width:94px;text-align:center;opacity:0;pointer-events:none;z-index:4;
+  transition:opacity .18s,transform .18s;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.cf-bubble.on{opacity:1;transform:translateX(-50%) translateY(-4px)}
+.cf-empty-stage{color:#EADFC8;font-size:11.5px;text-align:center;line-height:1.6;
+  background:rgba(10,15,28,.6);border-radius:14px;padding:10px 14px}
+.cf-tapcare{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font-size:10px;
+  color:#FFDCA8;opacity:.85;z-index:3;text-shadow:0 1px 4px #000;pointer-events:none}
+
+.cf-fever{position:absolute;right:5px;top:8px;bottom:10px;width:26px;display:flex;flex-direction:column;
+  align-items:center;gap:4px;z-index:3;pointer-events:none}
+.cf-fever-lbl{writing-mode:vertical-rl;font-size:9.5px;color:#FFD98A;letter-spacing:.08em;
+  text-shadow:0 1px 4px #000;line-height:1.1}
+.cf-gauge{flex:1;width:13px;border-radius:99px;background:rgba(8,12,24,.8);border:1px solid #FFB84D;
+  overflow:hidden;display:flex;align-items:flex-end}
+.cf-gauge i{display:block;width:100%;height:0;background:linear-gradient(180deg,#FFE79B,#FF9E3D);
+  transition:height .12s linear;box-shadow:0 0 10px #FFB84D}
+.cf-stage.fever .cf-gauge i{background:linear-gradient(180deg,#FFC2F7,#FF6BD1)}
+.cf-paw{font-size:12px;line-height:1}
+
+.cf-float{position:absolute;font-family:'Jua';font-size:13px;color:#FFD98A;font-weight:700;
+  pointer-events:none;z-index:6;text-shadow:0 1px 4px rgba(0,0,0,.7);animation:cfFloat .9s ease-out forwards}
+@keyframes cfFloat{0%{opacity:0;transform:translateY(2px) scale(.85)}
+  22%{opacity:1;transform:translateY(-6px) scale(1.05)}
+  100%{opacity:0;transform:translateY(-30px) scale(.95)}}
+
+.cf-body{padding:0 10px}
+.cf-sechead{display:flex;align-items:center;gap:6px;margin:14px 2px 8px;color:#F2E4CC;font-family:'Jua';font-size:14px}
+.cf-sechead small{margin-left:auto;font-family:'Jua';font-size:11px;color:#8E97B4}
+
+.cf-slots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cf-slot{position:relative;background:linear-gradient(180deg,#1A2138,#141A2C);border:1px solid #38436B;
+  border-radius:16px;padding:9px 8px 9px;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+.cf-slot.lock{background:repeating-linear-gradient(45deg,#141A2C,#141A2C 7px,#171E33 7px,#171E33 14px);
+  border-style:dashed;border-color:#39445F}
+.cf-num{position:absolute;left:7px;top:7px;width:19px;height:19px;border-radius:50%;background:#F2C879;
+  color:#3A2A16;font-size:11px;display:grid;place-items:center;font-weight:700}
+.cf-smini{position:absolute;right:7px;top:6px;width:20px;height:20px;border-radius:50%;background:#232C48;
+  border:1px solid #46527E;font-size:10px;display:grid;place-items:center;color:#C8D0E6}
+.cf-simg{width:66px;height:66px;border-radius:16px;display:block;margin:3px auto 4px;background:#0C1222;object-fit:cover}
+.cf-lockbox{width:66px;height:66px;border-radius:16px;display:grid;place-items:center;font-size:26px;
+  margin:3px auto 4px;background:rgba(12,18,34,.6);border:1px dashed #3B4767}
+.cf-sname{text-align:center;font-size:13px;color:#F6EBD8;font-family:'Jua';line-height:1.3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cf-sstat{display:flex;justify-content:center;gap:8px;font-size:10.5px;color:#A9B2CE;margin-top:2px}
+.cf-sbar{height:4px;border-radius:99px;background:#0B1120;overflow:hidden;margin:6px 2px 0}
+.cf-sbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#FFD27A,#FF9E3D)}
+.cf-btn{width:100%;margin-top:6px;border-radius:11px;padding:7px 4px;font-size:12px;font-family:'Jua';
+  background:linear-gradient(180deg,#F3C87C,#E2A44E);color:#3A2A12;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.cf-btn.ghost{background:#222B45;color:#C6CEE6;border:1px solid #39456B;box-shadow:none}
+.cf-btn:disabled{opacity:.45}
+.cf-btn:active{transform:scale(.97)}
+
+.cf-friends{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;-webkit-overflow-scrolling:touch}
+.cf-friend{position:relative;flex:0 0 104px;background:linear-gradient(180deg,#1A2138,#141A2C);
+  border:1px solid #333D60;border-radius:15px;padding:6px 6px 7px;text-align:center;
+  box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.cf-friend.own{border-color:#5B6B9E}
+.cf-friend.cur{border-color:#F2C879;box-shadow:0 0 0 1px #F2C879,0 6px 14px rgba(0,0,0,.4)}
+.cf-friend img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:11px;background:#0C1222;display:block}
+.cf-friend:not(.own) img{filter:brightness(.62) saturate(.8)}
+.cf-fname{font-family:'Jua';font-size:12.5px;color:#F6EBD8;margin-top:4px;line-height:1.2}
+.cf-fstat{font-size:10px;color:#A9B2CE}
+.cf-fbar{height:4px;border-radius:99px;background:#0B1120;overflow:hidden;margin:5px 1px 0}
+.cf-fbar i{display:block;height:100%;background:linear-gradient(90deg,#9AD6B4,#5E9E86)}
+.cf-flv{font-size:9.5px;color:#8E97B4;margin-top:2px}
+.cf-fbadge{position:absolute;right:4px;top:4px;z-index:3;font-size:9px;padding:1px 6px;border-radius:99px;
+  background:#F2C879;color:#3A2A16;font-weight:700}
+.cf-fbadge.on{background:#5E9E86;color:#fff}
+.cf-fbadge.rest{background:#39456B;color:#C6CEE6}
+.cf-tip{margin:6px 2px 4px;font-size:11.5px;color:#8E97B4;text-align:center;line-height:1.6}
+.cf-tip b{color:#F7DCA4}
+
+.cf-pickrow{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border-radius:14px;
+  padding:8px 10px;margin-top:7px;box-shadow:var(--shadow-s);text-align:left}
+.cf-pickrow img{width:44px;height:44px;border-radius:12px;background:#0C1222;flex:0 0 auto}
+.cf-picktx{display:flex;flex-direction:column;flex:1;min-width:0}
+.cf-picktx b{font-family:'Jua';font-weight:400;font-size:14px}
+.cf-picktx i{font-style:normal;font-size:11.5px;color:var(--brown-2)}
+.cf-pickgo{color:var(--brown-3);font-size:15px}
+.tabbar.dark{background:rgba(11,16,32,.97);border-top:1px solid #262F4C;box-shadow:0 -6px 20px rgba(0,0,0,.4)}
+.tabbar.dark button{color:#7E86A3}
+.tabbar.dark button.on{color:#F5C173}
+@media (max-width:360px){
+  .cf-actor{width:21%}
+  .cf-friend{flex:0 0 96px}
+  .cf-pill{padding:5px 8px;font-size:10.5px}
+}
