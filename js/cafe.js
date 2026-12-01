@@ -30,6 +30,10 @@ window.CAFE_STAFF = [
   var SND_KEY = 'agit.cafe.snd.v1';
   var MAX_MLV = 5, GAUGE_ORDER = 15, LIGHT_MAX = 3;
   var LIGHT_COST = [50, 120, 240];
+  var SET_RATE = 0.45, SET_BONUS = 1.5, SET_GAUGE = 25;   /* 🧁 2개 세트 주문 */
+  var RUSH_MS = 30000, RUSH_GAP = 180, RUSH_GEM = 5;      /* ⏱️ 30초 러시 */
+  var DEX_AT = [3, 8, 15], DEX_BADGE = ['', '🥉', '🥈', '👑'];
+  var DEX_NAME = ['', '단골', '찐단골', 'VVIP'], DEX_GEM = [0, 3, 5, 10];
 
   /* 📋 메뉴판 — 손님이 주문한 메뉴를 팔면 단가만큼 ⭐를 받는다 */
   var MENUS = [
@@ -41,12 +45,18 @@ window.CAFE_STAFF = [
   var MBY = {};
   MENUS.forEach(function (m) { MBY[m.id] = m; if (!m.cost) m.free = true; });
 
-  /* 🐾 카페에 오는 손님들 */
+  /* 🐾 카페에 오는 손님들 — 10종 (line = 단골 도감 한마디) */
   var GUESTS = [
-    { em: '🐰', name: '토끼 손님' }, { em: '🐿️', name: '다람쥐 손님' }, { em: '🐻', name: '곰돌이 손님' },
-    { em: '🦊', name: '여우 손님' }, { em: '🐼', name: '판다 손님' }, { em: '🐱', name: '고양이 손님' },
-    { em: '🐶', name: '강아지 손님' }, { em: '🦔', name: '고슴도치 손님' }, { em: '🐤', name: '병아리 손님' },
-    { em: '🐢', name: '거북이 손님' }
+    { em: '🐰', name: '토끼 손님',    line: '당근 라떼가 그리워서 또 왔어요!' },
+    { em: '🐿️', name: '다람쥐 손님',  line: '도토리 쿠키는 언제 나와요?' },
+    { em: '🐻', name: '곰돌이 손님',  line: '꿀 넣은 라떼가 제일 좋아요 🍯' },
+    { em: '🦊', name: '여우 손님',    line: '여기 치즈케이크가 제일 맛있어요!' },
+    { em: '🐼', name: '판다 손님',    line: '대나무 의자에서 쉬다 갈게요~' },
+    { em: '🐱', name: '고양이 손님',  line: '창가 자리는 늘 제 자리예요 🐾' },
+    { em: '🐶', name: '강아지 손님',  line: '꼬리 흔들며 기다렸어요!' },
+    { em: '🦔', name: '고슴도치 손님', line: '따뜻한 라떼 한 잔 주세요' },
+    { em: '🐤', name: '병아리 손님',  line: '삐약! 쿠키 하나만 더요!' },
+    { em: '🐢', name: '거북이 손님',  line: '천천히 왔지만 꼭 다시 올게요' }
   ];
 
   var CF = {
@@ -57,7 +67,8 @@ window.CAFE_STAFF = [
     staff: {}, acc: {},
     gauge: 0, fever: false, feverLeft: 0,
     last: 0, dirty: false, lastSave: 0, timer: null, sound: true, painted: {},
-    menu: {}, light: 0, order: null, combo: 0, busy: false
+    menu: {}, light: 0, order: null, combo: 0, busy: false,
+    rush: { on: false, left: 0, stars: 0, count: 0 }, rushBest: 0, guest: {}
   };
   try { CF.sound = localStorage.getItem(SND_KEY) !== '0'; } catch (e) { }
 
@@ -104,6 +115,7 @@ window.CAFE_STAFF = [
     }
     CF.acc = {}; CF.gauge = 0; CF.fever = false; CF.feverLeft = 0;
     CF.combo = 0; CF.busy = false; CF.light = 0; CF.order = null;
+    CF.rush = { on: false, left: 0, stars: 0, count: 0 }; CF.rushBest = 0; CF.guest = {};
     /* 📋 메뉴판 · 🏮 조명 · 🐾 지금 손님 — 새 필드만 읽는다 */
     CF.menu = {};
     MENUS.forEach(function (m) { CF.menu[m.id] = { lv: 1, open: !!m.free }; });
@@ -118,9 +130,21 @@ window.CAFE_STAFF = [
         };
       });
       CF.light = Math.min(LIGHT_MAX, Math.max(0, Number((c2.shop && c2.shop.light) || 0)));
+      /* ⏱️ 러시 최고 기록 · 📖 단골 도감 방문 횟수 — 새 잎 필드만 읽는다 */
+      CF.rushBest = Math.max(0, Number(c2.rushBest) || 0);
+      var gs = c2.guests || {};
+      for (var gi = 0; gi < GUESTS.length; gi++) {
+        var gobj = gs['g' + gi] || {};
+        CF.guest[gi] = Math.max(0, Number(gobj.n) || 0);
+      }
       var od = c2.order || {};
-      if (od.m && MBY[od.m] && CF.menu[od.m].open) {
-        CF.order = { g: Math.min(GUESTS.length - 1, Math.max(0, Number(od.g) || 0)), m: od.m };
+      var okM = od.m && MBY[od.m] && CF.menu[od.m].open;
+      var okM2 = od.m2 && MBY[od.m2] && CF.menu[od.m2].open;
+      var gIdx = Math.min(GUESTS.length - 1, Math.max(0, Number(od.g) || 0));
+      if (okM && od.set && okM2 && od.m2 !== od.m) {
+        CF.order = { g: gIdx, m: od.m, m2: od.m2, set: true, picked: [] };
+      } else if (okM) {
+        CF.order = { g: gIdx, m: od.m, picked: [] };
       }
     }
     CF.loaded = true; CF.built = false; CF.painted = {};
@@ -286,7 +310,7 @@ window.CAFE_STAFF = [
       '</div>';
 
     /* 🐾 손님 주문 바 + 메뉴 버튼 (카운터 바로 아래) */
-    body += orderHTML() + padHTML();
+    body += orderHTML() + rushHTML() + padHTML();
 
     body += '<div class="cf-body">' +
       boardHTML() +
@@ -335,6 +359,13 @@ window.CAFE_STAFF = [
     });
     var lb = document.getElementById('cfBuy-light');
     if (lb) lb.disabled = CF.light >= LIGHT_MAX || CF.stars < LIGHT_COST[CF.light];
+    if (CF.rush.on) {
+      setText('cfRushT', (Math.max(0, CF.rush.left) / 1000).toFixed(1));
+      setText('cfRushS', nf(Math.round(CF.rush.stars)));
+      setText('cfRushC', String(CF.rush.count));
+    } else {
+      setText('cfRushBest', nf(Math.round(CF.rushBest)));
+    }
   }
   function render(force) {
     var body = document.getElementById('cafeBody');
@@ -421,6 +452,10 @@ window.CAFE_STAFF = [
       CF.feverLeft -= dt;
       if (CF.feverLeft <= 0) endFever();
     }
+    if (CF.rush.on) {
+      CF.rush.left -= dt;
+      if (CF.rush.left <= 0) { endRush(); return; }
+    }
     paint();
     if (CF.dirty && now - (CF.lastSave || 0) > 5000) { saveStars(); CF.lastSave = now; }
   }
@@ -463,8 +498,13 @@ window.CAFE_STAFF = [
     return m ? Math.round(m.base * 3 * mLvOf(id)) : 0;
   }
   function orderText() {
-    var m = MBY[CF.order && CF.order.m];
-    return m ? m.em + ' ' + m.say : '';
+    var o = CF.order;
+    if (!o) return '';
+    var m = MBY[o.m];
+    if (!m) return '';
+    var m2 = o.set ? MBY[o.m2] : null;
+    if (m2) return m.em + ' ' + m.name + ' + ' + m2.em + ' ' + m2.name + ' 세트 주세요!';
+    return m.em + ' ' + m.say;
   }
   function newOrder() {
     var pool = MENUS.filter(function (m) { return CF.menu[m.id].open; });
@@ -472,16 +512,40 @@ window.CAFE_STAFF = [
     var prev = CF.order && CF.order.m;
     var m = pool[Math.floor(Math.random() * pool.length)];
     if (pool.length > 1 && m && m.id === prev) m = pool[(pool.indexOf(m) + 1) % pool.length];
+    if (!m) m = MENUS[0];
     var g = Math.floor(Math.random() * GUESTS.length);
     if (GUESTS.length > 1 && CF.order && g === CF.order.g) g = (g + 1) % GUESTS.length;
-    CF.order = { g: g, m: (m || MENUS[0]).id };
+    /* 🧁 열린 메뉴가 2개 이상이면 45% 확률로 2개 세트 주문 */
+    var m2 = null;
+    if (pool.length >= 2 && Math.random() < SET_RATE) {
+      var others = pool.filter(function (x) { return x.id !== m.id; });
+      if (others.length) m2 = others[Math.floor(Math.random() * others.length)].id;
+    }
+    CF.order = m2
+      ? { g: g, m: m.id, m2: m2, set: true, picked: [] }
+      : { g: g, m: m.id, picked: [] };
     var w = {};
     w[P('order/g')] = CF.order.g;
     w[P('order/m')] = CF.order.m;
+    w[P('order/set')] = !!CF.order.set;
+    w[P('order/m2')] = CF.order.m2 || null;
     cwrite(w);
     paintOrder();
     var box = document.getElementById('cfOrder');
-    if (box) { box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop'); }
+    if (box) {
+      box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop');
+      box.classList.toggle('set', !!CF.order.set);
+    }
+  }
+  function setLineHTML() {
+    var o = CF.order;
+    if (!o || !o.set) return '';
+    var picked = o.picked || [];
+    var a = picked[0] ? MBY[picked[0]] : null;
+    var b = picked[1] ? MBY[picked[1]] : null;
+    return '<i class="cf-schip' + (a ? ' on' : '') + '">' + (a ? a.em : '1') + '</i>' +
+      '<i class="cf-schip' + (b ? ' on' : '') + '">' + (b ? b.em : '2') + '</i>' +
+      '<em>세트</em>';
   }
   function paintOrder() {
     if (!CF.order) return;
@@ -489,7 +553,17 @@ window.CAFE_STAFF = [
     setText('cfGemo', g.em);
     setText('cfGnm', g.name);
     var tx = document.getElementById('cfGtx');
-    if (tx && !tx._fb) { tx.textContent = orderText(); tx.className = 'cf-gtx'; }
+    if (tx) {
+      if (!tx._fb) { tx.textContent = orderText(); tx.className = 'cf-gtx'; }
+      tx.classList.toggle('setorder', !!CF.order.set);
+    }
+    var sl = document.getElementById('cfSetLine');
+    if (sl) {
+      sl.innerHTML = setLineHTML();
+      sl.className = 'cf-setline' + (CF.order.set ? ' on' : '');
+    }
+    var box = document.getElementById('cfOrder');
+    if (box) box.classList.toggle('set', !!CF.order.set);
     var cb = document.getElementById('cfCombo');
     if (cb) cb.textContent = CF.combo ? '🔥 콤보 ' + CF.combo : '';
   }
@@ -502,7 +576,7 @@ window.CAFE_STAFF = [
     tx.className = 'cf-gtx fb ' + (cls || '');
     tx._t = setTimeout(function () {
       tx._fb = false;
-      tx.className = 'cf-gtx';
+      tx.className = 'cf-gtx' + (CF.order && CF.order.set ? ' setorder' : '');
       tx.textContent = orderText();
     }, ms || 900);
   }
@@ -527,11 +601,30 @@ window.CAFE_STAFF = [
   function orderHTML() {
     if (!CF.order) newOrder();
     var g = GUESTS[(CF.order && CF.order.g) || 0] || GUESTS[0];
-    return '<div class="cf-order" id="cfOrder">' +
+    return '<div class="cf-order' + (CF.order && CF.order.set ? ' set' : '') + '" id="cfOrder">' +
       '<span class="cf-gwrap"><span class="cf-gemo" id="cfGemo">' + g.em + '</span></span>' +
       '<span class="cf-say"><b id="cfGnm">' + esc(g.name) + '</b>' +
-      '<i class="cf-gtx" id="cfGtx">' + esc(orderText()) + '</i></span>' +
+      '<i class="cf-gtx' + (CF.order && CF.order.set ? ' setorder' : '') + '" id="cfGtx">' + esc(orderText()) + '</i>' +
+      '<span class="cf-setline' + (CF.order && CF.order.set ? ' on' : '') + '" id="cfSetLine">' + setLineHTML() + '</span></span>' +
       '<b class="cf-combo" id="cfCombo">' + (CF.combo ? '🔥 콤보 ' + CF.combo : '') + '</b>' +
+      '</div>';
+  }
+  /* ⏱️ 30초 러시 바 + 📖 도감 버튼 */
+  function rushHTML() {
+    if (CF.rush.on) {
+      return '<div class="cf-rushbar live" id="cfRush">' +
+        '<span class="rl time"><b id="cfRushT">' + (Math.max(0, CF.rush.left) / 1000).toFixed(1) + '</b><i>초</i></span>' +
+        '<span class="rl"><i class="lb">⭐</i><b id="cfRushS">' + nf(Math.round(CF.rush.stars)) + '</b></span>' +
+        '<span class="rl"><i class="lb">손님</i><b id="cfRushC">' + CF.rush.count + '</b><i>명</i></span>' +
+        '<button class="cf-rsend" data-cact="rushend">그만</button>' +
+        '</div>';
+    }
+    return '<div class="cf-rushbar" id="cfRush">' +
+      '<button class="cf-rushbtn" data-cact="rush">' +
+      '<span class="rb1">⏱️ 30초 러시 시작!</span>' +
+      '<span class="rb2">BEST ⭐ <b id="cfRushBest">' + nf(Math.round(CF.rushBest)) + '</b></span>' +
+      '</button>' +
+      '<button class="cf-rushdex" data-cact="dex"><span class="em">📖</span><span class="lb">도감</span></button>' +
       '</div>';
   }
   function padHTML() {
@@ -596,11 +689,13 @@ window.CAFE_STAFF = [
     }
     if (CF.busy) return;
     if (!CF.order) { newOrder(); return; }
+    if (CF.order.set) { sellSet(el, id); return; }
     if (CF.order.m !== id) { wrong(el); return; }
     var gain = (mPrice(id) + CF.light) * (CF.fever ? 2 : 1);
     CF.stars += gain;
     CF.dirty = true;
     CF.combo++;
+    if (CF.rush.on) CF.rush.stars += gain;
     if (!CF.fever) {
       CF.gauge = Math.min(100, CF.gauge + GAUGE_ORDER);
       if (CF.gauge >= 100) startFever();
@@ -609,16 +704,175 @@ window.CAFE_STAFF = [
     floatAt(el, gain);
     hop();
     say(['맛있어요! 😋', '와, 딱 맞아요! 😍', '최고예요! 🥰'][(CF.combo - 1) % 3], 'good', 620);
+    visitGuest(CF.order.g);
+    if (CF.rush.on) CF.rush.count++;
     CF.busy = true;
     paint();
-    setTimeout(function () { CF.busy = false; newOrder(); paint(); }, 620);
+    setTimeout(function () {
+      CF.busy = false;
+      if (CF.rush.on && CF.rush.left <= 0) { paint(); return; }
+      newOrder(); paint();
+    }, CF.rush.on ? RUSH_GAP : 620);
   }
-  function wrong(el) {
-    CF.combo = 0;
+  /* 🧁 2개 세트 주문 — 두 메뉴를 하나씩 고르면 합산 단가 ×1.5 */
+  function sellSet(el, id) {
+    var o = CF.order;
+    if (!o || !o.set) return;
+    if (id !== o.m && id !== o.m2) { wrong(el, '앗, 다시 골라볼까요!', true); return; }
+    if (!o.picked) o.picked = [];
+    if (o.picked.indexOf(id) >= 0) { wrong(el, '그건 이미 골랐어요! 하나 더 골라요', true); return; }
+    o.picked.push(id);
+    if (o.picked.length < 2) {
+      sfx('coin');
+      say('좋아요! 하나 더 골라 주세요 🧁', 'good', 1100);
+      paintOrder();
+      paint();
+      return;
+    }
+    var sum = mPrice(o.m) + mPrice(o.m2);
+    var gain = Math.round(sum * SET_BONUS) + CF.light;
+    if (CF.fever) gain *= 2;
+    CF.stars += gain;
+    CF.dirty = true;
+    CF.combo++;
+    if (CF.rush.on) CF.rush.stars += gain;
+    if (!CF.fever) {
+      CF.gauge = Math.min(100, CF.gauge + SET_GAUGE);
+      if (CF.gauge >= 100) startFever();
+    }
+    sfx('fever');
+    floatAt(el, gain);
+    hop();
+    say('세트 완성! 🧁 ×1.5 보너스!', 'good', 1000);
+    paintOrder();
+    visitGuest(o.g);
+    if (CF.rush.on) CF.rush.count++;
+    CF.busy = true;
+    paint();
+    setTimeout(function () {
+      CF.busy = false;
+      if (CF.rush.on && CF.rush.left <= 0) { paint(); return; }
+      newOrder(); paint();
+    }, CF.rush.on ? RUSH_GAP + 120 : 780);
+  }
+  function wrong(el, msg, keepCombo) {
+    if (!keepCombo) CF.combo = 0;
+    if (CF.order && CF.order.set) CF.order.picked = [];
     if (el) { el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); }
     sfx('nope');
-    say('앗, 다른 메뉴예요!', 'bad', 1000);
+    say(msg || '앗, 다른 메뉴예요!', 'bad', 1000);
+    paintOrder();
     paint();
+  }
+
+  /* 📖 단골 손님 도감 — 손님에게 주문을 팔 때마다 방문 횟수가 오른다 */
+  function dexGrade(n) {
+    return n >= DEX_AT[2] ? 3 : n >= DEX_AT[1] ? 2 : n >= DEX_AT[0] ? 1 : 0;
+  }
+  function visitGuest(g) {
+    if (typeof g !== 'number' || !GUESTS[g]) return;
+    var before = CF.guest[g] || 0;
+    var n = before + 1;
+    CF.guest[g] = n;
+    var before2 = dexGrade(before), now2 = dexGrade(n);
+    var w = {};
+    w[P('guests/g' + g + '/n')] = n;
+    if (now2 > before2) {
+      CF.gem += DEX_GEM[now2];
+      w[P('gem')] = CF.gem;
+    }
+    cwrite(w);
+    if (now2 > before2) {
+      var gg = GUESTS[g];
+      setTimeout(function () {
+        sfx('fever');
+        toast(gg.em + ' ' + gg.name + ' → ' + DEX_NAME[now2] + ' ' + DEX_BADGE[now2] + ' · 💎 +' + DEX_GEM[now2]);
+        paint();
+      }, 340);
+    }
+  }
+  function openDex() {
+    var tot = 0, reg = 0;
+    GUESTS.forEach(function (g, i) {
+      var n = CF.guest[i] || 0;
+      tot += n;
+      if (n >= DEX_AT[0]) reg++;
+    });
+    var cards = GUESTS.map(function (g, i) {
+      var n = CF.guest[i] || 0, gr = dexGrade(n);
+      return '<div class="cf-dexcard' + (gr ? ' g' + gr : '') + (n ? '' : ' none') + '">' +
+        '<div class="dc-top"><span class="dc-em">' + g.em + '</span>' +
+        (gr ? '<span class="dc-badge g' + gr + '">' + DEX_BADGE[gr] + ' ' + DEX_NAME[gr] + '</span>'
+            : (n ? '<span class="dc-badge dim">첫 손님</span>' : '')) + '</div>' +
+        '<div class="dc-nm">' + esc(g.name) + '</div>' +
+        '<div class="dc-n">' + (n ? n + '번 만났어요' : '아직 못 만났어요') + '</div>' +
+        '<div class="dc-line">' + (n ? '“' + esc(g.line) + '”' : '카페에 오면 만날 수 있어요') + '</div>' +
+        '</div>';
+    }).join('');
+    openSheet(
+      '<div class="grab"></div>' +
+      '<h3>📖 단골 손님 도감</h3>' +
+      '<p class="hint">손님 ' + GUESTS.length + '종 · 단골 ' + reg + '명 · 다 같이 ' + tot + '번 만났어요</p>' +
+      '<div class="cf-dexstep"><span>' + DEX_AT[0] + '번 🥉단골</span><span>' + DEX_AT[1] + '번 🥈찐단골</span><span>' + DEX_AT[2] + '번 👑VVIP</span></div>' +
+      '<div class="cf-dexgrid">' + cards + '</div>' +
+      '<div class="cf-tipline">배지가 오를 때마다 💎 보너스도 와요!</div>' +
+      '<div class="foot"><button class="btn pri" data-act="sheet-close">좋아!</button></div>'
+    );
+  }
+
+  /* ⏱️ 30초 타임어택 러시 */
+  function startRush() {
+    if (!CF.loaded || CF.rush.on) return;
+    CF.rush = { on: true, left: RUSH_MS, stars: 0, count: 0 };
+    CF.combo = 0;
+    CF.busy = false;
+    sfx('fever');
+    render(true);
+    newOrder();
+    toast('⏱️ 30초 러시 시작! 손님이 숨 쉴 틈 없이 와요!');
+  }
+  function endRush() {
+    if (!CF.rush.on) return;
+    var r = { stars: Math.round(CF.rush.stars), count: CF.rush.count };
+    CF.rush = { on: false, left: 0, stars: 0, count: 0 };
+    CF.busy = false;
+    var best = Math.max(0, Number(CF.rushBest) || 0);
+    var rec = r.stars > best;
+    if (rec) {
+      CF.rushBest = r.stars;
+      CF.gem += RUSH_GEM;
+      var w = {};
+      w[P('rushBest')] = r.stars;
+      w[P('gem')] = CF.gem;
+      cwrite(w);
+      sfx('fever');
+    }
+    saveStars();
+    render(true);
+    setTimeout(function () { rushResult(r, rec); }, 260);
+  }
+  function rushResult(r, rec) {
+    var best = Math.round(CF.rushBest);
+    var msg = r.count >= 10 ? '손님을 아주 바쁘게 모셨어요! 👏'
+      : r.count >= 5 ? '좋아요, 손놀림이 빨라졌어요!'
+        : '괜찮아요, 한 번 더 해 봐요!';
+    openSheet(
+      '<div class="grab"></div>' +
+      '<h3>' + (rec ? '🎉 신기록 달성!' : '⏱️ 러시 끝!') + '</h3>' +
+      '<p class="hint">30초 동안 손님 ' + r.count + '명에게 주문을 팔았어요</p>' +
+      '<div class="cf-rres' + (rec ? ' rec' : '') + '">' +
+      '<div class="rr-big">⭐ <b>' + nf(r.stars) + '</b></div>' +
+      '<div class="rr-msg">' + msg + '</div>' +
+      '<div class="rr-row"><span>완료한 손님</span><b>' + r.count + '명</b></div>' +
+      '<div class="rr-row"><span>최고 기록 BEST</span><b>⭐ ' + nf(best) + '</b></div>' +
+      (rec ? '<div class="rr-bonus">💎 +' + RUSH_GEM + ' 보너스!</div>'
+           : (best > 0
+             ? '<div class="rr-tip">BEST ⭐ ' + nf(best) + '까지 ' + nf(Math.max(1, best - r.stars + 1)) + '개!</div>'
+             : '<div class="rr-tip">주문을 하나라도 팔면 첫 BEST가 돼요!</div>')) +
+      '</div>' +
+      '<div class="foot"><button class="btn ghost" data-act="sheet-close">닫기</button>' +
+      '<button class="btn pri" data-cact="rush">한 번 더!</button></div>'
+    );
   }
   function flashCard(id) {
     var c = document.getElementById('cfCard-' + id);
@@ -758,6 +1012,9 @@ window.CAFE_STAFF = [
       '· 카운터에 선 알바생은 <b>저절로 ⭐</b>를 벌어요<br>' +
       '· 🐾 <b>손님 주문</b>이 오면 아래 메뉴 버튼을 눌러 팔아요 — 단가만큼 ⭐!<br>' +
       '· 주문을 맞히면 <b>피버 게이지 +15%</b>, 콤보가 쌓여요<br>' +
+      '· 🧁 <b>2개 세트 주문</b>이 오면 두 메뉴를 차례로 눌러요 — <b>합산 단가 ×1.5!</b><br>' +
+      '· ⏱️ <b>30초 러시</b>로 손님을 얼마나 많이 모시는지 겨뤄요 (BEST 기록!)<br>' +
+      '· 📖 <b>단골 도감</b> — 손님 10종에게 3번 🥉 · 8번 🥈 · 15번 👑 단골 배지!<br>' +
       '· 📋 <b>메뉴판</b>에서 ⭐로 새 메뉴를 열고 <b>단가를 올려요</b><br>' +
       '· 카운터를 <b>콕콕 찍으면</b> ⭐가 바로 쌓이고 피버 게이지가 올라가요<br>' +
       '· 게이지 <b>100%</b> → 10초 동안 <b>⭐ 2배 피버 타임!</b><br>' +
@@ -923,6 +1180,9 @@ window.CAFE_STAFF = [
       case 'recruit': recruit(id); break;
       case 'quickplace': quickPlace(id); break;
       case 'sell': sell(el, el.getAttribute('data-menu')); break;
+      case 'rush': closeSheet(); startRush(); break;
+      case 'rushend': endRush(); break;
+      case 'dex': openDex(); break;
       case 'menuopen': menuOpen(el.getAttribute('data-menu')); break;
       case 'menulv': menuLvUp(el.getAttribute('data-menu')); break;
       case 'light': lightUp(); break;
