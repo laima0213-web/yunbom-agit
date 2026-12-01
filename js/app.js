@@ -91,6 +91,8 @@ function toast(msg) {
 }
 
 /* ---------- 상태 ---------- */
+var HIST = { n: 0, silent: 0 };                       /* 쌓인 히스토리 층 수 · 스스로 되돌린 표시 */
+var LAYER = { app: false, sheet: false, gate: false, view: false };
 var S = {
   who: null, view: 'map', root: null, want: null,
   online: false, authed: false, pending: {}, retry: 0,
@@ -256,6 +258,7 @@ function authMsg(e) {
 /* ---------- 처음 화면 ---------- */
 function showGate(mode) {
   var g = $('#gate'), inner = $('#gateInner');
+  var was = g.classList.contains('on');
   g.classList.add('on');
   if (mode === 'lock') {
     inner.innerHTML =
@@ -280,11 +283,18 @@ function showGate(mode) {
         '<img src="av-bom.jpg" alt="봄"><div style="flex:1"><div class="kn">봄</div><div class="kg">' + gradeOf('k2') + ' · ' + KIDS.k2.tag + '</div></div><span class="kgo">›</span></button>' +
       '<p style="font-size:11.5px;color:#B39B88;margin-top:14px">용돈 · 퀴즈 · 아기 동물 · 쿠폰은 서로 섞이지 않아요</p>';
   }
+  /* 이미 아지트를 쓰던 중에 '바꾸기'로 연 이름 화면이면 뒤로가기로 닫을 수 있게 한 층 */
+  if (!was && S.who && !LAYER.gate) { LAYER.gate = true; histPush('gate'); }
 }
-function hideGate() { $('#gate').classList.remove('on'); }
+function hideGate(noHist) {
+  var g = $('#gate');
+  var was = g.classList.contains('on');
+  g.classList.remove('on');
+  if (was && LAYER.gate) { LAYER.gate = false; if (!noHist) histDrop(); }
+}
 
 /* ---------- 화면 전환 ---------- */
-function go(view) {
+function go(view, noHist) {
   if (!S.who) { showGate('pick'); return; }
   S.view = view;
   $$('.screen').forEach(function (s) { s.classList.remove('on'); });
@@ -293,6 +303,16 @@ function go(view) {
   if (view === 'quiz' && !S.quiz.set) S.quiz.sub = S.quiz.sub || 'korean';
   render();
   window.scrollTo(0, 0);
+
+  /* 뒤로가기: 아지트(맵)가 바닥, 다른 화면은 히스토리 한 층 */
+  if (view === 'map') {
+    if (LAYER.view) { LAYER.view = false; if (!noHist) histDrop(); }
+  } else if (LAYER.view) {
+    if (!noHist) histTap('view:' + view);      /* 화면만 바뀜 — 층은 그대로 */
+  } else {
+    LAYER.view = true;
+    if (!noHist) histPush('view:' + view);
+  }
 }
 
 function render() {
@@ -949,15 +969,80 @@ function maybeSeedCoupons() {
 /* ---------- 시트/모달 ---------- */
 function openSheet(html) {
   var sh = $('#sheet');
+  var was = sh.classList.contains('on');
   sh.innerHTML = html;
   sh.classList.add('on');
   $('#backdrop').classList.add('on');
+  /* 시트가 새로 열릴 때만 히스토리 한 층 (안에서 내용만 바뀌면 그대로) */
+  if (!was && !LAYER.sheet) { LAYER.sheet = true; histPush('sheet'); }
 }
-function closeSheet() {
-  $('#sheet').classList.remove('on');
+function closeSheet(noHist) {
+  var sh = $('#sheet');
+  var was = sh.classList.contains('on');
+  sh.classList.remove('on');
   $('#backdrop').classList.remove('on');
+  if (was && LAYER.sheet) { LAYER.sheet = false; if (!noHist) histDrop(); }
 }
 function closeModal() { $('#pmodal').classList.remove('on'); }
+
+/* ---------- 윤봄패밀리 — 앱 안에서 열고 뒤로가기로 아지트 복귀 ---------- */
+/* iframe 안 이동은 부모 히스토리에 칸을 더하지 않도록 replace로 바꿔 끼운다 */
+function avGo(url) {
+  var f = $('#avFrame');
+  if (!f) return;
+  try { f.contentWindow.location.replace(url); }
+  catch (e) { f.src = url; }
+}
+function openApp() {
+  var v = $('#appView');
+  if (!v) { window.open(DASH_URL, '_blank', 'noopener'); return; }
+  if (LAYER.app) return;
+  LAYER.app = true;
+  histPush('app');
+  $('#avTitle').textContent = '윤봄패밀리';
+  $('#avExt').href = DASH_URL;
+  avGo(DASH_URL);
+  v.classList.add('on');
+  document.body.classList.add('appon');
+  $$('#tabbar button').forEach(function (b) { b.classList.remove('on'); });
+}
+function closeApp(noHist) {
+  var v = $('#appView');
+  if (!v || !v.classList.contains('on')) return;
+  v.classList.remove('on');
+  document.body.classList.remove('appon');
+  avGo('about:blank');                     /* 소리·메모리 남지 않게 걷어 낸다 */
+  $$('#tabbar button').forEach(function (b) {
+    b.classList.toggle('on', b.getAttribute('data-view') === S.view);
+  });
+  if (LAYER.app) { LAYER.app = false; if (!noHist) histDrop(); }
+}
+
+/* ---------- 안드로이드 뒤로가기 — 앱이 꺼지지 않고 한 칸씩 되돌아오기 ---------- */
+/* 화면 한 층마다 히스토리 칸을 하나 쌓아 두고, 뒤로가기(popstate)가 오면
+   가장 위 층(앱 뷰어 → 시트 → 이름 고르기 → 서브 화면)만 닫는다. */
+function histPush(kind) {
+  try { history.pushState({ agit: kind }, ''); HIST.n++; } catch (e) { }
+}
+function histTap(kind) {
+  try { if (history.state && history.state.agit) history.replaceState({ agit: kind }, ''); } catch (e) { }
+}
+function histDrop() {
+  if (HIST.n <= 0) return;
+  HIST.n--;
+  HIST.silent++;
+  try { history.back(); } catch (e) { HIST.silent = Math.max(0, HIST.silent - 1); return; }
+  /* popstate가 오지 않는 경우(앱 뷰어 안 이동 등)의 안전판 */
+  setTimeout(function () { if (HIST.silent > 0) HIST.silent--; }, 800);
+}
+window.addEventListener('popstate', function () {
+  if (HIST.silent > 0) { HIST.silent--; return; }   /* 우리가 스스로 닫은 것 — 화면 정리는 이미 끝 */
+  if (HIST.n > 0) HIST.n--;
+  if (LAYER.app) { closeApp(true); return; }
+  if (LAYER.sheet) { closeSheet(true); return; }
+  if (LAYER.gate) { hideGate(true); return; }
+  if (LAYER.view) { go('map', true); return; }
+});
 
 /* ---------- 이벤트 ---------- */
 document.addEventListener('click', function (ev) {
@@ -966,7 +1051,8 @@ document.addEventListener('click', function (ev) {
   var act = el.getAttribute('data-act');
   switch (act) {
     case 'go': go(el.getAttribute('data-view')); break;
-    case 'family': window.open(DASH_URL, '_blank', 'noopener'); break;
+    case 'family': openApp(); break;
+    case 'av-back': closeApp(); break;
     case 'switch': showGate('pick'); break;
     case 'pick':
       S.who = el.getAttribute('data-who');
@@ -1065,7 +1151,7 @@ function boot() {
   if (S.who && !KIDS[S.who]) S.who = null;
   S.root = loadCache() || normRoot({});
   S.booted = true;
-  $('#backdrop').addEventListener('click', closeSheet);
+  $('#backdrop').addEventListener('click', function () { closeSheet(); });
 
   var hadCache = !!localStorage.getItem(CACHE_KEY);
   if (!hadCache) {
