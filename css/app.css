@@ -421,8 +421,73 @@ body.appon{overflow:hidden}
   22%{opacity:1;transform:translateY(-6px) scale(1.05)}
   100%{opacity:0;transform:translateY(-30px) scale(.95)}}
 
-.cf-body{padding:0 10px}
-.cf-sechead{display:flex;align-items:center;gap:6px;margin:14px 2px 8px;color:#F2E4CC;font-family:'Jua';font-size:14px}
+/* ---- 🐾 손님 주문 바 ---- */
+.cf-order{position:relative;margin:8px 8px 0;display:flex;align-items:center;gap:8px;
+  background:linear-gradient(180deg,#1D2542,#161D33);border:1px solid #38436B;border-radius:16px;
+  padding:7px 9px;box-shadow:0 6px 16px rgba(0,0,0,.42);min-height:54px}
+.cf-order.pop{animation:cfPop .42s cubic-bezier(.2,1.35,.5,1)}
+@keyframes cfPop{0%{transform:scale(.965);opacity:.6}60%{transform:scale(1.012)}100%{transform:scale(1);opacity:1}}
+.cf-gwrap{position:relative;flex:0 0 auto;width:38px;height:38px;border-radius:13px;
+  background:radial-gradient(circle at 50% 38%,#2E3963,#161D33);border:1px solid #46527E;
+  display:grid;place-items:center}
+.cf-gemo{font-size:21px;line-height:1;display:block}
+.cf-gemo.hop{animation:cfHop .55s ease-out}
+@keyframes cfHop{0%,100%{transform:translateY(0) scale(1)}35%{transform:translateY(-6px) scale(1.16)}70%{transform:translateY(0) scale(1.02)}}
+.cf-say{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;gap:0;
+  background:#FFF4DC;border-radius:12px;padding:4px 9px 5px;box-shadow:0 2px 7px rgba(0,0,0,.38)}
+.cf-say:before{content:'';position:absolute;left:-5px;top:50%;margin-top:-5px;width:0;height:0;
+  border:5px solid transparent;border-right-color:#FFF4DC;border-left:0}
+.cf-say b{font-family:'Jua';font-weight:400;font-size:10px;color:#AE7A2C;line-height:1.15}
+.cf-gtx{font-style:normal;font-family:'Jua';font-size:12.5px;color:#5B3E22;line-height:1.25;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cf-gtx.fb.good{color:#2C8A61}
+.cf-gtx.fb.bad{color:#C8503F}
+.cf-combo{flex:0 0 auto;font-family:'Jua';font-weight:400;font-size:11px;color:#FFC978;white-space:nowrap}
+.cf-float2{position:absolute;font-family:'Jua';font-size:13px;color:#FFD98A;font-weight:700;
+  pointer-events:none;z-index:9;text-shadow:0 1px 4px rgba(0,0,0,.7);animation:cfFloat .9s ease-out forwards}
+
+/* ---- ☕ 메뉴 버튼 (주문 팔기) ---- */
+.cf-pad{margin:6px 8px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cf-mbtn{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 1px 5px;
+  border-radius:13px;background:linear-gradient(180deg,#26315A,#1A2138);border:1px solid #40507F;
+  box-shadow:0 4px 10px rgba(0,0,0,.35);transition:transform .07s;min-width:0}
+.cf-mbtn:active{transform:scale(.94)}
+.cf-mbtn .em{font-size:18px;line-height:1.05}
+.cf-mbtn .nm{font-family:'Jua';font-size:10px;color:#F2E7D4;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cf-mbtn .pc{font-family:'Jua';font-size:9.5px;color:#FFD08A;white-space:nowrap}
+.cf-mbtn.lock{background:repeating-linear-gradient(45deg,#161D33,#161D33 6px,#1B2340 6px,#1B2340 12px);
+  border-style:dashed;border-color:#3A445F}
+.cf-mbtn.lock .nm{color:#8B93AE}
+.cf-mbtn.lock .pc{color:#A8B0C8;font-size:9px}
+.cf-mbtn.no{animation:cfNo .38s}
+@keyframes cfNo{0%,100%{transform:translateX(0)}20%{transform:translateX(-4px)}45%{transform:translateX(4px)}70%{transform:translateX(-3px)}}
+
+/* ---- 📋 메뉴판 · 업그레이드 ---- */
+.cf-board{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cf-mcard{background:linear-gradient(180deg,#1A2138,#141A2C);border:1px solid #38436B;border-radius:16px;
+  padding:8px 9px 9px;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+.cf-mcard.lock{background:repeating-linear-gradient(45deg,#141A2C,#141A2C 7px,#171E33 7px,#171E33 14px);
+  border-style:dashed;border-color:#39445F}
+.cf-mcard.flash{animation:cfFlash .75s}
+@keyframes cfFlash{0%,100%{box-shadow:0 6px 16px rgba(0,0,0,.4)}40%{box-shadow:0 0 0 2px #F2C879,0 0 18px rgba(242,200,121,.6)}}
+.cf-mtop{display:flex;align-items:center;gap:4px;font-family:'Jua';font-size:12.5px;color:#F6EBD8}
+.cf-mtop .em{font-size:15px;line-height:1}
+.cf-mtop b{font-weight:400;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cf-mlv{margin-left:auto;font-style:normal;font-size:10px;color:#F2C879;flex:0 0 auto}
+.cf-mline{font-size:10.5px;color:#A9B2CE;margin-top:3px;line-height:1.35}
+.cf-mline b{font-family:'Jua';font-weight:400;font-size:12.5px;color:#FFD08A}
+.cf-pips{display:flex;gap:3px;margin-top:6px}
+.cf-pips i{flex:1;height:4px;border-radius:99px;background:#0B1120}
+.cf-pips i.on{background:linear-gradient(90deg,#FFD27A,#FF9E3D)}
+.cf-light{display:flex;align-items:center;gap:8px;margin-top:8px;padding:7px 9px;border-radius:14px;
+  background:linear-gradient(180deg,#1A2138,#141A2C);border:1px solid #38436B;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+.cf-lemo{font-size:18px;line-height:1;flex:0 0 auto}
+.cf-ltx{flex:1;min-width:0;display:flex;flex-direction:column}
+.cf-ltx b{font-family:'Jua';font-weight:400;font-size:12.5px;color:#F6EBD8}
+.cf-ltx i{font-style:normal;font-size:10.5px;color:#A9B2CE}
+.cf-light .cf-btn{width:auto;margin-top:0;padding:6px 11px;flex:0 0 auto;font-size:11.5px}
+
+.cf-body{padding:0 10px}.cf-sechead{display:flex;align-items:center;gap:6px;margin:14px 2px 8px;color:#F2E4CC;font-family:'Jua';font-size:14px}
 .cf-sechead small{margin-left:auto;font-family:'Jua';font-size:11px;color:#8E97B4}
 
 .cf-slots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -482,4 +547,6 @@ body.appon{overflow:hidden}
   .cf-actor{width:21%}
   .cf-friend{flex:0 0 96px}
   .cf-pill{padding:5px 8px;font-size:10.5px}
+  .cf-mbtn .nm{font-size:9.5px}
+  .cf-mtop{font-size:11.5px}
 }
