@@ -1,12 +1,13 @@
 /* ===== 윤·봄 비밀 아지트 ===== */
 
-/* ===== ✏️ 온글잎 류뚱체 (Ownglyph_ryuttung-Rg) ===== */
+/* ===== ✏️ 온글잎 류뚱체 (Ownglyph_ryuttung-Rg) · 120% 크기 ===== */
 @font-face{
   font-family:'Ownglyph_ryuttung-Rg';
   src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2405-2@1.0/Ownglyph_ryuttung-Rg.woff2') format('woff2');
   font-weight:normal;
   font-style:normal;
   font-display:swap;
+  size-adjust:120%;
 }
 :root{
   --cream:#FDF9F2;
