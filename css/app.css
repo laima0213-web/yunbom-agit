@@ -1,4 +1,13 @@
 /* ===== 윤·봄 비밀 아지트 ===== */
+
+/* ===== ✏️ 온글잎 류뚱체 (Ownglyph_ryuttung-Rg) ===== */
+@font-face{
+  font-family:'Ownglyph_ryuttung-Rg';
+  src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2405-2@1.0/Ownglyph_ryuttung-Rg.woff2') format('woff2');
+  font-weight:normal;
+  font-style:normal;
+  font-display:swap;
+}
 :root{
   --cream:#FDF9F2;
   --card:#FFFDF9;
@@ -626,3 +635,6 @@ body.appon{overflow:hidden}
   .cf-mbtn .nm{font-size:9.5px}
   .cf-mtop{font-size:11.5px}
 }
+
+/* ===== ✏️ 아지트 전체 글씨체 — 게이트·맵·용돈·퀴즈·카페·쿠폰·시트 전부 ===== */
+html,body,body *{font-family:'Ownglyph_ryuttung-Rg','Jua',sans-serif !important}
