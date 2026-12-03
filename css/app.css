@@ -1,13 +1,13 @@
 /* ===== 윤·봄 비밀 아지트 ===== */
 
-/* ===== ✏️ 온글잎 류뚱체 (Ownglyph_ryuttung-Rg) · 120% 크기 ===== */
+/* ===== ✏️ 교보손글씨 2019 (KyoboHandwriting2019) · 105% 크기 ===== */
 @font-face{
-  font-family:'Ownglyph_ryuttung-Rg';
-  src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2405-2@1.0/Ownglyph_ryuttung-Rg.woff2') format('woff2');
+  font-family:'KyoboHandwriting2019';
+  src:url('../fonts/KyoboHandwriting2019.woff') format('woff');
   font-weight:normal;
   font-style:normal;
   font-display:swap;
-  size-adjust:120%;
+  size-adjust:105%;
 }
 :root{
   --cream:#FDF9F2;
@@ -638,4 +638,4 @@ body.appon{overflow:hidden}
 }
 
 /* ===== ✏️ 아지트 전체 글씨체 — 게이트·맵·용돈·퀴즈·카페·쿠폰·시트 전부 ===== */
-html,body,body *{font-family:'Ownglyph_ryuttung-Rg','Jua',sans-serif !important}
+html,body,body *{font-family:'KyoboHandwriting2019','Jua',sans-serif !important}
