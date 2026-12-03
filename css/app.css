@@ -1,13 +1,13 @@
 /* ===== 윤·봄 비밀 아지트 ===== */
 
-/* ===== ✏️ 교보손글씨 2019 (KyoboHandwriting2019) · 105% 크기 ===== */
+/* ===== ✏️ 교보손글씨 2019 (KyoboHandwriting2019) · 94% 크기 ===== */
 @font-face{
   font-family:'KyoboHandwriting2019';
   src:url('../fonts/KyoboHandwriting2019.woff') format('woff');
   font-weight:normal;
   font-style:normal;
   font-display:swap;
-  size-adjust:105%;
+  size-adjust:94%;
 }
 :root{
   --cream:#FDF9F2;
