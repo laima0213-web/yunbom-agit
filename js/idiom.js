@@ -8,7 +8,7 @@
   var IS = {
     open: false, day: 0, step: 1, ci: 0, flip: false, mode: 'day',
     quiz: null, qi: 0, qpick: -1,
-    test: null, ti: 0, tpoll: -1, res: null, award: 0
+    test: null, ti: 0, tpoll: -1, res: null, star: 0
   };
 
   /* ---------- 작은 도구 ---------- */
@@ -29,11 +29,6 @@
   }
   function note(msg) { if (window.toast) toast(msg); }
   function ymd(d) { d = d || new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
-  function gapDays(a, b) {
-    var pa = String(a).split('-'), pb = String(b).split('-');
-    if (pa.length < 3 || pb.length < 3) return 999;
-    return Math.round((Date.UTC(+pb[0], +pb[1] - 1, +pb[2]) - Date.UTC(+pa[0], +pa[1] - 1, +pa[2])) / 86400000);
-  }
 
   /* ---------- 기록 (읽기 기본값만 만들고, 저장은 잎 경로로) ---------- */
   function prog() {
@@ -108,47 +103,6 @@
     writeMany(upd);
   }
 
-  /* ---------- 연속 학습일 (실제 날짜 기준 · 10일마다 ⭐+1) ---------- */
-  function streakOf() {
-    var s = prog().streak;
-    if (!s || typeof s !== 'object') s = {};
-    return {
-      last: String(s.last || ''), n: Math.max(0, Number(s.n) || 0),
-      best: Math.max(0, Number(s.best) || 0), paid: Math.max(0, Number(s.paid) || 0)
-    };
-  }
-  /* 화면 표시용 — 오늘이 아니어도 어제까지 이어졌으면 그대로 보여 준다 */
-  function streakLive() {
-    var s = streakOf();
-    if (!s.last) return s;
-    var g = gapDays(s.last, ymd());
-    if (g === 0 || g === 1) return s;
-    return { last: '', n: 0, best: s.best, paid: 0 };
-  }
-  /* Day 실전 테스트를 통과한 날에만, 하루 한 번 연속일을 늘린다 */
-  function streakToday() {
-    var s = streakOf(), t = ymd(), upd = {};
-    if (s.last === t) return s;
-    var n = (s.last && gapDays(s.last, t) === 1) ? s.n + 1 : 1;
-    var out = { last: t, n: n, best: Math.max(s.best, n), paid: n === 1 ? 0 : s.paid };
-    upd[S.who + '/idiom/streak/last'] = t;
-    upd[S.who + '/idiom/streak/n'] = n;
-    upd[S.who + '/idiom/streak/best'] = out.best;
-    if (n === 1) upd[S.who + '/idiom/streak/paid'] = 0;   /* 새 연속이 시작되면 별 지급 기록도 새로 */
-    writeMany(upd);
-    return out;
-  }
-  /* 10·20·30…일마다 ⭐ 1개 (같은 연속에서 중복 지급 없음) */
-  function streakAward(s) {
-    if (!s || !s.n || s.n % 10 !== 0 || s.n <= s.paid) return 0;
-    var k = kid(), upd = {};
-    upd[S.who + '/idiom/streak/paid'] = s.n;
-    upd[S.who + '/stickers'] = (Number(k.stickers) || 0) + 1;
-    writeMany(upd);
-    s.paid = s.n;
-    note('⭐ 연속 ' + s.n + '일! 스티커 1개 받았어요');
-    return s.n;
-  }
 
   /* ---------- 문제 만들기 ---------- */
   function blankOf(s, w) {
@@ -223,25 +177,19 @@
     var wrongN = wrongList().length;
     var learned = learnedDays();
     var pct = total ? Math.round((done / total) * 100) : 0;
-    var st = streakLive();
-    var toStar = st.n ? ((Math.floor(st.n / 10) + 1) * 10 - st.n) : 0;
 
     var html = '<div class="ia-head">' +
-      '<div><h2>📚 사자성어·속담 30일 마스터</h2><p class="ia-sub">매일 20개 · 30일이면 ' + (all || 600) + '개!</p></div>' +
+      '<div><h2>📚 사자성어·속담 30일 마스터</h2>' +
+      '<p class="ia-sub">매일 20개 · 30일이면 ' + (all || 600) + '개!</p>' +
+      '<div class="ia-star"><span class="s">⭐</span>1Day 통과(16/20↑) → <b>스티커 3개!</b></div></div>' +
       '<button class="ia-note" data-ia="note">📝 오답노트 <b>(' + wrongN + ')</b></button>' +
-      '</div>';
-
-    html += '<div class="ia-streak">' +
-      '<span class="ia-sk">🔥 ' + (st.n ? '연속 <b>' + st.n + '</b>일' : '연속 학습') + '</span>' +
-      '<span class="ia-sd">' + (st.n
-        ? '10일마다 ⭐+1 · 다음 별까지 ' + toStar + '일' + (st.last === ymd() ? ' ✓' : '')
-        : 'Day 하나 통과하면 1일째 · 10일마다 ⭐+1') + '</span>' +
       '</div>';
 
     html += '<div class="ia-prog">' +
       '<div class="ia-prow"><span class="l">전체 ' + total + '일 도전 현황</span>' +
       '<span class="r"><b>' + done + '</b>/ ' + total + '일 완료</span></div>' +
       '<div class="ia-bar"><i style="width:' + Math.max(pct, done ? 3 : 0) + '%"></i></div>' +
+      '<div class="ia-pstar">⭐ Day 완료(16/20↑)마다 <b>스티커 3개!</b></div>' +
       '<div class="ia-pfoot"><span class="m">마스터한 어휘: ' + got + ' / ' + (all || 600) + '개</span>' +
       '<button class="ia-start" data-ia="today">' + (nd ? '오늘 도전 시작 ▶' : '처음부터 복습 ▶') + '</button></div>' +
       '</div>';
@@ -299,7 +247,7 @@
   function startDay(n, step) {
     IS.mode = 'day'; IS.day = n; IS.step = step || 1; IS.ci = 0; IS.flip = false;
     IS.quiz = null; IS.qi = 0; IS.qpick = -1; IS.test = null; IS.ti = 0; IS.tpoll = -1; IS.res = null; IS._picks = [];
-    IS.award = 0;
+    IS.star = 0;
     openLearn(); renderLearn();
   }
   function startCum() {
@@ -307,7 +255,7 @@
     if (!learned.length) { note('먼저 Day 1부터 도전해 보세요!'); return; }
     var pool = [];
     learned.forEach(function (n) { pool = pool.concat(poolOfDay(n)); });
-    IS.mode = 'cum'; IS.day = 0; IS.step = 3; IS.res = null; IS.ti = 0; IS.tpoll = -1; IS.award = 0;
+    IS.mode = 'cum'; IS.day = 0; IS.step = 3; IS.res = null; IS.ti = 0; IS.tpoll = -1; IS.star = 0;
     IS.test = buildTest(pool, 20);
     if (!IS.test.length) { note('아직 점검할 말이 없어요'); return; }
     openLearn(); renderLearn();
@@ -426,6 +374,7 @@
     var em = pct >= 90 ? '🏆' : (pct >= 70 ? '🎉' : (pct >= 50 ? '💪' : '🌱'));
     var msg;
     if (r.cum) msg = '배운 Day들을 섞어서 봤어요.<br>틀린 말은 <b>오답노트</b>에 담아 두었어요.';
+    else if (r.right >= PASS && r.repeat) msg = 'DAY ' + pad2(r.day) + ' 연습 완료!<br>이미 통과한 Day라 스티커는 <b>처음 통과할 때</b>만 받아요.';
     else if (r.right >= PASS) msg = 'DAY ' + pad2(r.day) + ' 완료! 🏆<br>다음 Day도 이어서 도전해 볼까요?';
     else msg = PASS + '문제 이상 맞히면 그 Day가 완료돼요.<br>틀린 말은 <b>오답노트</b>에서 다시 보면 좋아요.';
     var html = '<div class="ia-result">' +
@@ -433,7 +382,7 @@
       '<h3>' + (r.cum ? '누적 테스트 결과' : 'DAY ' + pad2(r.day) + ' 실전 테스트') + '</h3>' +
       '<div class="ia-scorebig">' + r.right + '<small>/ ' + r.total + '</small></div>' +
       '<div class="p">' + msg + '</div>' +
-      ((!r.cum && IS.award) ? '<div class="ia-award"><span class="em2">⭐</span><div><b>연속 ' + IS.award + '일 달성!</b><span>스티커 1개를 받았어요</span></div></div>' : '') +
+      ((!r.cum && r.star) ? '<div class="ia-award"><span class="em2">⭐⭐</span><div><b>DAY ' + pad2(r.day) + ' 완료!</b><span>스티커 3개를 받았어요!</span></div></div>' : '') +
       '<div class="ia-rbtns">' +
       (r.wrong ? '<button class="gho" data-ia="note">📝 오답노트(' + r.wrong + ')</button>' : '') +
       '<button class="pri" data-ia="tohome">로드맵으로</button></div></div>';
@@ -484,20 +433,26 @@
       if (IS._picks && IS._picks[k] !== x.ans) wrongs.push(x.it);
     });
     var right = IS.test.length - wrongs.length;
-    var upd = {};
+    var upd = {}, star = 0, repeat = false;
     if (IS.mode === 'day') {
-      upd[S.who + '/idiom/days/' + IS.day + '/best'] = Math.max(bestOf(IS.day), right);
+      var passed = right >= PASS, before = bestOf(IS.day);
+      upd[S.who + '/idiom/days/' + IS.day + '/best'] = Math.max(before, right);
       upd[S.who + '/idiom/days/' + IS.day + '/at'] = Date.now();
       upd[S.who + '/idiom/days/' + IS.day + '/n'] = (Number(rec(IS.day).n) || 0) + 1;
+      if (passed && before < PASS) {          /* 그 Day를 처음 통과 → ⭐ 3개 */
+        star = 3;
+        upd[S.who + '/stickers'] = (Number(kid().stickers) || 0) + 3;
+      } else if (passed) repeat = true;        /* 이미 통과한 Day → 연습 완료, 중복 지급 없음 */
       writeMany(upd);
-      if (right >= PASS) IS.award = streakAward(streakToday());   /* 통과한 날만 연속일 +1 */
+      IS.star = star;
+      if (star) note('⭐⭐ Day 완료! 스티커 3개를 받았어요!');
     } else {
       upd[S.who + '/idiom/cum/best'] = Math.max(Number((prog().cum || {}).best) || 0, right);
       upd[S.who + '/idiom/cum/at'] = Date.now();
       writeMany(upd);
     }
     addWrong(wrongs);
-    IS.res = { right: right, total: IS.test.length, wrong: wrongs.length, cum: IS.mode === 'cum', day: IS.day };
+    IS.res = { right: right, total: IS.test.length, wrong: wrongs.length, cum: IS.mode === 'cum', day: IS.day, star: star, repeat: repeat };
     renderLearn();
   }
 

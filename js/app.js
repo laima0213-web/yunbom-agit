@@ -897,12 +897,35 @@ function openMomMenu() {
       '<button class="btn sm warn" data-act="mom-del" data-id="' + esc(c.id) + '">지우기</button></div></div>';
   }).join('');
 
+  html += '<div class="sec-title">📚 사자성어 기록 <small>엄마만</small></div>' +
+    '<div style="display:flex;gap:8px">' +
+    '<button class="btn sm ghost" style="flex:1" data-act="mom-ia-reset" data-kid="k1">📚 윤 사자성어 초기화</button>' +
+    '<button class="btn sm ghost" style="flex:1" data-act="mom-ia-reset" data-kid="k2">📚 봄 사자성어 초기화</button>' +
+    '</div>' +
+    '<p class="hint" style="font-size:11.5px;margin:8px 0 0">그 아이의 사자성어·속담 기록만 지워요 · 스티커·용돈·퀴즈는 그대로!</p>';
+
   html += '<div class="foot"><button class="btn ghost" data-act="sheet-close">닫기</button></div>';
   openSheet(html);
   S.momSel = EMOJI_PICK[0];
   $$('#cEmoji button').forEach(function (b) {
     if (b.getAttribute('data-e') === S.momSel) b.style.background = '#E6F4EC';
   });
+}
+/* 사자성어·속담 기록만 초기화 — 그 아이의 k1|k2/idiom 잎만 지운다 */
+function askIdiomReset(kidId) {
+  var nm = kidId === 'k1' ? '윤' : '봄';
+  openSheet('<div class="grab"></div><h3>📚 ' + nm + ' 사자성어 초기화</h3>' +
+    '<p class="hint">' + nm + '의 사자성어·속담 기록만 초기화할까요?<br>스티커·용돈·퀴즈는 그대로 남아요.</p>' +
+    '<div class="foot"><button class="btn ghost" data-act="mom-back">취소</button>' +
+    '<button class="btn warn" data-act="mom-ia-reset-yes" data-kid="' + kidId + '">초기화</button></div>');
+}
+function doIdiomReset(kidId) {
+  var nm = kidId === 'k1' ? '윤' : '봄';
+  write(kidId + '/idiom', null);      /* 잎 경로만 — 스티커·용돈·퀴즈는 그대로 */
+  closeSheet();
+  renderMap();
+  renderIdiom();
+  toast(nm + ' 사자성어·속담 기록을 초기화했어요');
 }
 function addCoupon() {
   var name = ($('#cName') && $('#cName').value || '').trim();
@@ -1140,6 +1163,8 @@ document.addEventListener('click', function (ev) {
     case 'mom-edit': openCouponEdit(el.getAttribute('data-id')); break;
     case 'mom-edit-save': saveCouponEdit(el.getAttribute('data-id')); break;
     case 'mom-back': openMomMenu(); break;
+    case 'mom-ia-reset': askIdiomReset(el.getAttribute('data-kid')); break;
+    case 'mom-ia-reset-yes': doIdiomReset(el.getAttribute('data-kid')); break;
     case 'c-emoji': {
       S.momSel = el.getAttribute('data-e');
       $$('#cEmoji button').forEach(function (b) { b.style.background = '#F7F0E6'; });

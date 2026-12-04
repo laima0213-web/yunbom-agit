@@ -383,6 +383,13 @@ body.appon{overflow:hidden}
 .ia-head{display:flex;align-items:flex-start;gap:10px;margin:2px 0 14px}
 .ia-head h2{font-size:23px;line-height:1.22;letter-spacing:-.3px;word-break:keep-all}
 .ia-head .ia-sub{margin:4px 0 0;font-size:12.5px;color:#9A8A79}
+/* ⭐ 스티커 3개 배지 — 메인 상단에 눈에 띄게 */
+.ia-head .ia-star{display:inline-flex;align-items:center;gap:5px;margin-top:9px;padding:7px 13px;border-radius:999px;
+  background:linear-gradient(135deg,#FFE9A8,#FFC94D);border:1.5px solid #F0B429;color:#7A4A00;
+  font-family:'Jua',sans-serif;font-size:13.5px;line-height:1.15;letter-spacing:-.2px;
+  box-shadow:0 3px 0 #EDB33C,0 8px 16px rgba(240,180,41,.22);white-space:nowrap}
+.ia-head .ia-star .s{font-size:15px;line-height:1}
+.ia-head .ia-star b{font-family:'Jua';font-weight:400;font-size:16.5px;color:#C2410C}
 .ia-note{margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;
   background:#fff;border-radius:999px;padding:9px 14px;font-size:12.5px;font-weight:700;color:#6E5BA6;
   box-shadow:0 6px 16px rgba(120,100,180,.14);white-space:nowrap}
@@ -398,15 +405,16 @@ body.appon{overflow:hidden}
 .ia-prow .l{font-size:14px;font-weight:700;opacity:.95}
 .ia-prow .r{margin-left:auto;font-size:15px;opacity:.95}
 .ia-prow .r b{font-family:'Jua';font-weight:400;font-size:26px;margin-right:2px}
+.ia-pstar{position:relative;z-index:1;margin-top:10px;padding:8px 12px;border-radius:13px;
+  background:rgba(255,255,255,.18);border:1.5px dashed rgba(255,255,255,.72);
+  font-family:'Jua',sans-serif;font-size:13px;color:#fff;text-align:center;letter-spacing:-.2px}
+.ia-pstar b{font-family:'Jua';font-weight:400;font-size:16px;color:#FFE58A}
 .ia-bar{position:relative;height:12px;border-radius:999px;background:rgba(255,255,255,.28);margin:13px 0 13px;overflow:hidden}
 .ia-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#FFD766,#FFC24A);
   box-shadow:0 0 10px rgba(255,211,92,.55);transition:width .5s ease}
 .ia-pfoot{display:flex;align-items:center;gap:8px;position:relative;z-index:1}
 .ia-pfoot .m{font-size:12.5px;opacity:.93;line-height:1.4}
-.ia-streak{display:flex;align-items:center;flex-wrap:wrap;gap:2px 10px;background:#FFF8E9;border:1px solid #F6E3B4;border-radius:15px;padding:7px 12px;margin:-6px 0 12px}
-.ia-streak .ia-sk{font-family:'Jua';font-size:12px;color:#B0803A;white-space:nowrap}
-.ia-streak .ia-sk b{font-family:'Jua';font-weight:400;font-size:15px;color:#D9561F;margin:0 1px}
-.ia-streak .ia-sd{margin-left:auto;font-size:11px;color:#A98C5F;line-height:1.35;text-align:right}
+.ia-streak{display:none}
 .ia-start{margin-left:auto;flex:0 0 auto;background:#fff;color:#5B4FC9;border-radius:999px;padding:11px 16px;
   font-size:13.5px;font-weight:700;box-shadow:0 8px 18px rgba(60,45,140,.22)}
 .ia-start:active{transform:scale(.96)}
@@ -551,8 +559,9 @@ body.appon{overflow:hidden}
   .ia-face{padding:20px 16px}
   .ia-ctrl button{font-size:11px;padding:12px 2px}
   .ia-dname{font-size:15.5px}
-  .ia-streak{padding:7px 10px;gap:1px 6px}
-  .ia-streak .ia-sd{font-size:10px}
+  .ia-streak{display:none}
+  .ia-head .ia-star{font-size:11.5px;padding:6px 10px;gap:4px}
+  .ia-head .ia-star b{font-size:14.5px}
 }
 
 /* ===== ✏️ 아지트 전체 글씨체 — 게이트·맵·용돈·퀴즈·카페·쿠폰·시트 전부 ===== */
