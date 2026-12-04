@@ -499,7 +499,7 @@ function renderQuiz() {
     html += '<div class="qcard quizstart">' +
       '<div class="big">' + SUBJ[sub].emoji + '</div>' +
       '<h3>' + SUBJ[sub].name + ' 5문제</h3>' +
-      '<p>' + (done ? '오늘 스티커는 이미 받았어요.<br>연습으로 한 번 더 풀 수 있어요!' : '5문제 중 <b>4개 이상</b> 맞히면<br>⭐ 스티커 1개를 받아요') + '</p>' +
+      '<p>' + (done ? '오늘 스티커는 이미 받았어요.<br>연습으로 한 번 더 풀 수 있어요!' : '5문제 중 <b>3개 이상</b> 맞히면<br>⭐ 스티커 1개를 받아요') + '</p>' +
       '<button class="btn pri" style="width:100%" data-act="q-start">' + (done ? '연습으로 풀기' : '시작하기') + '</button>' +
       '</div>';
   } else if (S.quiz.i < S.quiz.set.length) {
@@ -525,9 +525,9 @@ function renderQuiz() {
   } else {
     var r = S.quiz.last || { right: S.quiz.right, total: S.quiz.set.length, sticker: false };
     html += '<div class="qcard result">' +
-      '<div class="em">' + (r.right >= 4 ? '🎉' : '💪') + '</div>' +
+      '<div class="em">' + (r.right >= 3 ? '🎉' : '💪') + '</div>' +
       '<h3>' + r.right + ' / ' + r.total + ' 문제 맞혔어요</h3>' +
-      '<div class="sc">' + (r.sticker ? '⭐ 스티커 1개를 받았어요!' : (r.practice ? '오늘 스티커는 이미 받아서 연습으로 풀었어요.' : '4개 이상 맞히면 스티커를 받을 수 있어요. 한 번 더 도전!')) + '</div>' +
+      '<div class="sc">' + (r.sticker ? '⭐ 스티커 1개를 받았어요!' : (r.practice ? '오늘 스티커는 이미 받아서 연습으로 풀었어요.' : '3개 이상 맞히면 스티커를 받을 수 있어요. 한 번 더 도전!')) + '</div>' +
       (r.sticker ? '<button class="btn pri" style="width:100%;margin-bottom:8px" data-act="q-idiom">📚 사자성어 가기</button>' : '') +
       '<button class="btn ghost" style="width:100%" data-act="q-again">한 번 더 풀기</button>' +
       '</div>';
@@ -579,7 +579,7 @@ function finishQuiz() {
     upd[S.who + '/quiz/solved/' + sub + '/' + q.idx] = (Number((k.quiz.solved[sub] || {})[q.idx]) || 0) + 1;
   });
   var reward = null;
-  if (!practice && right >= total - 1) {
+  if (!practice && right >= total - 2) {
     var earned = k.earned + 1, stick = k.stickers + 1;
     upd[S.who + '/quiz/log/' + key] = right;
     upd[S.who + '/earned'] = earned;
@@ -785,7 +785,7 @@ function renderCoupons() {
     '<div class="right"><button class="iconbtn" data-act="mom" aria-label="엄마 메뉴">⚙️</button></div></div>';
 
   html += '<div class="stickerbig"><span class="s1">⭐</span><div><div class="st">내 스티커</div><div class="sv">' + k.stickers + '개</div></div>' +
-    '<div class="sr">퀴즈 5문제 중 4개<br>맞히면 스티커 1개!</div></div>';
+    '<div class="sr">퀴즈 5개 중 3개 → ⭐ 1개<br>사자성어 1Day → ⭐ 3개</div></div>';
 
   html += '<div class="sec-title">엄마가 준비한 쿠폰 <small>' + list.length + '개</small></div>';
   if (!list.length) {
