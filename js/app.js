@@ -109,7 +109,8 @@ function normKid(k) {
     earned: Number(k.earned) || 0,
     dex: k.dex || {},      /* 예전 포켓몬 도감 기록 — 지우지 않고 그대로 둔다 */
     pets: k.pets || {},    /* 🥚 아기 동물 12종 (잎 경로만 쓴다) */
-    cafe: k.cafe || {},    /* ☕ 별빛 냥멍 카페 (잎 경로만 쓴다) */
+    cafe: k.cafe || {},    /* 예전 ☕ 카페 기록 — 지우지 않고 그대로 둔다 */
+    idiom: k.idiom || {},  /* 📚 사자성어·속담 30일 마스터 (잎 경로만 쓴다) */
     tickets: k.tickets || {}
   };
 }
@@ -321,34 +322,30 @@ function render() {
   $$('#tabbar button').forEach(function (b) {
     b.classList.toggle('on', b.getAttribute('data-view') === S.view);
   });
-  var tb = $('#tabbar');
-  if (tb) tb.classList.toggle('dark', S.view === 'cafe');
   if (!S.root || !S.who) return;
   renderMap();
   if (S.view === 'money') renderMoney();
   if (S.view === 'quiz') renderQuiz();
   if (S.view === 'dex' && $('#dexBody')) renderPets();
-  if (S.view === 'cafe') renderCafe();
+  if (S.view === 'idiom') renderIdiom();
   if (S.view === 'coupons') renderCoupons();
 }
-function renderCafe() {
-  if (window.CAFE) window.CAFE.enter();
+function renderIdiom() {
+  if (window.IDIOM) window.IDIOM.enter();
 }
 
 /* ---------- 아지트(맵) ---------- */
 function loadInfo(k) {
   var owned = k.pets || {}, n = 0, power = 0;
   Object.keys(owned).forEach(function (id) { n++; power += petLv(owned[id]); });
-  /* ☕ 카페 알바생 레벨도 아지트 힘에 더한다 */
-  if (window.CAFE) { try { power += CAFE.power(); } catch (e) { } }
+  /* 예전 ☕ 카페 알바생 레벨은 아지트 힘으로 그대로 남겨 둔다 (기록 보존 → 레벨이 내려가지 않게) */
+  var cst = (k.cafe && k.cafe.staff) || {};
+  Object.keys(cst).forEach(function (id) {
+    power += Math.min(10, Math.max(1, Number(cst[id] && cst[id].lv) || 1));
+  });
   var lv = 1;
   for (var i = 0; i < AGIT_LV.length; i++) if (power >= AGIT_LV[i]) lv = i + 1;
   return { count: n, power: power, lv: lv, name: AGIT_NAME[lv - 1], next: AGIT_LV[lv] || null, prev: AGIT_LV[lv - 1] };
-}
-function gemVal(k) {
-  var c = k && k.cafe;
-  if (c && typeof c.gem !== 'undefined' && c.gem !== null) return Number(c.gem) || 0;
-  return 200;
 }
 function renderMap() {
   var k = K();
@@ -530,8 +527,8 @@ function renderQuiz() {
     html += '<div class="qcard result">' +
       '<div class="em">' + (r.right >= 3 ? '🎉' : '💪') + '</div>' +
       '<h3>' + r.right + ' / ' + r.total + ' 문제 맞혔어요</h3>' +
-      '<div class="sc">' + (r.sticker ? '⭐ 스티커 1개 + 💎 보석 40을 받았어요!' : (r.practice ? '오늘 스티커는 이미 받아서 연습으로 풀었어요.' : '3개 이상 맞히면 스티커와 보석을 받을 수 있어요. 한 번 더 도전!')) + '</div>' +
-      (r.sticker ? '<button class="btn pri" style="width:100%;margin-bottom:8px" data-act="q-cafe">☕ 별빛 냥멍 카페 가기</button>' : '') +
+      '<div class="sc">' + (r.sticker ? '⭐ 스티커 1개를 받았어요!' : (r.practice ? '오늘 스티커는 이미 받아서 연습으로 풀었어요.' : '3개 이상 맞히면 스티커를 받을 수 있어요. 한 번 더 도전!')) + '</div>' +
+      (r.sticker ? '<button class="btn pri" style="width:100%;margin-bottom:8px" data-act="q-idiom">📚 사자성어 가기</button>' : '') +
       '<button class="btn ghost" style="width:100%" data-act="q-again">한 번 더 풀기</button>' +
       '</div>';
   }
@@ -587,12 +584,10 @@ function finishQuiz() {
     upd[S.who + '/quiz/log/' + key] = right;
     upd[S.who + '/earned'] = earned;
     upd[S.who + '/stickers'] = stick;
-    reward = { sticker: true, gem: 40 };
+    reward = { sticker: true };
   }
   S.quiz.last = { right: right, total: total, sticker: !!reward, practice: practice, reward: reward };
   writeMany(upd);
-  /* ☕ 카페 보석 +40 — 퀴즈를 통과하면 카페가 자란다 */
-  if (reward && window.CAFE) { try { CAFE.award(40); } catch (e) { } }
   renderQuiz();
   if (reward) setTimeout(openStickerGain, 420);
 }
@@ -605,10 +600,10 @@ function openStickerGain() {
       '<div class="starbig">⭐</div>' +
       '<div><span class="newtag">+1</span></div>' +
       '<h3>스티커 1개!</h3>' +
-      '<p>💎 보석 40도 함께 받았어요<br>별빛 냥멍 카페에서 간식을 주세요</p>' +
+      '<p>퀴즈를 통과했어요!<br>📚 사자성어도 한 Day 도전해 볼까요?</p>' +
     '</div>' +
     '<div class="foot"><button class="btn ghost" data-act="sheet-close">닫기</button>' +
-    '<button class="btn pri" data-act="q-cafe">☕ 카페 가보기</button></div>'
+    '<button class="btn pri" data-act="q-idiom">📚 사자성어 가보기</button></div>'
   );
 }
 
@@ -876,9 +871,9 @@ function openMomMenu() {
     '<h3>👩 엄마 메뉴</h3>' +
     '<p class="hint">소원 쿠폰을 만들고 · 고치고 · 지울 수 있어요</p>' +
     '<div class="card" style="margin:8px 0 4px;display:flex;gap:10px;align-items:center;font-size:12.5px">' +
-      '<img src="av-yun.jpg" style="width:30px;height:30px;border-radius:50%;object-fit:cover"><b>윤</b> ⭐' + yun.stickers + ' · ⚡Lv.' + loadInfo(yun).lv + ' · 💎' + gemVal(yun) +
+      '<img src="av-yun.jpg" style="width:30px;height:30px;border-radius:50%;object-fit:cover"><b>윤</b> ⭐' + yun.stickers + ' · ⚡Lv.' + loadInfo(yun).lv +
       '<span style="color:#DCD2C4">|</span>' +
-      '<img src="av-bom.jpg" style="width:30px;height:30px;border-radius:50%;object-fit:cover"><b>봄</b> ⭐' + bom.stickers + ' · ⚡Lv.' + loadInfo(bom).lv + ' · 💎' + gemVal(bom) +
+      '<img src="av-bom.jpg" style="width:30px;height:30px;border-radius:50%;object-fit:cover"><b>봄</b> ⭐' + bom.stickers + ' · ⚡Lv.' + loadInfo(bom).lv +
     '</div>';
 
   html += '<label class="fl">새 쿠폰 이름</label>' +
@@ -1054,6 +1049,7 @@ function histDrop() {
 window.addEventListener('popstate', function () {
   if (HIST.silent > 0) { HIST.silent--; return; }   /* 우리가 스스로 닫은 것 — 화면 정리는 이미 끝 */
   if (HIST.n > 0) HIST.n--;
+  if (window.IDIOM && IDIOM.pop && IDIOM.pop()) return;   /* 📚 사자성어 학습 화면 한 칸 닫기 */
   if (LAYER.app) { closeApp(true); return; }
   if (LAYER.sheet) { closeSheet(true); return; }
   if (LAYER.gate) { hideGate(true); return; }
@@ -1121,13 +1117,13 @@ document.addEventListener('click', function (ev) {
     case 'q-pick': pickOpt(Number(el.getAttribute('data-i'))); break;
     case 'q-next': nextQ(); break;
     case 'q-again': S.quiz.set = null; S.quiz.last = null; renderQuiz(); break;
-    case 'q-cafe':
+    case 'q-idiom':
       closeSheet();
-      if (S.view !== 'cafe') go('cafe');
+      if (S.view !== 'idiom') go('idiom');
       break;
     case 'q-egg':
       closeSheet();
-      if (S.view !== 'cafe') go('cafe');
+      if (S.view !== 'idiom') go('idiom');
       break;
 
     case 'hatch': hatchEgg(); break;

@@ -1,5 +1,5 @@
 /* 윤·봄 비밀 아지트 — service worker */
-var V = 'agit-v13';
+var V = 'agit-v14';
 var CORE = [
   './',
   'index.html',
@@ -7,7 +7,8 @@ var CORE = [
   'fonts/KyoboHandwriting2019.woff',
   'js/pets.js',
   'js/quiz.js',
-  'js/cafe.js',
+  'js/idiom-data.js',
+  'js/idiom.js',
   'js/app.js',
   'font-pref.js',
   'manifest.json',
@@ -30,16 +31,7 @@ var CORE = [
   'pets/09-white-rabbit.jpg',
   'pets/10-lop.jpg',
   'pets/11-grey-dwarf.jpg',
-  'pets/12-lionhead.jpg',
-  'cafe/counter-bg.jpg',
-  'cafe/cat-1.png',
-  'cafe/cat-2.png',
-  'cafe/cat-3.png',
-  'cafe/cat-4.png',
-  'cafe/dog-1.png',
-  'cafe/dog-2.png',
-  'cafe/dog-3.png',
-  'cafe/dog-4.png'
+  'pets/12-lionhead.jpg'
 ];
 
 self.addEventListener('install', function (e) {

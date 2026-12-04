@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>윤·봄 비밀 아지트</title>
-<meta name="description" content="윤·봄 남매의 비밀 아지트 — 용돈 통장, 한국사·과학·세계사 퀴즈, ☕ 별빛 냥멍 카페, 소원 쿠폰">
+<meta name="description" content="윤·봄 남매의 비밀 아지트 — 용돈 통장, 한국사·과학·세계사 퀴즈, 📚 사자성어·속담 30일 마스터, 소원 쿠폰">
 <meta name="theme-color" content="#FDF9F2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=12">
+<link rel="stylesheet" href="css/app.css?v=13">
 </head>
 <body>
 <div id="app">
@@ -61,9 +61,12 @@
         <span class="bi">🌏</span>
         <span class="bt two">한국사·과학·<br>세계사 퀴즈</span>
       </button>
-      <button class="badge b4" data-act="go" data-view="cafe">
-        <span class="bi">☕</span>
-        <span class="bt two">별빛 냥멍<br>카페</span>
+      <button class="badge b4" data-act="go" data-view="idiom">
+        <span class="bi">📚</span>
+        <span class="btcol">
+          <span class="bt two">사자성어·속담<br>30일</span>
+          <span class="bs">하루 20개 마스터!</span>
+        </span>
       </button>
     </div>
   </section>
@@ -79,9 +82,9 @@
     <div id="quizBody"></div>
   </section>
 
-  <!-- ===== ☕ 별빛 냥멍 카페 (고양이 4 · 강아지 4) ===== -->
-  <section id="view-cafe" class="screen cafe">
-    <div id="cafeBody"></div>
+  <!-- ===== 📚 사자성어·속담 30일 마스터 ===== -->
+  <section id="view-idiom" class="screen idiom">
+    <div id="idiomBody"></div>
   </section>
 
   <!-- ===== 소원 쿠폰 ===== -->
@@ -92,10 +95,15 @@
   <nav class="tabbar" id="tabbar">
     <button data-act="go" data-view="map"><span class="ti">🏠</span>아지트</button>
     <button data-act="go" data-view="money"><span class="ti">🪙</span>용돈</button>
-    <button data-act="go" data-view="quiz"><span class="ti">📚</span>퀴즈</button>
-    <button data-act="go" data-view="cafe"><span class="ti">☕</span>카페</button>
+    <button data-act="go" data-view="quiz"><span class="ti">🌏</span>퀴즈</button>
+    <button data-act="go" data-view="idiom"><span class="ti">📚</span>사자성어</button>
     <button data-act="go" data-view="coupons"><span class="ti">🎟️</span>쿠폰</button>
   </nav>
+</div>
+
+<!-- ===== 📚 사자성어 학습 화면 (카드 익히기 · 빈칸 퀴즈 · 실전 테스트) ===== -->
+<div id="iaView" class="ia-lv">
+  <div id="iaLearn"></div>
 </div>
 
 <div id="backdrop" class="backdrop"></div>
@@ -116,8 +124,9 @@
 
 <script src="js/pets.js?v=10"></script>
 <script src="js/quiz.js?v=10"></script>
-<script src="js/cafe.js?v=10"></script>
-<script src="js/app.js?v=10"></script>
+<script src="js/idiom-data.js?v=1"></script>
+<script src="js/idiom.js?v=1"></script>
+<script src="js/app.js?v=11"></script>
 <script src="font-pref.js?v=1"></script>
 </body>
 </html>
