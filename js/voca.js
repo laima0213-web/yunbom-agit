@@ -518,8 +518,14 @@
   var MESS = ['🌱', '🌱', '🌿', '🌿', '🍀', '🍀', '🌳', '🌟', '🌟', '🏆', '🏆'];
   function renderResult() {
     var r = VS.res, pct = Math.round((r.right / r.total) * 100);
-    var em = r.right >= 9 ? '🏆' : r.right >= PASS ? '🌳' : r.right >= 4 ? '🌿' : '🌱';
-    var msg = r.right >= 9 ? '완벽해요! 단어 탐험가!' : r.right >= PASS ? '스테이지 클리어!' : '조금만 더! 다시 도전해 봐요';
+    var em, msg;
+    if (r.mode === 'review') {
+      em = r.right === r.total ? '🌟' : '🌿';
+      msg = r.right === r.total ? '복습 완벽해요!' : '복습 완료!';
+    } else {
+      em = r.right >= 9 ? '🏆' : r.right >= PASS ? '🌳' : r.right >= 4 ? '🌿' : '🌱';
+      msg = r.right >= 9 ? '완벽해요! 단어 탐험가!' : r.right >= PASS ? '스테이지 클리어!' : '조금만 더! 다시 도전해 봐요';
+    }
     var html = barTop(r.mode === 'review' ? 'review' : 'quiz', r.day);
     html += '<div class="vc-result">' +
       '<div class="vc-em">' + em + '</div>' +
@@ -542,7 +548,6 @@
       '</div></div>';
     paint(html);
   }
-
   /* ---------- 찰떡 짝꿍 찾기 ---------- */
   function startMatch() {
     matched = {};
