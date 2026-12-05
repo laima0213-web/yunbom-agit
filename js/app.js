@@ -907,7 +907,13 @@ function openMomMenu() {
     '<button class="btn sm ghost" style="flex:1" data-act="mom-ia-reset" data-kid="k1">📚 윤 사자성어 초기화</button>' +
     '<button class="btn sm ghost" style="flex:1" data-act="mom-ia-reset" data-kid="k2">📚 봄 사자성어 초기화</button>' +
     '</div>' +
-    '<p class="hint" style="font-size:11.5px;margin:8px 0 0">그 아이의 사자성어·속담 기록만 지워요 · 스티커·용돈·퀴즈는 그대로!</p>';
+    '<p class="hint" style="font-size:11.5px;margin:8px 0 0">그 아이의 사자성어·속담 기록만 지워요 · 스티커·용돈·퀴즈는 그대로!</p>' +
+    '<div class="sec-title">🌿 영단어 기록 <small>엄마만</small></div>' +
+    '<div style="display:flex;gap:8px">' +
+    '<button class="btn sm ghost" style="flex:1" data-act="mom-vc-reset" data-kid="k1">🌿 윤 영단어 초기화</button>' +
+    '<button class="btn sm ghost" style="flex:1" data-act="mom-vc-reset" data-kid="k2">🌿 봄 영단어 초기화</button>' +
+    '</div>' +
+    '<p class="hint" style="font-size:11.5px;margin:8px 0 0">그 아이의 영단어 탐험 기록(별·스테이지·오답)만 지워요 · 스티커·용돈·사자성어는 그대로!</p>';
 
   html += '<div class="foot"><button class="btn ghost" data-act="sheet-close">닫기</button></div>';
   openSheet(html);
@@ -931,6 +937,21 @@ function doIdiomReset(kidId) {
   renderMap();
   renderIdiom();
   toast(nm + ' 사자성어·속담 기록을 초기화했어요');
+}
+/* 영단어 탐험 기록만 초기화 — 그 아이의 k1|k2/voca 잎만 지운다 */
+function askVocaReset(kidId) {
+  var nm = kidId === 'k1' ? '윤' : '봄';
+  openSheet('<div class="grab"></div><h3>🌿 ' + nm + ' 영단어 초기화</h3>' +
+    '<p class="hint">' + nm + '의 영단어 탐험 기록만 초기화할까요?<br>스티커·용돈·사자성어는 그대로 남아요.</p>' +
+    '<div class="foot"><button class="btn ghost" data-act="mom-back">취소</button>' +
+    '<button class="btn warn" data-act="mom-vc-reset-yes" data-kid="' + kidId + '">초기화</button></div>');
+}
+function doVocaReset(kidId) {
+  var nm = kidId === 'k1' ? '윤' : '봄';
+  write(kidId + '/voca', null);      /* 잎 경로만 — 스티커·용돈·사자성어는 그대로 */
+  closeSheet();
+  if (window.VOCA && VOCA.refreshHome) VOCA.refreshHome(); else renderVoca();
+  toast(nm + ' 영단어 탐험 기록을 초기화했어요');
 }
 function addCoupon() {
   var name = ($('#cName') && $('#cName').value || '').trim();
@@ -1171,6 +1192,8 @@ document.addEventListener('click', function (ev) {
     case 'mom-back': openMomMenu(); break;
     case 'mom-ia-reset': askIdiomReset(el.getAttribute('data-kid')); break;
     case 'mom-ia-reset-yes': doIdiomReset(el.getAttribute('data-kid')); break;
+    case 'mom-vc-reset': askVocaReset(el.getAttribute('data-kid')); break;
+    case 'mom-vc-reset-yes': doVocaReset(el.getAttribute('data-kid')); break;
     case 'c-emoji': {
       S.momSel = el.getAttribute('data-e');
       $$('#cEmoji button').forEach(function (b) { b.style.background = '#F7F0E6'; });

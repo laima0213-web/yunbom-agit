@@ -734,6 +734,11 @@
       renderHome();
     },
     pop: pop,
+    /* 엄마 메뉴에서 초기화한 뒤 홈을 새로 그린다 */
+    refreshHome: function () {
+      if (VS.open) closeToHome(true);
+      else renderHome();
+    },
     open: function (n) { startQuiz(n || nextDay() || 1); }
   };
 })();
