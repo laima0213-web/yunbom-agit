@@ -111,6 +111,7 @@ function normKid(k) {
     pets: k.pets || {},    /* 🥚 아기 동물 12종 (잎 경로만 쓴다) */
     cafe: k.cafe || {},    /* 예전 ☕ 카페 기록 — 지우지 않고 그대로 둔다 */
     idiom: k.idiom || {},  /* 📚 사자성어·속담 30일 마스터 (잎 경로만 쓴다) */
+    voca: k.voca || {},    /* 🌿 영단어 탐험 (잎 경로만 쓴다) */
     tickets: k.tickets || {}
   };
 }
@@ -328,10 +329,14 @@ function render() {
   if (S.view === 'quiz') renderQuiz();
   if (S.view === 'dex' && $('#dexBody')) renderPets();
   if (S.view === 'idiom') renderIdiom();
+  if (S.view === 'voca') renderVoca();
   if (S.view === 'coupons') renderCoupons();
 }
 function renderIdiom() {
   if (window.IDIOM) window.IDIOM.enter();
+}
+function renderVoca() {
+  if (window.VOCA) window.VOCA.enter();
 }
 
 /* ---------- 아지트(맵) ---------- */
@@ -1073,6 +1078,7 @@ window.addEventListener('popstate', function () {
   if (HIST.silent > 0) { HIST.silent--; return; }   /* 우리가 스스로 닫은 것 — 화면 정리는 이미 끝 */
   if (HIST.n > 0) HIST.n--;
   if (window.IDIOM && IDIOM.pop && IDIOM.pop()) return;   /* 📚 사자성어 학습 화면 한 칸 닫기 */
+  if (window.VOCA && VOCA.pop && VOCA.pop()) return;      /* 🌿 영단어 탐험 화면 한 칸 닫기 */
   if (LAYER.app) { closeApp(true); return; }
   if (LAYER.sheet) { closeSheet(true); return; }
   if (LAYER.gate) { hideGate(true); return; }
