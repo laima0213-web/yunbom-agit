@@ -50,8 +50,8 @@ input,select,textarea{font-size:15px;color:var(--brown)}
 .maprow{display:flex;align-items:center;gap:8px}
 .brand2{font-size:17.5px;line-height:1.1;letter-spacing:-.4px;color:#6B4B3A;white-space:nowrap}
 .mapchips{display:flex;gap:5px;margin-left:auto;align-items:center}
-.whochips{display:inline-flex;background:#F3EAE3;border-radius:999px;padding:2px;gap:1px}
-.whochip{font-size:11.5px;font-weight:700;color:#B0998A;border-radius:999px;padding:5px 8px;line-height:1.1;white-space:nowrap}
+.whochips{display:inline-flex;background:#F3EAE3;border-radius:999px;padding:3px;gap:2px}
+.whochip{font-size:16px;font-weight:700;color:#B0998A;border-radius:999px;padding:6px 12px;line-height:1.1;white-space:nowrap;letter-spacing:-.2px}
 .whochip.on{background:#fff;box-shadow:0 2px 6px rgba(120,88,58,.14)}
 .whochip.yun.on{color:#BE7A3C}
 .whochip.bom.on{color:#7A66B5}
@@ -941,7 +941,7 @@ html,body,body *{font-family:'KyoboHandwriting2019','Jua',sans-serif !important}
 .hj-lfoot .hj-nav:active{transform:scale(.98)}
 @media (max-width:360px){
   .brand2{font-size:16px}
-  .whochip{font-size:10.5px;padding:5px 6px}
+  .whochip{font-size:14.5px;padding:6px 9px}
   .chip{font-size:10.5px;padding:5px 7px}
   .bub{padding:5px 7px 6px}
   .bub b{font-size:12px}
