@@ -5,6 +5,7 @@
   'use strict';
 
   var DATA = window.HANJA_DATA || [];
+  var TOTAL = (window.HANJA_DATA || []).length || 30;   /* 30일 코스 */
   var PASS = 3;                                  /* 문맥 퀴즈 4문제 중 3개 이상이면 통과 */
   var PAL = ['#5E9E86', '#54809F', '#7A66B5', '#C97287', '#B08A3E', '#3F9D74', '#C0703F'];
   var HS = { open: false, no: 1, step: 1, qi: 0, picked: -1, right: 0, res: null, order: null };
@@ -49,7 +50,7 @@
       body.innerHTML = '<div class="empty">어휘 데이터를 불러오지 못했어요.<br>잠시 뒤 다시 열어 주세요.</div>';
       return;
     }
-    var done = doneCount(), total = DATA.length;
+    var done = doneCount(), total = TOTAL;
     var nn = nextNo(), nt = topic(nn);
     var pct = total ? Math.round((done / total) * 100) : 0;
 
@@ -60,7 +61,7 @@
       '</div>';
 
     html += '<div class="hj-hero">' +
-      '<div class="hj-htop">' + (done >= total ? '🎉 15개 모두 끝냈어요!' : '다음 낱말 · No.' + pad3(nt.no)) + '</div>' +
+      '<div class="hj-htop">' + (done >= total ? '🎉 ' + total + '개 모두 끝냈어요!' : '다음 낱말 · No.' + pad3(nt.no)) + '</div>' +
       '<div class="hj-hverb">' + esc2(nt.verb) + '</div>' +
       '<div class="hj-hline">' + esc2(nt.line) + '</div>' +
       '<div class="hj-hchips">' + nt.words.slice(0, 7).map(function (w) {
@@ -72,7 +73,7 @@
       '<div class="hj-hfoot">⭐ 퀴즈 4문제 중 3개 이상 맞히면 스티커 1개 · 낱말마다 한 번!</div>' +
       '</div>';
 
-    html += '<div class="hj-sec"><h3>15일 어휘 로드맵</h3><span>하루 한 낱말씩</span></div>';
+    html += '<div class="hj-sec"><h3>' + total + '일 어휘 로드맵</h3><span>하루 한 낱말씩</span></div>';
     html += '<div class="hj-grid">' + DATA.map(function (t) {
       var d = isDone(t.no);
       return '<button class="hj-tile' + (d ? ' done' : '') + '" data-hj="open" data-no="' + t.no + '">' +
@@ -133,7 +134,7 @@
       '<button class="hj-bk" data-hj="back" aria-label="뒤로">←</button>' +
       '<div><div class="hj-ltitle">No.' + pad3(t.no) + ' ' + esc2(t.verb) + '</div>' +
       '<div class="hj-lsub">' + esc2(t.line) + '</div></div>' +
-      '<span class="hj-lcount">' + (d ? '🏆 완료' : t.no + ' / 15') + '</span>' +
+      '<span class="hj-lcount">' + (d ? '🏆 완료' : t.no + ' / ' + TOTAL) + '</span>' +
       '</div>';
 
     html += '<div class="hj-steps">' +
@@ -240,7 +241,7 @@
       '<div class="hj-rmsg ' + (r.sticker ? 'star' : '') + '">' + msg + '</div>' +
       '<div class="hj-rbtns">' +
       '<button data-hj="again">한 번 더 풀기</button>' +
-      '<button class="pri" data-hj="next">' + (t.no < 15 ? 'No.' + pad3(t.no + 1) + ' ' + esc2((topic(t.no + 1) || {}).verb || '다음') + ' ▶' : '목록으로') + '</button>' +
+      '<button class="pri" data-hj="next">' + (t.no < TOTAL ? 'No.' + pad3(t.no + 1) + ' ' + esc2((topic(t.no + 1) || {}).verb || '다음') + ' ▶' : '목록으로') + '</button>' +
       '</div></div>';
     return html;
   }
@@ -304,7 +305,7 @@
         renderLearn();
         break;
       case 'next': {
-        var nn = t.no < 15 ? t.no + 1 : 0;
+        var nn = t.no < TOTAL ? t.no + 1 : 0;
         if (nn) openTopic(nn);
         else { closeLearn(); if (window.go) go('vocab'); }
         break;

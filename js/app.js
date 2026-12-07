@@ -394,7 +394,7 @@ function renderMap() {
       cell('money', '🪙', '용돈', nf(spent) + '원') +
       cell('quizpick', '🏛️', '오늘 퀴즈', qdone + ' / 3') +
       cell('idiom', '📚', '사자성어', idiomDays + ' / 30일') +
-      cell('vocab', '📖', '하루 한 어휘', vdone + ' / 15') +
+      cell('vocab', '📖', '하루 한 어휘', vdone + ' / ' + ((window.HANJA_DATA || []).length || 30)) +
       cell('voca', '🌿', '영단어', vstars + '개') +
       cell('coupons', '🎁', '소원쿠폰', usable + '장') +
     '</div>';
