@@ -854,8 +854,8 @@ html,body,body *{font-family:'KyoboHandwriting2019','Jua',sans-serif !important}
 .hj-ttop{display:flex;align-items:center}
 .hj-tno{font-family:'Jua';font-size:11px;color:#C0768C;letter-spacing:.02em}
 .hj-tico{margin-left:auto;font-size:13px;line-height:1}
-.hj-tverb{font-family:'Jua';font-size:17px;color:#453A44;line-height:1.22;margin-top:1px;word-break:keep-all}
-.hj-twords{font-size:10.5px;color:#A9989E;line-height:1.3;margin-top:2px;word-break:keep-all}
+.hj-tverb{font-family:'Jua';font-size:18.5px;color:#221820;font-weight:700;-webkit-text-stroke:0.35px #221820;text-shadow:0 0 0.4px rgba(34,24,32,.5);line-height:1.22;margin-top:1px;word-break:keep-all}
+.hj-twords{font-size:10.5px;color:#7A6A70;line-height:1.3;margin-top:2px;word-break:keep-all}
 .hj-tbadge{align-self:flex-start;margin-top:6px;font-size:10px;font-weight:700;color:#C0768C;background:#FDEEF1;border-radius:999px;padding:2px 8px}
 .hj-tile.done{border-color:#CFEBDC;background:linear-gradient(180deg,#fff,#F5FDF8)}
 .hj-tile.done .hj-tbadge{color:#2E9E74;background:#E7F7EF}
