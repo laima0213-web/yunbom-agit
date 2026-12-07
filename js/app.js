@@ -112,6 +112,7 @@ function normKid(k) {
     cafe: k.cafe || {},    /* 예전 ☕ 카페 기록 — 지우지 않고 그대로 둔다 */
     idiom: k.idiom || {},  /* 📚 사자성어·속담 30일 마스터 (잎 경로만 쓴다) */
     voca: k.voca || {},    /* 🌿 영단어 탐험 (잎 경로만 쓴다) */
+    vocab: k.vocab || {},  /* 📖 하루 한 어휘 (잎 경로만 쓴다) */
     tickets: k.tickets || {}
   };
 }
@@ -321,19 +322,25 @@ function go(view, noHist) {
 function render() {
   if (!S.booted) return;
   $$('#tabbar button').forEach(function (b) {
-    b.classList.toggle('on', b.getAttribute('data-view') === S.view);
+    var v = b.getAttribute('data-view');
+    b.classList.toggle('on', v === S.view || (S.view === 'quizpick' && v === 'quiz'));
   });
   if (!S.root || !S.who) return;
   renderMap();
   if (S.view === 'money') renderMoney();
   if (S.view === 'quiz') renderQuiz();
+  if (S.view === 'quizpick') renderQuizPick();
   if (S.view === 'dex' && $('#dexBody')) renderPets();
   if (S.view === 'idiom') renderIdiom();
+  if (S.view === 'vocab') renderVocab();
   if (S.view === 'voca') renderVoca();
   if (S.view === 'coupons') renderCoupons();
 }
 function renderIdiom() {
   if (window.IDIOM) window.IDIOM.enter();
+}
+function renderVocab() {
+  if (window.HANJA) window.HANJA.enter();
 }
 function renderVoca() {
   if (window.VOCA) window.VOCA.enter();
@@ -353,14 +360,83 @@ function loadInfo(k) {
   return { count: n, power: power, lv: lv, name: AGIT_NAME[lv - 1], next: AGIT_LV[lv] || null, prev: AGIT_LV[lv - 1] };
 }
 function renderMap() {
-  var k = K();
+  var k = K(), id = S.who;
   var info = loadInfo(k);
-  $('#mapAv').src = KIDS[S.who].av;
-  $('#mapName').textContent = KIDS[S.who].name;
-  $('#mapGrade').textContent = gradeOf(S.who);
   $('#mapStar').textContent = k.stickers;
-  $('#mapLv').textContent = 'Lv.' + info.lv;
+  $$('.whochip').forEach(function (b) {
+    b.classList.toggle('on', b.getAttribute('data-who') === id);
+  });
   renderMapWarn();
+
+  /* 오늘의 요약 — 읽기만 한다 */
+  var tkey = today(), qdone = 0;
+  ['korean', 'world', 'science'].forEach(function (s) { if ((k.quiz.log || {})[tkey + '|' + s]) qdone++; });
+  var idiomDays = 0, idm = (k.idiom && k.idiom.days) || {};
+  Object.keys(idm).forEach(function (d) { if (idm[d] && idm[d].learn) idiomDays++; });
+  var vdone = (window.HANJA && HANJA.count) ? HANJA.count() : 0;
+  var vstars = 0, vs = (k.voca && k.voca.stars) || {};
+  Object.keys(vs).forEach(function (x) { if (vs[x]) vstars++; });
+  var spent = 0, cnt = 0;
+  txArr(ym()).forEach(function (t) { spent += t.a; cnt++; });
+  var usable = 0;
+  Object.keys(k.tickets || {}).forEach(function (t) { if (k.tickets[t] && !k.tickets[t].used) usable++; });
+
+  var box = $('#mapSum');
+  if (!box) return;
+  function cell(v, e, n, val) {
+    return '<button data-act="go" data-view="' + v + '"><span class="si">' + e + ' <span class="sn">' + n + '</span></span>' +
+      '<span class="sv">' + val + '</span></button>';
+  }
+  box.innerHTML =
+    '<div class="sumtop"><b>' + esc(KIDS[id].name) + '이의 오늘</b>' +
+    '<span>' + gradeOf(id) + ' · Lv.' + info.lv + ' ' + esc(info.name) + '</span></div>' +
+    '<div class="sumgrid">' +
+      cell('money', '🪙', '용돈', nf(spent) + '원') +
+      cell('quizpick', '🏛️', '오늘 퀴즈', qdone + ' / 3') +
+      cell('idiom', '📚', '사자성어', idiomDays + ' / 30일') +
+      cell('vocab', '📖', '하루 한 어휘', vdone + ' / 15') +
+      cell('voca', '🌿', '영단어', vstars + '개') +
+      cell('coupons', '🎁', '소원쿠폰', usable + '장') +
+    '</div>';
+
+  /* 오늘의 한 어휘 티저 — 다음에 볼 낱말 */
+  var tt = $('#mapTeaser'), hd = window.HANJA_DATA || [];
+  if (tt) {
+    if (!hd.length) { tt.innerHTML = ''; return; }
+    var nx = null;
+    for (var i = 0; i < hd.length; i++) {
+      if (!(k.vocab && k.vocab['n' + hd[i].no])) { nx = hd[i]; break; }
+    }
+    var allDone = !nx;
+    if (!nx) nx = hd[0];
+    var no3 = (nx.no < 100 ? '0' : '') + (nx.no < 10 ? '0' : '') + nx.no;
+    tt.innerHTML = '<button class="teaser" data-act="go" data-view="vocab">' +
+      '<span class="te">' + nx.emoji + '</span>' +
+      '<span class="tt"><span class="ts">' + (allDone ? '📖 하루 한 어휘 · 복습' : '📖 오늘의 한 어휘 · No.' + no3) + '</span>' +
+      '<span class="tn">' + esc(nx.verb) + '</span>' +
+      '<span class="tc">' + nx.words.slice(0, 4).map(function (w) { return w.w; }).join(' · ') + ' …</span></span>' +
+      '<span class="tgo">' + (allDone ? '복습 ▶' : '시작 ▶') + '</span></button>';
+  }
+}
+
+/* ---------- 🏛️ 한국·세계·과학 선택 ---------- */
+function renderQuizPick() {
+  var body = $('#qpBody');
+  if (!body) return;
+  var log = K().quiz.log || {};
+  var cards = [
+    { id: 'korean', e: '🏛️', n: '한국사', s: '선사 · 삼국 · 고려 · 조선' },
+    { id: 'world', e: '🌍', n: '세계사', s: '고대 문명부터 현대까지' },
+    { id: 'science', e: '🔬', n: '과학 탐험', s: '우주 · 생물 · 물질 · 에너지' }
+  ];
+  body.innerHTML = cards.map(function (c) {
+    var done = !!log[quizDoneKey(c.id)];
+    return '<button class="qpcard ' + c.id + '" data-act="qp-sub" data-sub="' + c.id + '">' +
+      '<span class="qe">' + c.e + '</span>' +
+      '<span class="qt"><span class="qn">' + c.n + '</span><span class="qs">' + c.s + '</span>' +
+      '<span class="qbadge" style="' + (done ? '' : 'display:none') + '">오늘 완료 ⭐</span></span>' +
+      '<span class="qgo">›</span></button>';
+  }).join('');
 }
 function renderMapWarn() {
   var box = $('#mapWarn');
@@ -913,7 +989,13 @@ function openMomMenu() {
     '<button class="btn sm ghost" style="flex:1" data-act="mom-vc-reset" data-kid="k1">🌿 윤 영단어 초기화</button>' +
     '<button class="btn sm ghost" style="flex:1" data-act="mom-vc-reset" data-kid="k2">🌿 봄 영단어 초기화</button>' +
     '</div>' +
-    '<p class="hint" style="font-size:11.5px;margin:8px 0 0">그 아이의 영단어 탐험 기록(별·스테이지·오답)만 지워요 · 스티커·용돈·사자성어는 그대로!</p>';
+    '<p class="hint" style="font-size:11.5px;margin:8px 0 0">그 아이의 영단어 탐험 기록(별·스테이지·오답)만 지워요 · 스티커·용돈·사자성어는 그대로!</p>' +
+    '<div class="sec-title">📖 하루 한 어휘 기록 <small>엄마만</small></div>' +
+    '<div style="display:flex;gap:8px">' +
+    '<button class="btn sm ghost" style="flex:1" data-act="mom-hj-reset" data-kid="k1">📖 윤 어휘 초기화</button>' +
+    '<button class="btn sm ghost" style="flex:1" data-act="mom-hj-reset" data-kid="k2">📖 봄 어휘 초기화</button>' +
+    '</div>' +
+    '<p class="hint" style="font-size:11.5px;margin:8px 0 0">그 아이의 하루 한 어휘 기록(완료·퀴즈 점수)만 지워요 · 스티커·용돈·사자성어·영단어는 그대로!</p>';
 
   html += '<div class="foot"><button class="btn ghost" data-act="sheet-close">닫기</button></div>';
   openSheet(html);
@@ -952,6 +1034,22 @@ function doVocaReset(kidId) {
   closeSheet();
   if (window.VOCA && VOCA.refreshHome) VOCA.refreshHome(); else renderVoca();
   toast(nm + ' 영단어 탐험 기록을 초기화했어요');
+}
+/* 📖 하루 한 어휘 기록만 초기화 — 그 아이의 k1|k2/vocab 잎만 지운다 */
+function askHanjaReset(kidId) {
+  var nm = kidId === 'k1' ? '윤' : '봄';
+  openSheet('<div class="grab"></div><h3>📖 ' + nm + ' 하루 한 어휘 초기화</h3>' +
+    '<p class="hint">' + nm + '의 하루 한 어휘 기록(완료·퀴즈 점수)만 초기화할까요?<br>스티커·용돈·사자성어·영단어는 그대로 남아요.</p>' +
+    '<div class="foot"><button class="btn ghost" data-act="mom-back">취소</button>' +
+    '<button class="btn warn" data-act="mom-hj-reset-yes" data-kid="' + kidId + '">초기화</button></div>');
+}
+function doHanjaReset(kidId) {
+  var nm = kidId === 'k1' ? '윤' : '봄';
+  write(kidId + '/vocab', null);     /* 잎 경로만 — 다른 기록은 그대로 */
+  closeSheet();
+  if (window.HANJA && HANJA.refreshHome) HANJA.refreshHome();
+  renderMap();
+  toast(nm + ' 하루 한 어휘 기록을 초기화했어요');
 }
 function addCoupon() {
   var name = ($('#cName') && $('#cName').value || '').trim();
@@ -1100,6 +1198,7 @@ window.addEventListener('popstate', function () {
   if (HIST.n > 0) HIST.n--;
   if (window.IDIOM && IDIOM.pop && IDIOM.pop()) return;   /* 📚 사자성어 학습 화면 한 칸 닫기 */
   if (window.VOCA && VOCA.pop && VOCA.pop()) return;      /* 🌿 영단어 탐험 화면 한 칸 닫기 */
+  if (window.HANJA && HANJA.pop && HANJA.pop()) return;   /* 📖 하루 한 어휘 화면 한 칸 닫기 */
   if (LAYER.app) { closeApp(true); return; }
   if (LAYER.sheet) { closeSheet(true); return; }
   if (LAYER.gate) { hideGate(true); return; }
@@ -1116,6 +1215,22 @@ document.addEventListener('click', function (ev) {
     case 'family': openApp(); break;
     case 'av-back': closeApp(); break;
     case 'switch': showGate('pick'); break;
+    case 'who': {
+      var wid = el.getAttribute('data-who');
+      if (!KIDS[wid] || wid === S.who) break;
+      S.who = wid;
+      try { localStorage.setItem(WHO_KEY, S.who); } catch (e) { }
+      if (S.view === 'map') { renderMap(); } else { go('map'); }
+      toast(KIDS[wid].name + '이 아지트로 바꿨어요');
+      break;
+    }
+    case 'qp-sub': {
+      S.quiz.sub = el.getAttribute('data-sub');
+      S.quiz.set = null; S.quiz.i = 0; S.quiz.right = 0;
+      S.quiz.picked = -1; S.quiz.last = null;
+      go('quiz');
+      break;
+    }
     case 'pick':
       S.who = el.getAttribute('data-who');
       try { localStorage.setItem(WHO_KEY, S.who); } catch (e) { }
@@ -1194,6 +1309,8 @@ document.addEventListener('click', function (ev) {
     case 'mom-ia-reset-yes': doIdiomReset(el.getAttribute('data-kid')); break;
     case 'mom-vc-reset': askVocaReset(el.getAttribute('data-kid')); break;
     case 'mom-vc-reset-yes': doVocaReset(el.getAttribute('data-kid')); break;
+    case 'mom-hj-reset': askHanjaReset(el.getAttribute('data-kid')); break;
+    case 'mom-hj-reset-yes': doHanjaReset(el.getAttribute('data-kid')); break;
     case 'c-emoji': {
       S.momSel = el.getAttribute('data-e');
       $$('#cEmoji button').forEach(function (b) { b.style.background = '#F7F0E6'; });
