@@ -15,7 +15,7 @@ var CORE = [
   'js/voca.js',
   'js/wquiz-data.js',
   'js/wquiz.js',
-  'js/app.js',
+  'js/app.js?v=31',
   'font-pref.js',
   'manifest.json',
   'agit-map.jpg',
