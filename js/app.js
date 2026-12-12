@@ -113,12 +113,13 @@ function normKid(k) {
     idiom: k.idiom || {},  /* 📚 사자성어·속담 30일 마스터 (잎 경로만 쓴다) */
     voca: k.voca || {},    /* 🌿 영단어 탐험 (잎 경로만 쓴다) */
     vocab: k.vocab || {},  /* 📖 하루 한 어휘 (잎 경로만 쓴다) */
+    wquiz: k.wquiz || {},  /* 📐 주말 수학 퀴즈 (잎 경로만 쓴다) */
     tickets: k.tickets || {}
   };
 }
 function normRoot(r) {
   r = r || {};
-  return { k1: normKid(r.k1), k2: normKid(r.k2), coupons: r.coupons || {} };
+  return { k1: normKid(r.k1), k2: normKid(r.k2), coupons: r.coupons || {}, wquizImgs: r.wquizImgs || {} };
 }
 function K() { return S.root[S.who]; }
 function kidOf(id) { return S.root[id]; }
@@ -334,6 +335,7 @@ function render() {
   if (S.view === 'idiom') renderIdiom();
   if (S.view === 'vocab') renderVocab();
   if (S.view === 'voca') renderVoca();
+  if (S.view === 'wquiz') renderWquiz();
   if (S.view === 'coupons') renderCoupons();
 }
 function renderIdiom() {
@@ -344,6 +346,9 @@ function renderVocab() {
 }
 function renderVoca() {
   if (window.VOCA) window.VOCA.enter();
+}
+function renderWquiz() {
+  if (window.WQ) window.WQ.enter();
 }
 
 /* ---------- 아지트(맵) ---------- */
@@ -1199,6 +1204,7 @@ window.addEventListener('popstate', function () {
   if (window.IDIOM && IDIOM.pop && IDIOM.pop()) return;   /* 📚 사자성어 학습 화면 한 칸 닫기 */
   if (window.VOCA && VOCA.pop && VOCA.pop()) return;      /* 🌿 영단어 탐험 화면 한 칸 닫기 */
   if (window.HANJA && HANJA.pop && HANJA.pop()) return;   /* 📖 하루 한 어휘 화면 한 칸 닫기 */
+  if (window.WQ && WQ.pop && WQ.pop()) return;            /* 📐 주말 수학 퀴즈 화면 한 칸 닫기 */
   if (LAYER.app) { closeApp(true); return; }
   if (LAYER.sheet) { closeSheet(true); return; }
   if (LAYER.gate) { hideGate(true); return; }

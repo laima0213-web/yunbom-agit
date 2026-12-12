@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>윤·봄 비밀 아지트</title>
-<meta name="description" content="윤·봄 남매의 비밀 아지트 — 용돈 통장, 한국사·과학·세계사 퀴즈, 📚 사자성어·속담 30일 마스터, 📖 하루 한 어휘, 🌿 영단어 탐험, 소원 쿠폰">
+<meta name="description" content="윤·봄 남매의 비밀 아지트 — 용돈 통장, 한국사·과학·세계사 퀴즈, 📚 사자성어·속담 30일 마스터, 📖 하루 한 어휘, 🌿 영단어 탐험, 📐 주말 수학 퀴즈, 소원 쿠폰">
 <meta name="theme-color" content="#FDF9F2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=27">
+<link rel="stylesheet" href="css/app.css?v=28">
 </head>
 <body>
 <div id="app">
@@ -44,6 +44,9 @@
 
     <div class="mapcard">
       <img class="mapimg" src="agit-pink-office.webp" alt="핑크 오피스 아지트" draggable="false">
+      <button class="bub b-wquiz" data-act="go" data-view="wquiz">
+        <b>📐 주말 수학 퀴즈</b><i>4문제 맞추면 쿠폰!</i><span class="tail"></span>
+      </button>
       <button class="bub b-family" data-act="family">
         <b>🏠 윤봄패밀리</b><i>포인트·집으로!</i><span class="tail"></span>
       </button>
@@ -112,6 +115,11 @@
     <div id="vocaBody"></div>
   </section>
 
+  <!-- ===== 📐 주말 수학 퀴즈 ===== -->
+  <section id="view-wquiz" class="screen wq">
+    <div id="wqBody"></div>
+  </section>
+
   <!-- ===== 소원 쿠폰 ===== -->
   <section id="view-coupons" class="screen">
     <div id="couponBody"></div>
@@ -143,6 +151,11 @@
   <div id="vcLearn"></div>
 </div>
 
+<!-- ===== 📐 주말 수학 퀴즈 놀이 화면 (뒤로가기로 한 칸씩 닫기) ===== -->
+<div id="wqView" class="wq-lv">
+  <div id="wqLearn"></div>
+</div>
+
 <div id="backdrop" class="backdrop"></div>
 <div id="sheet" class="sheet"></div>
 <div id="pmodal" class="pmodal"></div>
@@ -167,7 +180,9 @@
 <script src="js/hanja.js?v=26"></script>
 <script src="js/voca-data.js?v=1"></script>
 <script src="js/voca.js?v=3"></script>
-<script src="js/app.js?v=26"></script>
+<script src="js/wquiz-data.js?v=28"></script>
+<script src="js/wquiz.js?v=28"></script>
+<script src="js/app.js?v=27"></script>
 <script src="font-pref.js?v=1"></script>
 </body>
 </html>
