@@ -43,9 +43,12 @@
     Object.keys(h).forEach(function (k) { if (typeof h[k] === 'string') out.push(h[k]); });
     return out;
   }
+  function bankOf(grade) { return (window.WQ_BANK && WQ_BANK[grade]) || []; }
+  /* history 는 한 바퀴(문제 은행 전체)가 통째로 남도록 넉넉히 보관한다 (예전 -20 은 47문제를 다 못 담았다) */
+  function histLimit(grade) { return Math.max(50, bankOf(grade).length + 5); }
   function saveHistory(grade, list) {
     if (!window.write) return;
-    write(G[grade].kid + '/wquiz/history', list.slice(-20));
+    write(G[grade].kid + '/wquiz/history', list.slice(-histLimit(grade)));
   }
   function imgSrc(grade) {
     try {
@@ -127,17 +130,36 @@
       '<p class="wq-foot">틀려도 괜찮아요. 설명을 읽고 다음 문제로<br>가면 돼요!</p>';
   }
 
-  /* ---------- 문제 고르기 ---------- */
+  /* ---------- 문제 고르기 ----------
+     한 바퀴(문제 은행 전체)를 도는 동안 같은 문제가 다시 나오지 않게 고른다.
+      ① 아직 안 낸 문제(remaining)가 5개 이상이면 그중 5개를 무작위로.
+      ② 5개 미만이면(= 바퀴 끝) 남은 문제를 모두 내고, 모자란 만큼은 이번 바퀴에 이미 낸 문제에서 채운다.
+         이 판은 새 바퀴의 시작이라 history 는 이번 판 5문제로 새로 적는다(다음 판과 바로 겹치지 않게). */
   function pick(grade) {
-    var bank = (window.WQ_BANK && WQ_BANK[grade]) || [];
+    var bank = bankOf(grade);
     if (!bank.length) return [];
-    var recent = {}, hist = history(grade).slice(-14);
-    hist.forEach(function (q) { recent[q] = 1; });
-    var pool = bank.filter(function (it) { return !recent[it.q]; });
-    if (pool.length < 5) pool = bank.slice();
-    pool = shuffle(pool.slice()).slice(0, 5);
-    saveHistory(grade, history(grade).concat(pool.map(function (it) { return it.q; })));
-    return pool.map(function (it) {
+    var inBank = {};
+    bank.forEach(function (it) { inBank[it.q] = 1; });
+
+    /* 지금까지 낸 문제 — 문제 은행에 있는 것만, 겹치지 않게 순서대로 */
+    var hist = [], seen = {};
+    history(grade).forEach(function (q) {
+      if (inBank[q] && !seen[q]) { seen[q] = 1; hist.push(q); }
+    });
+
+    var remaining = bank.filter(function (it) { return !seen[it.q]; });
+    var picked;
+    if (remaining.length >= 5) {
+      picked = shuffle(remaining.slice()).slice(0, 5);
+    } else {
+      var fill = shuffle(bank.filter(function (it) { return seen[it.q]; }));
+      picked = shuffle(remaining.slice()).concat(fill.slice(0, 5 - remaining.length));
+    }
+
+    var keys = picked.map(function (it) { return it.q; });
+    saveHistory(grade, remaining.length >= 5 ? hist.concat(keys) : keys);
+
+    return picked.map(function (it) {
       var opts = shuffle(it.o.map(function (t) { return { t: t, ok: t === it.a }; }));
       return { q: it.q, e: it.e, opts: opts, ans: opts.findIndex ? opts.findIndex(function (o) { return o.ok; })
         : (function () { for (var i = 0; i < opts.length; i++) if (opts[i].ok) return i; return 0; })() };
