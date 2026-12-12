@@ -383,8 +383,9 @@ function renderMap() {
   Object.keys(vs).forEach(function (x) { if (vs[x]) vstars++; });
   var spent = 0, cnt = 0;
   txArr(ym()).forEach(function (t) { spent += t.a; cnt++; });
-  var usable = 0;
-  Object.keys(k.tickets || {}).forEach(function (t) { if (k.tickets[t] && !k.tickets[t].used) usable++; });
+  /* 📐 주말 수학 퀴즈 쿠폰 — 고른 아이의 k1/k2 wquiz.coupons (잎 경로, 없으면 0) */
+  var wqCoupons = Number((k.wquiz || {}).coupons);
+  wqCoupons = isNaN(wqCoupons) || wqCoupons < 0 ? 0 : Math.floor(wqCoupons);
 
   var box = $('#mapSum');
   if (!box) return;
@@ -401,7 +402,7 @@ function renderMap() {
       cell('idiom', '📚', '사자성어', idiomDays + ' / 30일') +
       cell('vocab', '📖', '하루 한 어휘', vdone + ' / ' + ((window.HANJA_DATA || []).length || 30)) +
       cell('voca', '🌿', '영단어', vstars + '개') +
-      cell('coupons', '🎁', '소원쿠폰', usable + '장') +
+      cell('wquiz', '📐', '수학 퀴즈', wqCoupons + '장') +
     '</div>';
 
   /* 오늘의 한 어휘 티저 — 다음에 볼 낱말 */
