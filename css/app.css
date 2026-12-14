@@ -417,6 +417,10 @@ body.appon{overflow:hidden}
   box-shadow:0 3px 0 #EDB33C,0 8px 16px rgba(240,180,41,.22);white-space:nowrap}
 .ia-head .ia-star .s{font-size:15px;line-height:1}
 .ia-head .ia-star b{font-family:'Jua';font-weight:400;font-size:16.5px;color:#C2410C}
+/* 오늘 ⭐ 3개를 이미 받은 날 — 작게 표시 */
+.ia-todayr{display:inline-flex;align-items:center;gap:4px;margin-top:7px;padding:5px 11px;border-radius:999px;
+  background:#E9F7EF;border:1.5px solid #B5E2C7;color:#2E7D57;
+  font-family:'Jua',sans-serif;font-size:12px;line-height:1.2;letter-spacing:-.2px;white-space:nowrap}
 .ia-note{margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;
   background:#fff;border-radius:999px;padding:9px 14px;font-size:12.5px;font-weight:700;color:#6E5BA6;
   box-shadow:0 6px 16px rgba(120,100,180,.14);white-space:nowrap}
@@ -1012,6 +1016,12 @@ html,body,body *{font-family:'KyoboHandwriting2019','Jua',sans-serif !important}
 .wq-shelfhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
 .wq-shelft{font-family:'Jua';font-size:16px;color:#2b3556}
 .wq-shelfh{font-size:10.5px;color:#E15C86;letter-spacing:-.2px}
+/* 평일 연습 모드 / 오늘 이미 받음 안내 */
+.wq-mode{margin-top:11px;padding:10px 13px;border-radius:16px;background:#FFF7E0;border:2px dashed #E8A92C;
+  font-size:11.5px;color:#8A5A12;line-height:1.55;letter-spacing:-.2px;word-break:keep-all}
+.wq-mode b{font-family:'Jua';font-weight:400;font-size:13px;color:#C2410C;display:block;margin-bottom:1px}
+.wq-todayok{margin-left:2px;font-family:'Jua';font-size:10.5px;color:#2E7D57;background:#E9F7EF;
+  border:1.5px solid #B5E2C7;border-radius:999px;padding:3px 8px 4px;line-height:1;white-space:nowrap}
 .wq-crow{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:2px dashed #FFD3E0}
 .wq-crow:first-of-type{border-top:none}
 .wq-cwho{font-family:'Jua';font-size:13px;padding:4px 11px 5px;border-radius:999px;border:2px solid #2b3556;

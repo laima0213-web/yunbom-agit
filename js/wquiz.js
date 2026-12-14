@@ -2,7 +2,9 @@
    저장은 잎 경로만 쓴다.
      k1/wquiz/coupons · k2/wquiz/coupons   (쿠폰 장수)
      k1/wquiz/history · k2/wquiz/history   (최근에 푼 문제)
+     k1/wquiz/lastCouponDay · k2/wquiz/lastCouponDay (쿠폰을 받은 마지막 날 — 하루 1장)
    치이카와 그림은 공개 저장소에 올리지 않고 wquizImgs/bomi · wquizImgs/yuni 에서 읽기만 한다.
+   쿠폰은 토·일요일에만, 아이마다 하루 1장.
 */
 'use strict';
 (function () {
@@ -13,6 +15,7 @@
   var QS = {
     open: false, screen: 'home', grade: null,
     list: [], i: 0, right: 0, marks: [], answered: false, awarded: false,
+    given: false, block: '',   /* 쿠폰 지급 여부 · 못 받은 까닭('weekday' 평일 / 'today' 오늘 이미 받음) */
     pending: null            /* 쿠폰 사용 확인 중인 학년 */
   };
 
@@ -21,6 +24,20 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  /* 한국 시간(Asia/Seoul) 기준 — 기기 시간대와 상관없이 같은 날짜·요일 */
+  function kstNow() {
+    var t = new Date();
+    return new Date(t.getTime() + (t.getTimezoneOffset() + 540) * 60000);
+  }
+  function kstDay() {
+    var d = kstNow();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function isWeekend() { var w = kstNow().getDay(); return w === 0 || w === 6; }
+  function wonToday(grade) { return String(rec(grade).lastCouponDay || '') === kstDay(); }
+  /* 쿠폰은 토·일요일에만, 아이마다 하루 1장 */
+  function canWin(grade) { return isWeekend() && !wonToday(grade); }
   function rec(grade) {
     try {
       var k = window.kidOf ? kidOf(G[grade].kid) : (S.root ? S.root[G[grade].kid] : null);
@@ -90,11 +107,22 @@
   function renderHome() {
     var box = document.getElementById('wqBody');
     if (!box) return;
+    var weekend = isWeekend();
+    var gotAny = wonToday('g2') || wonToday('g5');
+    var banner;
+    if (!weekend) {
+      banner = '<div class="wq-mode"><b>📅 평일은 연습 모드!</b>쿠폰은 토·일요일에 하루 1장씩 나와요</div>';
+    } else if (gotAny) {
+      banner = '<div class="wq-mode"><b>오늘 쿠폰 1장을 이미 받았어요!</b>내일(또는 다음 주말)에 다시 도전해 봐요 · 지금 풀면 연습이에요</div>';
+    } else {
+      banner = '<div class="wq-mode"><b>🎟️ 주말엔 4문제 이상!</b>아이마다 하루 1장 · 토·일요일에만 나와요</div>';
+    }
     var cf = '';
     if (QS.pending) {
       var g = QS.pending, n = coupons(g), info = G[g];
       if (n <= 0) {
-        cf = '<div class="wq-cf on"><p class="wq-cft">' + info.name + ' 쿠폰이 아직 없어요.<br>5문제 중 4문제 이상 맞히면 쿠폰이 나와요!</p>' +
+        cf = '<div class="wq-cf on"><p class="wq-cft">' + info.name + ' 쿠폰이 아직 없어요.<br>5문제 중 4문제 이상 맞히면 ' +
+          (weekend ? '쿠폰이 나와요!' : '쿠폰이 나와요 (토·일요일에만)!') + '</p>' +
           '<div class="wq-cfb"><button class="wq-no" data-wq="cf-no">확인</button></div></div>';
       } else {
         cf = '<div class="wq-cf on"><p class="wq-cft">' + info.name + ' 쿠폰 1장을 사용할까요?</p>' +
@@ -106,15 +134,18 @@
       var n = coupons(g);
       return '<div class="wq-crow"><span class="wq-cwho ' + g + '">' + G[g].name + '</span>' +
         '<span class="wq-cnum">' + n + '</span><span class="wq-cunit">장</span>' +
+        (wonToday(g) ? '<span class="wq-todayok">오늘 받음 ✓</span>' : '') +
         '<button class="wq-use" data-wq="use" data-g="' + g + '">사용 -1</button></div>';
     }).join('');
 
     box.innerHTML =
       '<div class="wq-lbar"><button class="wq-bk" data-wq="tomap" aria-label="아지트로">←</button>' +
-        '<div><div class="wq-lt">📐 주말 수학 퀴즈</div><div class="wq-ls">주말에 5문제 도전!</div></div>' +
+        '<div><div class="wq-lt">📐 주말 수학 퀴즈</div><div class="wq-ls">' +
+        (weekend ? '주말이에요 · 하루 1장!' : '평일은 연습 모드') + '</div></div>' +
       '</div>' +
       '<div class="wq-intro"><b>오늘은 어떤 퀴즈를 풀어볼까?</b>' +
         '<span>학년을 골라봐요. 문제가 5개 나와요!<br>보기를 누르면 바로 정답을 알려줘요.</span></div>' +
+      banner +
       '<div class="wq-grades">' +
         ['g2', 'g5'].map(function (g) {
           return '<button class="wq-grade ' + g + '" data-wq="start" data-g="' + g + '">' +
@@ -122,11 +153,11 @@
             '<span class="wq-gtitle">' + G[g].label.replace(' 문제', '') + '</span>' +
             '<span class="wq-gname">' + G[g].name + '</span>' +
             '<span class="wq-gdesc">' + G[g].desc + '</span>' +
-            '<span class="wq-start">시작하기 →</span></button>';
+            '<span class="wq-start">' + (canWin(g) ? '시작하기 →' : '연습으로 풀기 →') + '</span></button>';
         }).join('') +
       '</div>' +
       '<div class="wq-shelf"><div class="wq-shelfhead"><span class="wq-shelft">🎟️ 쿠폰함</span>' +
-        '<span class="wq-shelfh">4문제 이상 맞히면 1장!</span></div>' + rows + cf + '</div>' +
+        '<span class="wq-shelfh">' + (weekend ? '4문제 이상 맞히면 1장 · 하루 1장' : '토·일요일에 하루 1장!') + '</span></div>' + rows + cf + '</div>' +
       '<p class="wq-foot">틀려도 괜찮아요. 설명을 읽고 다음 문제로<br>가면 돼요!</p>';
   }
 
@@ -172,6 +203,7 @@
     QS.grade = grade;
     QS.list = pick(grade);
     QS.i = 0; QS.right = 0; QS.marks = []; QS.answered = false; QS.awarded = false;
+    QS.given = false; QS.block = '';
     QS.screen = 'quiz'; QS.pending = null;
     var v = document.getElementById('wqView');
     if (!v) return;
@@ -248,18 +280,29 @@
 
   function resultHtml() {
     var grade = QS.grade, info = G[grade], n = coupons(grade);
-    var win = QS.right >= 4;
+    var win = QS.right >= 4, block = QS.block || '';
     var chips = QS.marks.map(function (m) {
       return '<span class="wq-chip ' + (m ? 'y' : 'n') + '">' + (m ? '✓' : '✗') + '</span>';
     }).join('');
+    var big, small;
+    if (win && block === 'weekday') {
+      big = '👏 4문제 이상 맞혔어요!';
+      small = '평일은 <b>연습 모드</b>! 쿠폰은 토·일요일에 하루 1장씩 나와요. 주말에 다시 도전해 봐요!';
+    } else if (win && block === 'today') {
+      big = '오늘 쿠폰 1장을 이미 받았어요!';
+      small = '내일(또는 다음 주말)에 다시 도전해 봐요 · 지금은 연습으로 풀었어요.';
+    } else if (win) {
+      big = '🎟️ 축하해요! 쿠폰 1개 지급!';
+      small = info.name + ' 쿠폰 ' + n + '장이 되었어요. 쿠폰함에서 확인해 보세요!';
+    } else {
+      big = '아쉽지만 4문제 이상 맞히면 쿠폰이 나와요!';
+      small = '다시 도전해 볼까요? 틀린 문제 설명을 읽으면 다음엔 더 잘할 수 있어요.';
+    }
     return '<div class="wq-rtop"><p class="wq-rk">' + info.name + '의 오늘 결과</p>' +
         '<p class="wq-rs"><b>' + QS.right + '</b> / 5문제</p>' +
         '<div class="wq-rstars">' + stars(QS.right) + '</div></div>' +
       '<div class="wq-rcard ' + (win ? 'win' : 'lose') + '">' +
-        (win ? '<p class="wq-rbig">🎟️ 축하해요! 쿠폰 1개 지급!</p><p class="wq-rsm">' + info.name +
-          ' 쿠폰 ' + n + '장이 되었어요. 쿠폰함에서 확인해 보세요!</p>'
-          : '<p class="wq-rbig">아쉽지만 4문제 이상 맞히면 쿠폰이 나와요!</p>' +
-          '<p class="wq-rsm">다시 도전해 볼까요? 틀린 문제 설명을 읽으면 다음엔 더 잘할 수 있어요.</p>') +
+        '<p class="wq-rbig">' + big + '</p><p class="wq-rsm">' + small + '</p>' +
       '</div>' +
       '<div class="wq-rrev">' + chips + '</div>' +
       '<button class="wq-next on" data-wq="again">다시 풀기</button>' +
@@ -322,13 +365,23 @@
   }
   function finish() {
     QS.screen = 'result';
-    var grade = QS.grade;
+    var grade = QS.grade, block = '';
+    QS.given = false;
     if (QS.right >= 4 && !QS.awarded) {
       QS.awarded = true;
-      saveCoupons(grade, coupons(grade) + 1);
+      if (!canWin(grade)) block = isWeekend() ? 'today' : 'weekday';   /* 오늘 이미 1장 · 평일 → 연습만, 쿠폰 없음 */
+      else {
+        var upd = {};
+        upd[G[grade].kid + '/wquiz/coupons'] = coupons(grade) + 1;
+        upd[G[grade].kid + '/wquiz/lastCouponDay'] = kstDay();
+        if (window.writeMany) writeMany(upd);
+        else { saveCoupons(grade, coupons(grade) + 1); if (window.write) write(G[grade].kid + '/wquiz/lastCouponDay', kstDay()); }
+        QS.given = true;
+      }
     }
+    QS.block = block;
     renderPlay();
-    if (QS.right >= 4) confetti(60);
+    if (QS.given) confetti(60);
     var v = document.getElementById('wqView');
     if (v) v.scrollTop = 0;
   }
