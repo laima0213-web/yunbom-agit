@@ -1,24 +1,43 @@
-/* ===== 📺 배움방 — EBS 무료 강좌 7종 모아보기 =====
+/* ===== 📺 배움방 — EBS 무료 강좌 모아보기 (아이별 강좌 목록) =====
    시안(work/agit-ebs-mockup.png) 그대로, 제목만 📺 배움방으로 확정.
+   아이별 강좌: 윤(k1) 5개 — hist·math6·world·hanja·samguk (tong3·math3 제외)
+              봄(k2) 6개 — hist·tong3·math3·world·hanja·samguk (math6 제외)
    저장은 잎 경로만 쓴다: k1|k2/ebs/<courseKey>/<epId> = true  (해제하면 null → DELETE)
    기존 listening·용돈·퀴즈·사자성어·어휘·영단어·수학퀴즈·쿠폰 기록은 건드리지 않는다. */
 'use strict';
 (function () {
   var PAGE = 10;
   var ST = { k1: { c: null, p: 0 }, k2: { c: null, p: 0 } };   /* 아이별 고른 강좌·페이지 */
+  /* 아이별로 보여 줄 강좌 키 (표시 순서도 이 순서 그대로) */
+  var KID_COURSES = {
+    k1: ['hist', 'math6', 'world', 'hanja', 'samguk'],
+    k2: ['hist', 'tong3', 'math3', 'world', 'hanja', 'samguk']
+  };
 
-  function courses() { return (window.EBS_DATA && EBS_DATA.courses) || []; }
+  function allCourses() { return (window.EBS_DATA && EBS_DATA.courses) || []; }
+  function kidOf(kid) { return kid === 'k2' ? 'k2' : 'k1'; }
+  /* kid를 주면 그 아이의 강좌 목록만, 안 주면 전체(7종) 데이터 */
+  function courses(kid) {
+    var all = allCourses(), i, j, out = [];
+    if (!kid) return all;
+    var keys = KID_COURSES[kidOf(kid)];
+    for (i = 0; i < keys.length; i++) {
+      for (j = 0; j < all.length; j++) if (all[j].key === keys[i]) { out.push(all[j]); break; }
+    }
+    return out;
+  }
   function courseByKey(key) {
-    var list = courses(), i;
+    var list = allCourses(), i;
     for (i = 0; i < list.length; i++) if (list[i].key === key) return list[i];
     return null;
   }
   function selCourse(kid) {
+    kid = kidOf(kid);
     var st = ST[kid] || (ST[kid] = { c: null, p: 0 });
-    var list = courses();
+    var list = courses(kid), c = null, i;
     if (!list.length) return null;
-    var c = courseByKey(st.c);
-    if (!c) { c = list[0]; st.c = c.key; st.p = 0; }
+    for (i = 0; i < list.length; i++) if (list[i].key === st.c) { c = list[i]; break; }
+    if (!c) { c = list[0]; st.c = c.key; st.p = 0; }   /* 이 아이 목록에 없으면 첫 강좌(hist)로 */
     return c;
   }
 
@@ -34,7 +53,8 @@
     return n;
   }
   function totalDone(kid) {
-    var list = courses(), n = 0, i;
+    kid = kidOf(kid);
+    var list = courses(kid), n = 0, i;   /* 그 아이의 강좌 목록 기준으로만 집계 */
     for (i = 0; i < list.length; i++) n += doneCount(kid, list[i]);
     return n;
   }
@@ -55,13 +75,22 @@
 
   function switchKid(kid) {
     if (!window.KIDS || !KIDS[kid] || kid === S.who) return;
+    /* 지금 보던 강좌 키 — 전환된 아이 목록에 있으면 그대로, 없으면 첫 강좌(hist)로 */
+    var cur = null, cc = selCourse(S.who);
+    if (cc) cur = cc.key;
     S.who = kid;
     try { localStorage.setItem(window.WHO_KEY || 'agit.who.v1', kid); } catch (e) { }
+    var list = courses(kid), pick = null, i;
+    for (i = 0; i < list.length; i++) if (list[i].key === cur) { pick = list[i]; break; }
+    if (!pick) pick = list[0] || null;
+    ST[kid] = { c: pick ? pick.key : null, p: 0 };
     enter();
   }
   function setCourse(key) {
-    var kid = S.who || 'k1';
-    if (!courseByKey(key)) return;
+    var kid = kidOf(S.who || 'k1');
+    var list = courses(kid), c = null, i;
+    for (i = 0; i < list.length; i++) if (list[i].key === key) { c = list[i]; break; }
+    if (!c) return;   /* 이 아이 목록에 없는 강좌는 고를 수 없다 */
     var st = ST[kid] || (ST[kid] = { c: null, p: 0 });
     st.c = key; st.p = 0;
     enter();
@@ -79,8 +108,8 @@
   function enter() {
     var box = document.getElementById('ebBody');
     if (!box || !window.S || !S.root) return;
-    var kid = S.who || 'k1';
-    var list = courses();
+    var kid = kidOf(S.who || 'k1');
+    var list = courses(kid);   /* 이 아이의 강좌만 (윤 5 · 봄 6) */
     if (!list.length) { box.innerHTML = ''; return; }
     var c = selCourse(kid);
     var st = ST[kid];
@@ -111,7 +140,7 @@
     h += '<div class="eb-titlerow"><h1>📺 배움방</h1><span class="eb-titletag">무료 강좌</span></div>';
     h += '<p class="eb-sub">EBS 무료 강좌를 한 번에 모았어요</p>';
 
-    /* 강좌 선택 칩 (2열 그리드 · 홀수 마지막은 전체 폭) */
+    /* 강좌 선택 칩 (2열 그리드 · 홀수면 마지막 칩 전체 폭: 봄 6개 = 2×3, 윤 5개 = 2×2 + 1 전체 폭) */
     h += '<div class="eb-chips" role="tablist" aria-label="강좌 선택">';
     for (i = 0; i < list.length; i++) {
       var cc = list[i];
@@ -194,11 +223,12 @@
 
   window.EBS = {
     enter: enter, pop: pop, leave: leave, totalDone: totalDone,
+    courses: courses,
     /* 테스트용 */
     state: function () {
-      var kid = (window.S && S.who) || 'k1';
+      var kid = kidOf((window.S && S.who) || 'k1');
       var c = selCourse(kid);
-      return { kid: kid, course: c ? c.key : null, page: (ST[kid] || {}).p || 0 };
+      return { kid: kid, course: c ? c.key : null, page: (ST[kid] || {}).p || 0, keys: courses(kid).map(function (x) { return x.key; }) };
     }
   };
 })();
