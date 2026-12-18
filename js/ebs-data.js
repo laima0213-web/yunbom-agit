@@ -1,6 +1,9 @@
-/* ===== 📺 배움방 — EBS 무료 강좌 7종 (실제 회차·제목·링크) =====
+/* ===== 📺 배움방 — EBS 무료 강좌 7종 + EBSMath 초3·초6 추천 2종 (실제 회차·제목·링크) =====
    출처: EBS 초등(primary.ebs.co.kr) 강좌 강의목록 · EBS 애니키즈(anikids.ebs.co.kr) getVodListAjax
-   수집일: 2026-12-19 (추측·임의 제목 없음 — EBS 페이지에 적힌 그대로)
+        EBSMath(www.ebsmath.co.kr) 메인 추천 콘텐츠·시리즈(돌도끼 수학 seriesSno=42)·학년별 콘텐츠 목록
+   수집일: 2026-12-19 (추측·임의 제목 없음 — EBS·EBSMath 페이지에 적힌 그대로)
+   · EBSMath(emath): 상세 페이지(rscView)에서 로그인 없이 바로 재생/게임/웹툰이 열린다. 회차 id = EBSMath rscSno
+   · EBSMath 회차 제목 앞의 ‘N회’는 앱이 ‘N강’으로 번호를 붙이므로 떼고 적었다 (그 밖의 제목은 원문 그대로)
    · pri(초등): 강의실 링크는 EBS 학습창 플레이어 주소(학습신청+무료 로그인 후 바로 재생)
    · ak(애니키즈): www.ebs.co.kr/tv/show → 애니키즈 vodCommon/show (무료 로그인 후 전체 재생)
    · 만점왕 3종은 번호 없는 ‘오리엔테이션’을 ot로 따로 둔다 (강좌구성 70·51·54강에는 안 셈)
@@ -379,6 +382,83 @@ window.EBS_DATA = {
         { n: 33, id: "60264588", t: "유비, 제갈량을 얻다!", m: 0, u: "https://www.ebs.co.kr/tv/show?courseId=40033173&stepId=60035203&lectId=60264588" },
         { n: 34, id: "60266614", t: "제갈량, 군사를 지휘하다!", m: 0, u: "https://www.ebs.co.kr/tv/show?courseId=40033173&stepId=60035203&lectId=60266614" },
         { n: 35, id: "60273280", t: "제갈량, 물과 불을 이용하다!", m: 0, u: "https://www.ebs.co.kr/tv/show?courseId=40033173&stepId=60035203&lectId=60273280" },
+      ]
+    },
+    {
+      key: "ebsmath3", emoji: "🧮", chip: "EBSMath 초3 추천", chipSub: "30편",
+      name: "EBSMath 초3 추천", meta: "돌도끼 수학 24강 + 초3 추천 6편 · 로그인 없이 무료",
+      count: 30, kind: "emath",
+      home: "https://www.ebsmath.co.kr/resource/rscList?grdCd=EGRD03",
+      ot: { t: "돌도끼 수학 시리즈", u: "https://www.ebsmath.co.kr/Series/seriesDetail?seriesSno=42" },
+      eps: [
+        { n: 1, id: "28383", t: "돌도끼 수학 [1-1] 덧셈과 뺄셈(1)", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=213100&cate2=213110&cate3=213111&rscTpDscd=RTP10&grdCd=EGRD03&sno=28383&seriesSno=42&historyYn=series" },
+        { n: 2, id: "28384", t: "돌도끼 수학 [1-1] 덧셈과 뺄셈(2)", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=213100&cate2=213110&cate3=213111&rscTpDscd=RTP10&grdCd=EGRD03&sno=28384&seriesSno=42&historyYn=series" },
+        { n: 3, id: "28385", t: "돌도끼 수학 [1-2] 평면도형(1)", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=213100&cate2=213120&cate3=213121&rscTpDscd=RTP10&grdCd=EGRD03&sno=28385&seriesSno=42&historyYn=series" },
+        { n: 4, id: "28400", t: "돌도끼 수학 [1-2] 평면도형(2)", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=213100&cate2=213120&cate3=213121&rscTpDscd=RTP10&grdCd=EGRD03&sno=28400&seriesSno=42&historyYn=series" },
+        { n: 5, id: "28386", t: "돌도끼 수학 [1-3] 나눗셈(1)", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=213100&cate2=213110&cate3=213112&rscTpDscd=RTP10&grdCd=EGRD03&sno=28386&seriesSno=42&historyYn=series" },
+        { n: 6, id: "28387", t: "돌도끼 수학 [1-3] 나눗셈(2)", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=213100&cate2=213110&cate3=213112&rscTpDscd=RTP10&grdCd=EGRD03&sno=28387&seriesSno=42&historyYn=series" },
+        { n: 7, id: "28388", t: "돌도끼 수학 [1-4] 곱셈(1)", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=213100&cate2=213110&cate3=213113&rscTpDscd=RTP10&grdCd=EGRD03&sno=28388&seriesSno=42&historyYn=series" },
+        { n: 8, id: "28389", t: "돌도끼 수학 [1-4] 곱셈(2)", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=213100&cate2=213110&cate3=213113&rscTpDscd=RTP10&grdCd=EGRD03&sno=28389&seriesSno=42&historyYn=series" },
+        { n: 9, id: "28421", t: "돌도끼 수학[1-5] 길이와 시간 (1)", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=213100&cate2=213120&cate3=213122&rscTpDscd=RTP10&grdCd=EGRD03&sno=28421&seriesSno=42&historyYn=series" },
+        { n: 10, id: "28422", t: "돌도끼 수학[1-5] 길이와 시간 (2)", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=213100&cate2=213120&cate3=213122&rscTpDscd=RTP10&grdCd=EGRD03&sno=28422&seriesSno=42&historyYn=series" },
+        { n: 11, id: "28423", t: "돌도끼 수학[1-5] 길이와 시간 (3)", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=213100&cate2=213120&cate3=213122&rscTpDscd=RTP10&grdCd=EGRD03&sno=28423&seriesSno=42&historyYn=series" },
+        { n: 12, id: "28424", t: "돌도끼 수학[1-6] 분수와 소수 (1)", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=213100&cate2=213110&cate3=213114&rscTpDscd=RTP10&grdCd=EGRD03&sno=28424&seriesSno=42&historyYn=series" },
+        { n: 13, id: "28425", t: "돌도끼 수학[1-6] 분수와 소수 (2)", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=213100&cate2=213110&cate3=213114&rscTpDscd=RTP10&grdCd=EGRD03&sno=28425&seriesSno=42&historyYn=series" },
+        { n: 14, id: "28390", t: "돌도끼 수학 [2-1] 곱셈(1)", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=213200&cate2=213210&cate3=213211&rscTpDscd=RTP10&grdCd=EGRD03&sno=28390&seriesSno=42&historyYn=series" },
+        { n: 15, id: "28391", t: "돌도끼 수학 [2-1] 곱셈(2)", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=213200&cate2=213210&cate3=213211&rscTpDscd=RTP10&grdCd=EGRD03&sno=28391&seriesSno=42&historyYn=series" },
+        { n: 16, id: "28395", t: "돌도끼 수학 [2-2] 나눗셈(1)", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=213200&cate2=213210&cate3=213212&rscTpDscd=RTP10&grdCd=EGRD03&sno=28395&seriesSno=42&historyYn=series" },
+        { n: 17, id: "28396", t: "돌도끼 수학 [2-2] 나눗셈(2)", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=213200&cate2=213210&cate3=213212&rscTpDscd=RTP10&grdCd=EGRD03&sno=28396&seriesSno=42&historyYn=series" },
+        { n: 18, id: "28426", t: "돌도끼 수학[2-3] 원 (1)", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=213200&cate2=213220&cate3=213221&rscTpDscd=RTP10&grdCd=EGRD03&sno=28426&seriesSno=42&historyYn=series" },
+        { n: 19, id: "28427", t: "돌도끼 수학[2-3] 원 (2)", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=213200&cate2=213220&cate3=213221&rscTpDscd=RTP10&grdCd=EGRD03&sno=28427&seriesSno=42&historyYn=series" },
+        { n: 20, id: "28428", t: "돌도끼 수학[2-4] 분수 (1)", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=213200&cate2=213210&cate3=213213&rscTpDscd=RTP10&grdCd=EGRD03&sno=28428&seriesSno=42&historyYn=series" },
+        { n: 21, id: "28429", t: "돌도끼 수학[2-4] 분수 (2)", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=213200&cate2=213210&cate3=213213&rscTpDscd=RTP10&grdCd=EGRD03&sno=28429&seriesSno=42&historyYn=series" },
+        { n: 22, id: "28430", t: "돌도끼 수학[2-5] 들이와 무게 (1)", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=213200&cate2=213220&cate3=213222&rscTpDscd=RTP10&grdCd=EGRD03&sno=28430&seriesSno=42&historyYn=series" },
+        { n: 23, id: "28431", t: "돌도끼 수학[2-5] 들이와 무게 (2)", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=213200&cate2=213220&cate3=213222&rscTpDscd=RTP10&grdCd=EGRD03&sno=28431&seriesSno=42&historyYn=series" },
+        { n: 24, id: "28432", t: "돌도끼 수학[2-6] 자료의 정리", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=213200&cate2=213230&cate3=213231&rscTpDscd=RTP10&grdCd=EGRD03&sno=28432&seriesSno=42&historyYn=series" },
+        { n: 25, id: "29773", t: "백호와 함께하는 단풍 구경", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=213100&cate2=213120&cate3=213122&rscTpDscd=RTP01&grdCd=EGRD03&sno=29773&historyYn=study" },
+        { n: 26, id: "29579", t: "1km를 찾아라 (1)", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=213100&cate2=213120&cate3=213122&rscTpDscd=RTP10&grdCd=EGRD03&sno=29579&historyYn=study" },
+        { n: 27, id: "29580", t: "1km를 찾아라 (2)", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=213100&cate2=213120&cate3=213122&rscTpDscd=RTP10&grdCd=EGRD03&sno=29580&historyYn=study" },
+        { n: 28, id: "28319", t: "못 더하면 더 해요", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=213100&cate2=213110&cate3=213111&rscTpDscd=RTP14&grdCd=EGRD03&sno=28319&historyYn=study" },
+        { n: 29, id: "29510", t: "덧셈 뺄셈, 넌 누구냐? (1)", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=213100&cate2=213110&cate3=213111&rscTpDscd=RTP10&grdCd=EGRD03&sno=29510&historyYn=study" },
+        { n: 30, id: "29514", t: "덧셈 뺄셈, 넌 누구냐? (2)", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=213100&cate2=213110&cate3=213111&rscTpDscd=RTP10&grdCd=EGRD03&sno=29514&historyYn=study" },
+      ]
+    },
+    {
+      key: "ebsmath6", emoji: "🧮", chip: "EBSMath 초6 추천", chipSub: "30편",
+      name: "EBSMath 초6 추천", meta: "초6 추천 10편 + 학기별 대표 20편 · 로그인 없이 무료",
+      count: 30, kind: "emath",
+      home: "https://www.ebsmath.co.kr/resource/rscList?grdCd=EGRD06",
+      eps: [
+        { n: 1, id: "29647", t: "[6편] 와이의 고장 난 알람시계 고치기!", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=216100&cate2=216140&cate3=216141&rscTpDscd=RTP01&grdCd=EGRD06&sno=29647&historyYn=study" },
+        { n: 2, id: "28105", t: "비율그래프가 뭐예요?", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=216100&cate2=216140&cate3=216141&rscTpDscd=RTP10&grdCd=EGRD06&sno=28105&historyYn=study" },
+        { n: 3, id: "28106", t: "띠그래프와 원그래프를 보면 무엇을 알 수 있나요", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=216100&cate2=216140&cate3=216141&rscTpDscd=RTP10&grdCd=EGRD06&sno=28106&historyYn=study" },
+        { n: 4, id: "27732", t: "고인돌 분포를 그림그래프로", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=216100&cate2=216140&cate3=216141&rscTpDscd=RTP10&grdCd=EGRD06&sno=27732&historyYn=study" },
+        { n: 5, id: "29675", t: "다시 찾은 세계", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=216100&cate2=216140&cate3=216141&rscTpDscd=RTP14&grdCd=EGRD06&sno=29675&historyYn=study" },
+        { n: 6, id: "27920", t: "한눈에 보기, 자료의 표현", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=216100&cate2=216140&cate3=216141&rscTpDscd=RTP10&grdCd=EGRD06&sno=27920&historyYn=study" },
+        { n: 7, id: "29873", t: "정육면체의 아름다움, 초코무스 케이크", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=216100&cate2=216130&cate3=216132&rscTpDscd=RTP10&grdCd=EGRD06&sno=29873&historyYn=study" },
+        { n: 8, id: "29740", t: "입체도형", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=216100&cate2=216130&cate3=216132&rscTpDscd=RTP10&grdCd=EGRD06&sno=29740&historyYn=study" },
+        { n: 9, id: "31568", t: "겉넓이", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=216100&cate2=216130&cate3=216132&rscTpDscd=RTP10&grdCd=EGRD06&sno=31568&historyYn=study" },
+        { n: 10, id: "27708", t: "겉넓이와 우리 몸", m: 0, u: "https://www.ebsmath.co.kr/resource/rscView?cate=216100&cate2=216130&cate3=216132&rscTpDscd=RTP10&grdCd=EGRD06&sno=27708&historyYn=study" },
+        { n: 11, id: "28152", t: "분수의 나눗셈", m: 11, u: "https://www.ebsmath.co.kr/resource/rscView?cate=216100&cate2=216110&cate3=216111&rscTpDscd=RTP10&grdCd=EGRD06&sno=28152&historyYn=study" },
+        { n: 12, id: "28154", t: "(소수) ÷ (자연수)(1)", m: 12, u: "https://www.ebsmath.co.kr/resource/rscView?cate=216100&cate2=216110&cate3=216112&rscTpDscd=RTP10&grdCd=EGRD06&sno=28154&historyYn=study" },
+        { n: 13, id: "27943", t: "1:2와 2:4가 같은 건가요?", m: 8, u: "https://www.ebsmath.co.kr/resource/rscView?cate=216100&cate2=216120&cate3=216121&rscTpDscd=RTP10&grdCd=EGRD06&sno=27943&historyYn=study" },
+        { n: 14, id: "27945", t: "1/4이 왜 25%에요?", m: 7, u: "https://www.ebsmath.co.kr/resource/rscView?cate=216100&cate2=216120&cate3=216121&rscTpDscd=RTP10&grdCd=EGRD06&sno=27945&historyYn=study" },
+        { n: 15, id: "27894", t: "각기둥에서 밑면은 무엇인가요?", m: 7, u: "https://www.ebsmath.co.kr/resource/rscView?cate=216100&cate2=216130&cate3=216131&rscTpDscd=RTP10&grdCd=EGRD06&sno=27894&historyYn=study" },
+        { n: 16, id: "27949", t: "직육면체의 겉넓이는 어떻게 구해요?", m: 6, u: "https://www.ebsmath.co.kr/resource/rscView?cate=216100&cate2=216130&cate3=216132&rscTpDscd=RTP10&grdCd=EGRD06&sno=27949&historyYn=study" },
+        { n: 17, id: "27950", t: "겉넓이와 부피는 어떻게 다른가요?", m: 6, u: "https://www.ebsmath.co.kr/resource/rscView?cate=216100&cate2=216130&cate3=216132&rscTpDscd=RTP10&grdCd=EGRD06&sno=27950&historyYn=study" },
+        { n: 18, id: "28174", t: "그림그래프", m: 13, u: "https://www.ebsmath.co.kr/resource/rscView?cate=216100&cate2=216140&cate3=216141&rscTpDscd=RTP10&grdCd=EGRD06&sno=28174&historyYn=study" },
+        { n: 19, id: "27897", t: "나누었는데 왜 몫이 커지나요?", m: 7, u: "https://www.ebsmath.co.kr/resource/rscView?cate=216200&cate2=216210&cate3=216211&rscTpDscd=RTP10&grdCd=EGRD06&sno=27897&historyYn=study" },
+        { n: 20, id: "27927", t: "소수의 나눗셈을 계산할 때, 소수점을 왜 옮겨요?", m: 8, u: "https://www.ebsmath.co.kr/resource/rscView?cate=216200&cate2=216210&cate3=216212&rscTpDscd=RTP10&grdCd=EGRD06&sno=27927&historyYn=study" },
+        { n: 21, id: "27928", t: "소수의 나눗셈을 할 때 나머지의 소수점은 왜 안 옮겨요?", m: 6, u: "https://www.ebsmath.co.kr/resource/rscView?cate=216200&cate2=216210&cate3=216212&rscTpDscd=RTP10&grdCd=EGRD06&sno=27928&historyYn=study" },
+        { n: 22, id: "28022", t: "꿀과 물을 1 : 3으로 섞을 때, 꿀이 50 g 이라면 물은 얼마만큼 넣어요?", m: 6, u: "https://www.ebsmath.co.kr/resource/rscView?cate=216200&cate2=216220&cate3=216221&rscTpDscd=RTP10&grdCd=EGRD06&sno=28022&historyYn=study" },
+        { n: 23, id: "28023", t: "지도를 보고 실제 거리를 어떻게 알 수 있나요?", m: 7, u: "https://www.ebsmath.co.kr/resource/rscView?cate=216200&cate2=216220&cate3=216221&rscTpDscd=RTP10&grdCd=EGRD06&sno=28023&historyYn=study" },
+        { n: 24, id: "28024", t: "비례배분이 뭐예요?", m: 6, u: "https://www.ebsmath.co.kr/resource/rscView?cate=216200&cate2=216220&cate3=216221&rscTpDscd=RTP10&grdCd=EGRD06&sno=28024&historyYn=study" },
+        { n: 25, id: "27746", t: "쌓기 나무 있다 없으니까", m: 3, u: "https://www.ebsmath.co.kr/resource/rscView?cate=216200&cate2=216230&cate3=216231&rscTpDscd=RTP10&grdCd=EGRD06&sno=27746&historyYn=study" },
+        { n: 26, id: "27976", t: "쌓기나무의 수를 쉽게 세는 법은 없나요?", m: 5, u: "https://www.ebsmath.co.kr/resource/rscView?cate=216200&cate2=216230&cate3=216231&rscTpDscd=RTP10&grdCd=EGRD06&sno=27976&historyYn=study" },
+        { n: 27, id: "27946", t: "원주율이 무엇인가요?", m: 6, u: "https://www.ebsmath.co.kr/resource/rscView?cate=216200&cate2=216230&cate3=216232&rscTpDscd=RTP10&grdCd=EGRD06&sno=27946&historyYn=study" },
+        { n: 28, id: "27947", t: "원은 가로와 세로가 없는데 어떻게 넓이를 구해요?", m: 7, u: "https://www.ebsmath.co.kr/resource/rscView?cate=216200&cate2=216230&cate3=216232&rscTpDscd=RTP10&grdCd=EGRD06&sno=27947&historyYn=study" },
+        { n: 29, id: "28102", t: "원기둥과 원뿔은 어떻게 다른가요?", m: 5, u: "https://www.ebsmath.co.kr/resource/rscView?cate=216200&cate2=216230&cate3=216233&rscTpDscd=RTP10&grdCd=EGRD06&sno=28102&historyYn=study" },
+        { n: 30, id: "28104", t: "원기둥의 부피는 어떻게 구하나요?", m: 5, u: "https://www.ebsmath.co.kr/resource/rscView?cate=216200&cate2=216230&cate3=216233&rscTpDscd=RTP10&grdCd=EGRD06&sno=28104&historyYn=study" },
       ]
     }
   ]

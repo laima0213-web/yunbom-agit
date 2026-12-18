@@ -1,7 +1,7 @@
 /* ===== 📺 배움방 — EBS 무료 강좌 모아보기 (아이별 강좌 목록) =====
    시안(work/agit-ebs-mockup.png) 그대로, 제목만 📺 배움방으로 확정.
-   아이별 강좌: 윤(k1) 5개 — hist·math6·world·hanja·samguk (tong3·math3 제외)
-              봄(k2) 6개 — hist·tong3·math3·world·hanja·samguk (math6 제외)
+   아이별 강좌: 윤(k1) 6개 — hist·math6·world·hanja·samguk·ebsmath6 (tong3·math3·ebsmath3 제외)
+              봄(k2) 7개 — hist·tong3·math3·world·hanja·samguk·ebsmath3 (math6·ebsmath6 제외)
    저장은 잎 경로만 쓴다: k1|k2/ebs/<courseKey>/<epId> = true  (해제하면 null → DELETE)
    기존 listening·용돈·퀴즈·사자성어·어휘·영단어·수학퀴즈·쿠폰 기록은 건드리지 않는다. */
 'use strict';
@@ -10,13 +10,15 @@
   var ST = { k1: { c: null, p: 0 }, k2: { c: null, p: 0 } };   /* 아이별 고른 강좌·페이지 */
   /* 아이별로 보여 줄 강좌 키 (표시 순서도 이 순서 그대로) */
   var KID_COURSES = {
-    k1: ['hist', 'math6', 'world', 'hanja', 'samguk'],
-    k2: ['hist', 'tong3', 'math3', 'world', 'hanja', 'samguk']
+    k1: ['hist', 'math6', 'world', 'hanja', 'samguk', 'ebsmath6'],
+    k2: ['hist', 'tong3', 'math3', 'world', 'hanja', 'samguk', 'ebsmath3']
   };
+  /* 다른 아이 목록에 없는 강좌를 보다가 윤↔봄을 전환하면: 짝이 되는 EBSMath 강좌 → 없으면 첫 강좌(hist) */
+  var SWITCH_PAIR = { ebsmath6: 'ebsmath3', ebsmath3: 'ebsmath6' };
 
   function allCourses() { return (window.EBS_DATA && EBS_DATA.courses) || []; }
   function kidOf(kid) { return kid === 'k2' ? 'k2' : 'k1'; }
-  /* kid를 주면 그 아이의 강좌 목록만, 안 주면 전체(7종) 데이터 */
+  /* kid를 주면 그 아이의 강좌 목록만, 안 주면 전체(9종) 데이터 */
   function courses(kid) {
     var all = allCourses(), i, j, out = [];
     if (!kid) return all;
@@ -82,6 +84,9 @@
     try { localStorage.setItem(window.WHO_KEY || 'agit.who.v1', kid); } catch (e) { }
     var list = courses(kid), pick = null, i;
     for (i = 0; i < list.length; i++) if (list[i].key === cur) { pick = list[i]; break; }
+    if (!pick && cur && SWITCH_PAIR[cur]) {
+      for (i = 0; i < list.length; i++) if (list[i].key === SWITCH_PAIR[cur]) { pick = list[i]; break; }
+    }
     if (!pick) pick = list[0] || null;
     ST[kid] = { c: pick ? pick.key : null, p: 0 };
     enter();
@@ -123,6 +128,7 @@
     var to = Math.min(c.eps.length, from + PAGE);
     var pct = total ? Math.round((done / total) * 100) : 0;
     var isPri = c.kind === 'pri';
+    var isEmath = c.kind === 'emath';   /* EBSMath — 로그인 없이 바로 보기 */
     var i;
 
     var h = '';
@@ -140,7 +146,7 @@
     h += '<div class="eb-titlerow"><h1>📺 배움방</h1><span class="eb-titletag">무료 강좌</span></div>';
     h += '<p class="eb-sub">EBS 무료 강좌를 한 번에 모았어요</p>';
 
-    /* 강좌 선택 칩 (2열 그리드 · 홀수면 마지막 칩 전체 폭: 봄 6개 = 2×3, 윤 5개 = 2×2 + 1 전체 폭) */
+    /* 강좌 선택 칩 (2열 그리드 · 홀수면 마지막 칩 전체 폭: 윤 6개 = 2×3, 봄 7개 = 2×3 + 1 전체 폭) */
     h += '<div class="eb-chips" role="tablist" aria-label="강좌 선택">';
     for (i = 0; i < list.length; i++) {
       var cc = list[i];
@@ -162,7 +168,7 @@
     h += '<section class="eb-card" aria-label="' + esc(c.name) + ' 회차">';
     h += '<div class="eb-chead">' +
       '<h2 class="eb-ctitle">' + c.emoji + ' ' + esc(c.name) + ' <small>(1~' + c.eps.length + '강)</small></h2>' +
-      '<span class="eb-free">✨ 무료 로그인</span></div>';
+      '<span class="eb-free">' + (isEmath ? '✨ 무료 바로보기' : '✨ 무료 로그인') + '</span></div>';
     h += '<div class="eb-meta"><span class="eb-metatxt">' + esc(c.meta) + '</span>' +
       '<span class="eb-links">' +
         '<a class="eb-link home" href="' + esc(c.home) + '" target="_blank" rel="noopener">' + (isPri ? '강좌 홈(학습신청)' : '강좌 홈') + ' ↗</a>' +
@@ -197,9 +203,10 @@
     h += '</div>';
     h += '</section>';
 
-    h += '<p class="eb-foot">영상을 다 보면 왼쪽 네모를 눌러 완료 체크해요<br>' +
-      (isPri ? '처음 한 번은 EBS 무료 로그인 후 <b>강좌 홈(학습신청)</b>을 눌러 두면 바로 재생돼요'
-             : '처음 한 번 EBS 무료 로그인만 해 두면 전체 영상을 볼 수 있어요') + '</p>';
+    h += '<p class="eb-foot">' + (isEmath ? '하나씩 다 보면 왼쪽 네모를 눌러 완료 체크해요<br>EBSMath에서 로그인 없이 <b>바로 볼 수 있어요</b> (영상·게임·웹툰)'
+                                    : '영상을 다 보면 왼쪽 네모를 눌러 완료 체크해요<br>' +
+                                      (isPri ? '처음 한 번은 EBS 무료 로그인 후 <b>강좌 홈(학습신청)</b>을 눌러 두면 바로 재생돼요'
+                                             : '처음 한 번 EBS 무료 로그인만 해 두면 전체 영상을 볼 수 있어요')) + '</p>';
 
     h += '</div>';
     box.innerHTML = h;
