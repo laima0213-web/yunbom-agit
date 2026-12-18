@@ -114,6 +114,7 @@ function normKid(k) {
     voca: k.voca || {},    /* 🌿 영단어 탐험 (잎 경로만 쓴다) */
     vocab: k.vocab || {},  /* 📖 하루 한 어휘 (잎 경로만 쓴다) */
     wquiz: k.wquiz || {},  /* 📐 주말 수학 퀴즈 (잎 경로만 쓴다) */
+    reading: k.reading || {},  /* 📖 영어 리딩 (잎 경로만 쓴다) */
     tickets: k.tickets || {}
   };
 }
@@ -302,6 +303,7 @@ function hideGate(noHist) {
 function go(view, noHist) {
   if (!S.who) { showGate('pick'); return; }
   S.view = view;
+  document.body.classList.toggle('rd-open', view === 'reading');
   $$('.screen').forEach(function (s) { s.classList.remove('on'); });
   var el = $('#view-' + view);
   if (el) el.classList.add('on');
@@ -336,6 +338,7 @@ function render() {
   if (S.view === 'vocab') renderVocab();
   if (S.view === 'voca') renderVoca();
   if (S.view === 'wquiz') renderWquiz();
+  if (S.view === 'reading') renderReading();
   if (S.view === 'coupons') renderCoupons();
 }
 function renderIdiom() {
@@ -349,6 +352,9 @@ function renderVoca() {
 }
 function renderWquiz() {
   if (window.WQ) window.WQ.enter();
+}
+function renderReading() {
+  if (window.RD) window.RD.enter();
 }
 
 /* ---------- 아지트(맵) ---------- */
@@ -1206,6 +1212,7 @@ window.addEventListener('popstate', function () {
   if (window.VOCA && VOCA.pop && VOCA.pop()) return;      /* 🌿 영단어 탐험 화면 한 칸 닫기 */
   if (window.HANJA && HANJA.pop && HANJA.pop()) return;   /* 📖 하루 한 어휘 화면 한 칸 닫기 */
   if (window.WQ && WQ.pop && WQ.pop()) return;            /* 📐 주말 수학 퀴즈 화면 한 칸 닫기 */
+  if (window.RD && RD.pop && RD.pop()) return;            /* 📖 영어 리딩 새 리더스 추가 칸 닫기 */
   if (LAYER.app) { closeApp(true); return; }
   if (LAYER.sheet) { closeSheet(true); return; }
   if (LAYER.gate) { hideGate(true); return; }

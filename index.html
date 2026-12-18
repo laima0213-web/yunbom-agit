@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>윤·봄 비밀 아지트</title>
-<meta name="description" content="윤·봄 남매의 비밀 아지트 — 용돈 통장, 한국사·과학·세계사 퀴즈, 📚 사자성어·속담 30일 마스터, 📖 하루 한 어휘, 🌿 영단어 탐험, 📐 주말 수학 퀴즈, 소원 쿠폰">
+<meta name="description" content="윤·봄 남매의 비밀 아지트 — 용돈 통장, 한국사·과학·세계사 퀴즈, 📚 사자성어·속담 30일 마스터, 📖 하루 한 어휘, 🌿 영단어 탐험, 📐 주말 수학 퀴즈, 📖 영어 리딩, 소원 쿠폰">
 <meta name="theme-color" content="#FDF9F2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=31">
+<link rel="stylesheet" href="css/app.css?v=32">
 </head>
 <body>
 <div id="app">
@@ -63,8 +63,8 @@
         <b>🌿 영단어 탐험</b><i>400단어 도전!</i><span class="tail"></span>
       </button>
       <div class="bub2wrap">
-        <button class="bub2 money" data-act="go" data-view="money">
-          <b>🪙 용돈 기입장</b><i>내 지출 보기</i>
+        <button class="bub2 reading" data-act="go" data-view="reading">
+          <b>📖 영어 리딩</b><i>표지 누르고 읽음 체크!</i>
         </button>
         <button class="bub2 coupon" data-act="go" data-view="coupons">
           <b>🎁 소원쿠폰</b><i>모은 ⭐ 교환!</i>
@@ -118,6 +118,11 @@
   <!-- ===== 📐 주말 수학 퀴즈 ===== -->
   <section id="view-wquiz" class="screen wq">
     <div id="wqBody"></div>
+  </section>
+
+  <!-- ===== 📖 영어 리딩 ===== -->
+  <section id="view-reading" class="screen reading">
+    <div id="rdBody"></div>
   </section>
 
   <!-- ===== 소원 쿠폰 ===== -->
@@ -182,7 +187,8 @@
 <script src="js/voca.js?v=3"></script>
 <script src="js/wquiz-data.js?v=29"></script>
 <script src="js/wquiz.js?v=30"></script>
-<script src="js/app.js?v=31"></script>
+<script src="js/reading.js?v=1"></script>
+<script src="js/app.js?v=33"></script>
 <script src="font-pref.js?v=1"></script>
 </body>
 </html>
