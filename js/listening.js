@@ -10,9 +10,9 @@
   var WC = ['일', '월', '화', '수', '목', '금', '토'];
   var COLORS = ['c-butter', 'c-sky', 'c-rose', 'c-green', 'c-aqua', 'c-coral', 'c-lav', 'c-mint', 'c-peach', 'c-plum', 'c-lime', 'c-blue'];
 
-  /* ---------- 수록 이야기 (봄 12편 · 윤 12편 = 총 24편) ---------- */
+  /* ---------- 수록 이야기 (봄 30편 · 윤 30편 = 총 60편) ---------- */
   var STORIES = {
-    /* 윤 (초5) — 학교·일상 회화 6편 + 모험·미스터리 6편 (각 10~12문장, 대화문 포함) */
+    /* 윤 (초5) — 학교·일상 회화 15편 + 모험·미스터리 15편 (각 11~12문장, 대화문 포함) */
     k1: [
       {
         id: 'y-dialog-new-student', emoji: '🏫', title: 'A New Student', lv: 3, cat: '학교·일상 회화',
@@ -216,10 +216,313 @@
           { en: 'We leave a few apples on a log and go back to sleep.', ko: '우리는 통나무 위에 사과 몇 개를 두고 다시 잠자리에 들어요.' },
           { en: 'In the morning, the apples are gone and the mystery is solved!', ko: '아침이 되자 사과는 사라졌고, 미스터리는 풀렸어요!' }
         ]
+      },
+      {
+        id: 'y-dialog-art-class', emoji: '🎨', title: 'Art Class', lv: 3, cat: '학교·일상 회화',
+        sents: [
+          { en: '"Today we are going to draw our favorite animal," says Mr. Park.', ko: '"오늘은 좋아하는 동물을 그려 볼 거예요,"라고 박 선생님이 말해요.' },
+          { en: '"What are you going to draw, Yun?" asks my friend Sora.', ko: '"윤아, 너는 뭘 그릴 거야?"라고 내 친구 소라가 물어요.' },
+          { en: '"I think I\'ll draw a turtle," I say.', ko: '"나는 거북이를 그릴 것 같아,"라고 내가 말해요.' },
+          { en: '"Why a turtle?" she asks.', ko: '"왜 거북이?"라고 소라가 물어요.' },
+          { en: '"Because turtles are slow and calm, like me," I laugh.', ko: '"거북이는 나처럼 느긋하고 차분하니까,"라고 나는 웃어요.' },
+          { en: 'Sora draws a colorful parrot with bright green wings.', ko: '소라는 밝은 초록 날개를 가진 알록달록한 앵무새를 그려요.' },
+          { en: '"Wow, your parrot looks real!" I say.', ko: '"와, 네 앵무새 진짜 같다!"라고 내가 말해요.' },
+          { en: '"Thanks. I want it to look like it is flying," she says.', ko: '"고마워. 날아가는 것처럼 보였으면 좋겠어,"라고 소라가 말해요.' },
+          { en: 'Mr. Park puts our drawings on the wall.', ko: '박 선생님이 우리 그림을 벽에 붙여요.' },
+          { en: '"Look at Yun\'s turtle. It looks so peaceful," he says.', ko: '"윤이의 거북이를 봐. 정말 평화로워 보인다,"라고 선생님이 말해요.' },
+          { en: 'Everyone claps, and I feel proud.', ko: '모두가 박수를 쳐 주고, 나는 뿌듯해요.' },
+          { en: 'Art class is always too short!', ko: '미술 시간은 항상 너무 짧아요!' }
+        ]
+      },
+      {
+        id: 'y-dialog-music-class', emoji: '🎵', title: 'Music Class', lv: 3, cat: '학교·일상 회화',
+        sents: [
+          { en: 'The music teacher, Ms. Lee, brings out a small drum.', ko: '음악 선생님인 이 선생님이 작은 북을 꺼내요.' },
+          { en: '"Let\'s learn a new song today," she says.', ko: '"오늘은 새 노래를 배워 볼게요,"라고 선생님이 말해요.' },
+          { en: '"Can we play the instruments, too?" asks Junho.', ko: '"악기도 연주해 봐도 돼요?"라고 준호가 물어요.' },
+          { en: '"Yes, after we practice singing," she says.', ko: '"그래, 노래 연습을 한 뒤에 하자,"라고 선생님이 말해요.' },
+          { en: 'We sing a song about the four seasons.', ko: '우리는 사계절에 관한 노래를 불러요.' },
+          { en: '"Please sing louder and smile," says Ms. Lee.', ko: '"더 크게 웃으면서 불러 보세요,"라고 이 선생님이 말해요.' },
+          { en: 'Then she gives me a tambourine and gives Sora some bells.', ko: '그다음 선생님은 나에게 탬버린을, 소라에게 방울을 주세요.' },
+          { en: '"One, two, three, start!" she says.', ko: '"하나, 둘, 셋, 시작!"이라고 선생님이 말해요.' },
+          { en: 'We shake, tap, and sing together.', ko: '우리는 함께 흔들고 두드리며 노래해요.' },
+          { en: '"That was great! You are a wonderful band," says Ms. Lee.', ko: '"정말 잘했어요! 멋진 밴드네요,"라고 이 선생님이 말해요.' },
+          { en: 'I want to join the school music club next year.', ko: '나는 내년에 학교 음악 동아리에 들어가고 싶어요.' }
+        ]
+      },
+      {
+        id: 'y-dialog-rainy-recess', emoji: '🌧️', title: 'Rainy Day Recess', lv: 3, cat: '학교·일상 회화',
+        sents: [
+          { en: '"It\'s raining! We have to stay inside," says our teacher.', ko: '"비가 와요! 안에 있어야 해요,"라고 선생님이 말해요.' },
+          { en: '"Oh no, I wanted to play outside," says Mina.', ko: '"아, 밖에서 놀고 싶었는데,"라고 미나가 말해요.' },
+          { en: '"Don\'t worry. We can play games in the classroom," I say.', ko: '"걱정 마. 교실에서 놀이할 수 있어,"라고 내가 말해요.' },
+          { en: '"Let\'s play a quiz game," says Junho.', ko: '"퀴즈 놀이 하자,"라고 준호가 말해요.' },
+          { en: '"Okay! I\'ll be the quiz master," I say.', ko: '"좋아! 내가 퀴즈 진행자 할게,"라고 내가 말해요.' },
+          { en: '"What is the biggest animal in the world?" I ask.', ko: '"세상에서 가장 큰 동물은 뭐야?"라고 내가 물어요.' },
+          { en: '"An elephant!" shouts Minho.', ko: '"코끼리!"라고 민호가 외쳐요.' },
+          { en: '"No, it\'s the blue whale," says Sora.', ko: '"아니야, 대왕고래야,"라고 소라가 말해요.' },
+          { en: '"Correct! Sora gets a point," I say.', ko: '"정답! 소라가 1점 얻었어,"라고 내가 말해요.' },
+          { en: 'We play until the bell rings.', ko: '우리는 종이 울릴 때까지 놀이해요.' },
+          { en: '"The rain stopped! Look outside," says Mina.', ko: '"비가 그쳤어! 밖을 봐,"라고 미나가 말해요.' },
+          { en: '"Let\'s go out and jump in the puddles," I laugh.', ko: '"나가서 물웅덩이에 폴짝 뛰자,"라고 나는 웃어요.' }
+        ]
+      },
+      {
+        id: 'y-dialog-class-president', emoji: '🗳️', title: 'Class President Election', lv: 3, cat: '학교·일상 회화',
+        sents: [
+          { en: '"Tomorrow we will choose our class president," says Ms. Kim.', ko: '"내일 우리 반 회장을 뽑을 거예요,"라고 김 선생님이 말해요.' },
+          { en: '"Who wants to run for president?" she asks.', ko: '"반장에 나가고 싶은 사람 있나요?"라고 선생님이 물어요.' },
+          { en: 'My friend Hyun raises his hand. "I want to try!"', ko: '내 친구 현이가 손을 들어요. "저 해 보고 싶어요!"' },
+          { en: '"What will you do if you are elected?" Ms. Kim asks.', ko: '"당선되면 무엇을 할 건가요?"라고 김 선생님이 물어요.' },
+          { en: '"I will help keep our classroom clean," says Hyun.', ko: '"우리 교실을 깨끗하게 지키도록 도울게요,"라고 현이가 말해요.' },
+          { en: '"I will also make a reading corner," he adds.', ko: '"작은 독서 코너도 만들 거예요,"라고 현이가 덧붙여요.' },
+          { en: 'Everyone listens to the other candidates, too.', ko: '우리는 다른 후보들의 이야기도 들어요.' },
+          { en: 'On voting day, we write a name on a small paper.', ko: '투표하는 날, 우리는 작은 종이에 이름을 적어요.' },
+          { en: '"The new class president is Hyun!" Ms. Kim announces.', ko: '"새 회장은 현이입니다!"라고 김 선생님이 발표해요.' },
+          { en: 'We all clap and cheer for him.', ko: '우리는 모두 박수를 치며 현이를 응원해요.' },
+          { en: '"Thank you! I will do my best," says Hyun with a big smile.', ko: '"고마워! 최선을 다할게,"라고 현이가 활짝 웃으며 말해요.' },
+          { en: 'I think I might run next time.', ko: '나는 다음번에는 나도 나가 볼까 생각해요.' }
+        ]
+      },
+      {
+        id: 'y-dialog-science-museum', emoji: '🔬', title: 'A Trip to the Science Museum', lv: 3, cat: '학교·일상 회화',
+        sents: [
+          { en: '"Everyone, get on the bus carefully," says Ms. Kim.', ko: '"여러분, 조심해서 버스에 타세요,"라고 김 선생님이 말해요.' },
+          { en: 'We are going to the science museum today.', ko: '오늘 우리는 과학관에 가요.' },
+          { en: '"Look at this giant dinosaur," says Junho.', ko: '"이 거대한 공룡 좀 봐,"라고 준호가 말해요.' },
+          { en: '"Its teeth are as long as my arm," I say.', ko: '"이빨이 내 팔만큼 길어,"라고 내가 말해요.' },
+          { en: 'Next, we see a room full of planets.', ko: '다음으로 우리는 행성으로 가득한 방을 봐요.' },
+          { en: '"Which planet is the closest to the sun?" asks the guide.', ko: '"태양에 가장 가까운 행성은 어디일까요?"라고 안내 선생님이 물어요.' },
+          { en: '"Mercury!" Sora shouts.', ko: '"수성!"이라고 소라가 외쳐요.' },
+          { en: '"Correct! Would you like to touch a real meteorite?" the guide asks.', ko: '"정답! 진짜 운석을 만져 보고 싶나요?"라고 안내 선생님이 물어요.' },
+          { en: 'We all raise our hands at once.', ko: '우리는 모두 한꺼번에 손을 들어요.' },
+          { en: 'After lunch, we watch a fun science show.', ko: '점심을 먹고 우리는 신나는 과학 공연을 봐요.' },
+          { en: '"Who wants to try the magic volcano experiment?" the guide asks.', ko: '"마법 화산 실험을 해 볼 사람?"이라고 안내 선생님이 물어요.' },
+          { en: '"Me! Me!" we all shout together.', ko: '"저요! 저요!"라고 우리는 다 같이 외쳐요.' }
+        ]
+      },
+      {
+        id: 'y-dialog-dentist', emoji: '🦷', title: 'A Visit to the Dentist', lv: 3, cat: '학교·일상 회화',
+        sents: [
+          { en: '"Yun, you have a dentist appointment today," says Mom.', ko: '"윤아, 오늘 치과 예약이 있어,"라고 엄마가 말해요.' },
+          { en: '"I don\'t want to go. I\'m scared," I say.', ko: '"가기 싫어요. 무서워요,"라고 내가 말해요.' },
+          { en: '"It doesn\'t hurt. The doctor is very kind," she says.', ko: '"아프지 않아. 선생님이 아주 친절하시단다,"라고 엄마가 말해요.' },
+          { en: 'At the clinic, a friendly dentist greets me.', ko: '치과에 도착하자 친절한 선생님이 나를 반겨요.' },
+          { en: '"Hello, I\'m Dr. Han. Please sit in this big chair," she says.', ko: '"안녕, 나는 한 선생님이란다. 이 커다란 의자에 앉아 볼까?"라고 선생님이 말해요.' },
+          { en: '"Is it going to hurt?" I ask.', ko: '"아프지는 않아요?"라고 내가 물어요.' },
+          { en: '"No, I\'ll just check your teeth," she answers.', ko: '"아니, 그냥 이만 검사해 볼게,"라고 선생님이 대답해요.' },
+          { en: '"Wow, you have clean teeth! Do you brush twice a day?" she asks.', ko: '"와, 이가 아주 깨끗하구나! 하루에 두 번씩 닦니?"라고 선생님이 물어요.' },
+          { en: '"Yes, every morning and night," I say.', ko: '"네, 아침저녁으로요,"라고 내가 말해요.' },
+          { en: '"Great job. Keep it up," she says and gives me a sticker.', ko: '"잘했어. 계속 그렇게 하렴,"이라고 선생님이 말하며 스티커를 줘요.' },
+          { en: '"Actually, that was not scary at all!" I say to Mom.', ko: '"사실 하나도 안 무서웠어요!"라고 나는 엄마에게 말해요.' }
+        ]
+      },
+      {
+        id: 'y-dialog-gimbap', emoji: '🍙', title: 'Making Gimbap with Mom', lv: 3, cat: '학교·일상 회화',
+        sents: [
+          { en: '"Mom, can you teach me how to make gimbap?" I ask.', ko: '"엄마, 김밥 만드는 법 가르쳐 줄 수 있어요?"라고 내가 물어요.' },
+          { en: '"Sure. First, we wash the vegetables," Mom says.', ko: '"그럼. 먼저 채소를 씻어야 해,"라고 엄마가 말해요.' },
+          { en: '"Now what?" I ask.', ko: '"이제 뭘 해요?"라고 내가 물어요.' },
+          { en: '"Slice them into long, thin pieces," she says.', ko: '"길고 가늘게 썰어야 한단다,"라고 엄마가 말해요.' },
+          { en: 'We roll the rice, egg, carrot, and spinach on the seaweed.', ko: '우리는 김 위에 밥과 달걀, 당근, 시금치를 올려 말아요.' },
+          { en: '"Roll it tight, like this," Mom says.', ko: '"이렇게 단단하게 말아야 해,"라고 엄마가 말해요.' },
+          { en: '"Oops, mine is a little bigger than yours," I laugh.', ko: '"앗, 내 게 엄마 것보다 조금 더 커요,"라고 나는 웃어요.' },
+          { en: '"That\'s okay. A big gimbap is fine for a growing kid," she says.', ko: '"괜찮아. 크게 자라는 아이에겐 큰 김밥이 좋지,"라고 엄마가 말해요.' },
+          { en: 'Mom cuts the gimbap into small pieces.', ko: '엄마가 김밥을 먹기 좋게 잘라요.' },
+          { en: '"Can I take some to school for lunch tomorrow?" I ask.', ko: '"내일 학교 점심으로 좀 가져가도 돼요?"라고 내가 물어요.' },
+          { en: '"Of course. Your friends will like it," she says.', ko: '"물론이지. 친구들이 좋아할 거야,"라고 엄마가 말해요.' },
+          { en: 'I put the first piece in my mouth. "Mmm, delicious!"', ko: '나는 첫 조각을 입에 넣어요. "음, 맛있다!"' }
+        ]
+      },
+      {
+        id: 'y-dialog-cleaning-day', emoji: '🧹', title: 'Cleaning Day at Home', lv: 3, cat: '학교·일상 회화',
+        sents: [
+          { en: '"Kids, it\'s time to clean the house," says Dad.', ko: '"얘들아, 집 청소할 시간이야,"라고 아빠가 말해요.' },
+          { en: '"I\'ll clean the living room," I say.', ko: '"나는 거실을 치울게요,"라고 내가 말해요.' },
+          { en: '"I\'ll clean my bedroom," says my little sister.', ko: '"나는 내 방을 치울래요,"라고 여동생이 말해요.' },
+          { en: '"Great. I\'ll clean the kitchen," says Dad.', ko: '"좋아. 나는 부엌을 치울게,"라고 아빠가 말해요.' },
+          { en: 'I pick up all the toys and put them in the box.', ko: '나는 장난감을 모두 주워 상자에 담아요.' },
+          { en: 'Then I find a lost pair of socks under the sofa.', ko: '그때 소파 밑에서 잃어버린 양말 한 켤레를 찾아요.' },
+          { en: '"Dad, look! These socks were missing for a month!" I say.', ko: '"아빠, 봐요! 이 양말 한 달 동안 없어졌던 거예요!"라고 내가 말해요.' },
+          { en: '"Fantastic! Now the living room looks so clean," Dad laughs.', ko: '"신난다! 이제 거실이 정말 깨끗해 보이네,"라고 아빠가 웃어요.' },
+          { en: 'My sister comes out with a big box of old toys.', ko: '여동생이 오래된 장난감이 든 큰 상자를 들고 나와요.' },
+          { en: '"Can we give these to someone who needs them?" she asks.', ko: '"이거 필요한 사람에게 줄 수 있나요?"라고 여동생이 물어요.' },
+          { en: '"That is a wonderful idea," says Dad.', ko: '"정말 좋은 생각이야,"라고 아빠가 말해요.' }
+        ]
+      },
+      {
+        id: 'y-dialog-video-call', emoji: '📱', title: 'A Video Call with Grandma', lv: 3, cat: '학교·일상 회화',
+        sents: [
+          { en: 'On Sunday evening, my phone rings.', ko: '일요일 저녁, 내 전화가 울려요.' },
+          { en: '"Grandma is calling!" I shout.', ko: '"할머니 전화다!"라고 나는 외쳐요.' },
+          { en: 'I press the green button and see her smiling face.', ko: '나는 초록 버튼을 누르고 할머니의 웃는 얼굴을 봐요.' },
+          { en: '"Hello, my dear! How is school these days?" she asks.', ko: '"안녕, 우리 강아지! 요즘 학교는 어떠니?"라고 할머니가 물어요.' },
+          { en: '"It\'s busy but fun. We are learning fractions in math," I say.', ko: '"바쁘지만 재미있어요. 수학 시간에 분수를 배워요,"라고 내가 말해요.' },
+          { en: '"Fractions? When I was young, that was hard for me, too," she laughs.', ko: '"분수? 내가 어렸을 때도 그게 어려웠단다,"이라고 할머니가 웃어요.' },
+          { en: '"Grandma, did you eat dinner?" I ask.', ko: '"할머니, 저녁 드셨어요?"라고 내가 물어요.' },
+          { en: '"Yes, I made your favorite soup. I wish you were here," she says.', ko: '"응, 네가 좋아하는 국을 끓였어. 네가 여기 있으면 좋겠다,"라고 할머니가 말해요.' },
+          { en: '"Me too. I\'ll visit you next weekend," I say.', ko: '"저도요. 다음 주말에 놀러 갈게요,"라고 내가 말해요.' },
+          { en: '"Bring your friends if you want," she says.', ko: '"친구들 데려와도 좋아,"라고 할머니가 말해요.' },
+          { en: '"Okay! I will bring my new drawing, too," I say.', ko: '"네! 새로 그린 그림도 가져갈게요,"라고 내가 말해요.' },
+          { en: '"I can\'t wait! Good night, Yun," she says.', ko: '"기다릴게! 잘 자렴, 윤아,"라고 할머니가 말해요.' }
+        ]
+      },
+      {
+        id: 'y-story-missing-trophy', emoji: '🏆', title: 'The Missing Trophy', lv: 4, cat: '모험·미스터리',
+        sents: [
+          { en: 'Every year, our school displays the golden sports trophy in the front hall.', ko: '해마다 우리 학교는 금빛 운동회 트로피를 현관 홀에 전시해요.' },
+          { en: 'But on Monday morning, the glass case was empty!', ko: '그런데 월요일 아침, 유리 진열장이 텅 비어 있었어요!' },
+          { en: '"Someone took the trophy!" the principal announced.', ko: '"누군가 트로피를 가져갔어요!"라고 교장 선생님이 알리셨어요.' },
+          { en: '"We need to find it before the school sports day on Friday."', ko: '"금요일 학교 운동회 전에 꼭 찾아야 해요."' },
+          { en: 'My friends and I decided to investigate.', ko: '나와 친구들은 직접 조사하기로 했어요.' },
+          { en: 'Under the glass case, we found a small trail of white powder.', ko: '유리 진열장 아래에서 우리는 하얀 가루가 이어진 작은 자국을 발견했어요.' },
+          { en: '"This looks like chalk dust," said Sora.', ko: '"이거 분필 가루 같아,"라고 소라가 말했어요.' },
+          { en: 'The trail led to the art room, where a giant banner was being painted.', ko: '그 자국은 커다란 현수막을 그리고 있던 미술실로 이어졌어요.' },
+          { en: 'On a shelf, we spotted the trophy, wrapped in a blue cloth.', ko: '선반 위에서 우리는 파란 천에 싸인 트로피를 발견했어요.' },
+          { en: '"I just borrowed it to draw it for the banner," said a surprised art teacher.', ko: '"현수막에 그리려고 잠깐 빌려 간 거예요,"라고 미술 선생님이 놀라 말했어요.' },
+          { en: '"I was going to return it tonight!"', ko: '"오늘 밤에 돌려놓으려고 했는데!"' },
+          { en: 'Everyone laughed, and the trophy was back in its place before lunch.', ko: '모두가 웃었고, 트로피는 점심 전에 제자리로 돌아왔어요.' }
+        ]
+      },
+      {
+        id: 'y-story-whispering-cave', emoji: '🕳️', title: 'The Whispering Cave', lv: 4, cat: '모험·미스터리',
+        sents: [
+          { en: 'During summer vacation, my family visited a small seaside village.', ko: '여름방학에 우리 가족은 작은 바닷가 마을에 갔어요.' },
+          { en: 'An old fisherman told me about a cave that whispers at night.', ko: '한 노인 어부가 밤에 속삭이는 동굴 이야기를 해 주셨어요.' },
+          { en: '"When the wind blows, the cave calls people\'s names," he said.', ko: '"바람이 불면 동굴이 사람 이름을 부른단다,"라고 하셨어요.' },
+          { en: 'That evening, I walked to the cave with my flashlight.', ko: '그날 저녁, 나는 손전등을 들고 동굴로 걸어갔어요.' },
+          { en: 'Inside, I heard a soft sound like "Whoo... Whoo..."', ko: '동굴 안에서 나는 "후우… 후우…" 같은 작은 소리를 들었어요.' },
+          { en: '"Hello? Is anyone here?" I called.', ko: '"안녕? 여기 누구 있어요?"라고 나는 외쳤어요.' },
+          { en: 'The answer came back: "Hello... hello..."', ko: '메아리가 돌아왔어요. "안녕… 안녕…"' },
+          { en: 'Then I realized it was just my own voice echoing.', ko: '그때 그것이 그냥 내 목소리의 메아리라는 걸 깨달았어요.' },
+          { en: 'Suddenly, a cool wind blew through a hole in the rock.', ko: '갑자기 바위 구멍으로 시원한 바람이 불어왔어요.' },
+          { en: 'The hole made a whistling sound, just like a flute.', ko: '구멍이 마치 피리처럼 휘파람 소리를 냈어요.' },
+          { en: 'I put my hand inside and found an old message in a bottle.', ko: '나는 구멍에 손을 넣어 오래된 병 속 쪽지를 찾았어요.' },
+          { en: 'The note said, "The sea always keeps a secret." I smiled and took it home.', ko: '쪽지에는 "바다는 언제나 비밀을 간직한단다"라고 적혀 있었어요. 나는 웃으며 집으로 가져왔어요.' }
+        ]
+      },
+      {
+        id: 'y-story-lighthouse-light', emoji: '💡', title: 'The Lighthouse Light', lv: 4, cat: '모험·미스터리',
+        sents: [
+          { en: 'My grandfather lives in a small house near an old lighthouse.', ko: '할아버지는 오래된 등대 옆 작은 집에 사세요.' },
+          { en: 'One night, he looked up and said, "The light is shining again."', ko: '어느 밤, 할아버지는 위를 올려다보며 "불빛이 다시 켜졌네"라고 말씀하셨어요.' },
+          { en: '"Isn\'t that a good thing?" I asked.', ko: '"좋은 일 아니에요?"라고 내가 물었어요.' },
+          { en: '"The lighthouse has been broken for ten years," he said.', ko: '"저 등대는 10년째 고장 나 있단다,"라고 하셨어요.' },
+          { en: 'That night, we walked up the hill to see what was happening.', ko: '그날 밤, 우리는 무슨 일인지 보려고 언덕 위로 올라갔어요.' },
+          { en: 'At the top, we saw a tiny light moving back and forth.', ko: '꼭대기에서 우리는 이리저리 움직이는 작은 불빛을 보았어요.' },
+          { en: 'It was not a lamp. It was an old woman with a flashlight.', ko: '그건 등대 불이 아니라, 손전등을 든 할머니였어요.' },
+          { en: '"I\'m sorry. I\'m looking for my lost cat," she said.', ko: '"죄송해요. 잃어버린 고양이를 찾고 있어요,"라고 하셨어요.' },
+          { en: '"She ran into the lighthouse when it started to rain."', ko: '"비가 오기 시작할 때 등대 안으로 뛰어들어 갔어요."' },
+          { en: 'We helped her search each floor until we heard a soft "Meow."', ko: '우리는 할머니와 함께 층층이 찾아다니다가 작은 "야옹" 소리를 들었어요.' },
+          { en: 'The cat was sleeping in the old lamp room.', ko: '고양이는 오래된 등대 불을 밝히던 방에서 자고 있었어요.' },
+          { en: 'The next morning, the village repaired the lighthouse, and the old woman became our new neighbor.', ko: '다음 날 아침, 마을 사람들은 등대를 고쳤고, 그 할머니는 우리의 새 이웃이 되었어요.' }
+        ]
+      },
+      {
+        id: 'y-story-robot-lab', emoji: '🤖', title: 'The Robot Lab Mystery', lv: 4, cat: '모험·미스터리',
+        sents: [
+          { en: 'Our science club received a strange letter from the old robot lab.', ko: '우리 과학 동아리에 오래된 로봇 연구소에서 이상한 편지가 왔어요.' },
+          { en: '"Our robot moves at midnight, but no one knows why."', ko: '"우리 로봇이 한밤중에 움직이는데, 아무도 이유를 모릅니다."' },
+          { en: 'My friend Junho and I went there on Friday night.', ko: '친구 준호와 나는 금요일 밤 그곳에 갔어요.' },
+          { en: 'We hid behind a big machine and waited quietly.', ko: '우리는 커다란 기계 뒤에 숨어 조용히 기다렸어요.' },
+          { en: 'At exactly twelve o\'clock, a small robot rolled across the floor.', ko: '정확히 12시가 되자, 작은 로봇이 바닥을 가로질러 굴러왔어요.' },
+          { en: 'It stopped in front of a dusty computer and turned on.', ko: '로봇은 먼지 쌓인 컴퓨터 앞에 멈춰 서서 전원을 켰어요.' },
+          { en: '"What is it doing?" Junho whispered.', ko: '"저게 뭐 하는 거지?"라고 준호가 속삭였어요.' },
+          { en: 'The robot typed a message on the screen: "Please charge me."', ko: '로봇은 화면에 이렇게 적었어요. "충전해 주세요."' },
+          { en: 'We looked at the manual and found a hidden power switch.', ko: '우리는 설명서를 보고 숨겨진 전원 스위치를 찾았어요.' },
+          { en: 'The robot\'s battery was almost empty.', ko: '로봇의 배터리가 거의 다 떨어져 있었어요.' },
+          { en: 'When we plugged it in, its eyes lit up and it said, "Thank you, friends!"', ko: '우리가 전원을 꽂자 로봇의 눈이 반짝이며 "고마워요, 친구들!"이라고 말했어요.' },
+          { en: 'The lab director laughed and gave us a tiny robot as a gift.', ko: '연구소장님은 웃으시며 우리에게 작은 로봇을 선물로 주셨어요.' }
+        ]
+      },
+      {
+        id: 'y-story-time-capsule', emoji: '📦', title: 'The Time Capsule', lv: 4, cat: '모험·미스터리',
+        sents: [
+          { en: 'Our school was going to knock down the old playground wall.', ko: '우리 학교는 오래된 운동장 담장을 허물 예정이었어요.' },
+          { en: 'Before it was gone, we found a metal box hidden in the corner.', ko: '담장이 사라지기 전에, 우리는 구석에 숨겨진 금속 상자를 발견했어요.' },
+          { en: 'The box was covered in dust and had a date from thirty years ago.', ko: '상자는 먼지투성이였고 30년 전 날짜가 적혀 있었어요.' },
+          { en: 'Inside were letters, photos, and a small key.', ko: '안에는 편지와 사진, 그리고 작은 열쇠가 들어 있었어요.' },
+          { en: 'The first letter said, "To the children of the future, find the key\'s lock."', ko: '첫 번째 편지에는 "미래의 아이들에게, 이 열쇠의 자물쇠를 찾아라"라고 적혀 있었어요.' },
+          { en: 'We looked all around the playground, but nothing fit.', ko: '우리는 운동장을 샅샅이 뒤졌지만 맞는 자물쇠가 없었어요.' },
+          { en: '"Look at the old photo. There is a tree in front of the school," said Mina.', ko: '"이 오래된 사진을 봐. 학교 앞에 나무가 있어,"라고 미나가 말했어요.' },
+          { en: 'We ran to the big tree and found a small lockbox at its roots.', ko: '우리는 큰 나무로 달려가 뿌리에서 작은 자물쇠 상자를 찾았어요.' },
+          { en: 'The key opened it perfectly.', ko: '열쇠로 상자를 딱 열었어요.' },
+          { en: 'Inside was a note and two old coins.', ko: '안에는 쪽지와 오래된 동전 두 개가 있었어요.' },
+          { en: 'The note said, "We wished for a library for our school. Did it come true?"', ko: '쪽지에는 "우리는 우리 학교에 도서관이 생기길 바랐어. 그 소원이 이루어졌니?"라고 적혀 있었어요.' },
+          { en: 'We laughed and wrote back: "Yes, and it is our favorite place!"', ko: '우리는 웃으며 답장을 썼어요. "응, 그리고 우리가 제일 좋아하는 곳이야!"' }
+        ]
+      },
+      {
+        id: 'y-story-silent-piano', emoji: '🎹', title: 'The Silent Piano', lv: 4, cat: '모험·미스터리',
+        sents: [
+          { en: 'There is an old piano in the corner of our music room.', ko: '우리 음악실 구석에는 오래된 피아노가 있어요.' },
+          { en: 'Nobody plays it because one of its keys is missing.', ko: '건반 하나가 없어서 아무도 그 피아노를 치지 않아요.' },
+          { en: 'One morning, I heard music coming from the music room.', ko: '어느 아침, 음악실에서 음악 소리가 들려왔어요.' },
+          { en: '"Who is playing?" I wondered.', ko: '"누가 치고 있지?"라고 나는 궁금해졌어요.' },
+          { en: 'The music room was empty, but the lid of the piano was open.', ko: '음악실은 비어 있었지만 피아노 뚜껑은 열려 있었어요.' },
+          { en: 'I looked inside and saw a small bird caught between the strings.', ko: '안을 들여다보니 작은 새 한 마리가 줄 사이에 끼어 있었어요.' },
+          { en: 'It was the bird\'s wings that made the piano strings ring!', ko: '피아노 줄을 울린 건 바로 그 새의 날개였어요!' },
+          { en: 'I carefully opened the little door and let it out.', ko: '나는 조심조심 작은 문을 열어 새를 꺼내 줬어요.' },
+          { en: 'The bird flew around the room and landed on my shoulder.', ko: '새는 방 안을 한 바퀴 날더니 내 어깨에 앉았어요.' },
+          { en: 'Its leg was hurt, so I took it to the nurse\'s office.', ko: '다리가 다쳐서 나는 새를 보건실로 데려갔어요.' },
+          { en: 'Two days later, the bird flew back to the window and sang.', ko: '이틀 뒤, 새는 창문으로 돌아와 노래를 불렀어요.' },
+          { en: 'Ms. Lee fixed the missing key, and the piano sounded beautiful again.', ko: '이 선생님이 빠진 건반을 고쳐 주셨고, 피아노는 다시 아름다운 소리를 냈어요.' }
+        ]
+      },
+      {
+        id: 'y-story-bamboo-forest', emoji: '🎋', title: 'The Bamboo Forest Trail', lv: 4, cat: '모험·미스터리',
+        sents: [
+          { en: 'Our family went on a trip to a bamboo forest.', ko: '우리 가족은 대나무 숲으로 여행을 갔어요.' },
+          { en: 'The trees were so tall that they touched the sky.', ko: '대나무는 하늘에 닿을 만큼 아주 높았어요.' },
+          { en: 'A sign said, "Follow the green trail to the hidden spring."', ko: '안내판에는 "초록 길을 따라 숨겨진 샘으로 가세요"라고 적혀 있었어요.' },
+          { en: 'My little sister and I ran ahead along the trail.', ko: '나와 여동생은 길을 따라 먼저 달려갔어요.' },
+          { en: '"Wait! Where is the trail?" she asked.', ko: '"잠깐! 길이 어디로 갔지?"라고 여동생이 물었어요.' },
+          { en: 'The path had disappeared under a pile of leaves.', ko: '오솔길은 낙엽 더미 아래로 사라져 있었어요.' },
+          { en: '"Let\'s look for clues," I said.', ko: '"단서를 찾아보자,"라고 내가 말했어요.' },
+          { en: 'We found small white stones placed every few steps.', ko: '우리는 몇 걸음마다 놓인 작은 흰 돌들을 발견했어요.' },
+          { en: 'We followed the stones until we heard water.', ko: '우리는 물소리가 들릴 때까지 돌을 따라갔어요.' },
+          { en: 'A cool blue spring was shining behind a wall of bamboo.', ko: '대나무 벽 뒤에서 시원한 파란 샘이 반짝이고 있었어요.' },
+          { en: 'An old man with a bamboo hat sat beside it.', ko: '대나무 삿갓을 쓴 노인이 그 옆에 앉아 계셨어요.' },
+          { en: '"You found it! Would you like a cup of bamboo tea?" he smiled.', ko: '"찾았구나! 대나무 차 한 잔 마실래?"라고 노인이 웃으며 말했어요.' }
+        ]
+      },
+      {
+        id: 'y-story-old-harbor', emoji: '⚓', title: 'The Treasure of the Old Harbor', lv: 4, cat: '모험·미스터리',
+        sents: [
+          { en: 'I helped my uncle clean his boat at the old harbor.', ko: '나는 오래된 항구에서 삼촌의 배를 청소해 드렸어요.' },
+          { en: 'In the corner of the dock, we found an ancient wooden chest.', ko: '부두 구석에서 우리는 오래된 나무 상자를 발견했어요.' },
+          { en: 'The lock was broken, but the chest would not open.', ko: '자물쇠는 망가졌는데도 상자는 열리지 않았어요.' },
+          { en: '"Maybe it belongs to the old captain who lived here," said my uncle.', ko: '"여기 살았던 옛 선장님 물건일지도 모르지,"라고 삼촌이 말했어요.' },
+          { en: 'I looked at an old painting on the wall.', ko: '나는 벽에 걸린 오래된 그림을 바라보았어요.' },
+          { en: 'In it, the captain held a small silver fish.', ko: '그림 속 선장은 작은 은빛 물고기를 들고 있었어요.' },
+          { en: 'We found a metal fish on the chest\'s lid and turned it.', ko: '우리는 상자 뚜껑에서 금속 물고기를 찾아 돌렸어요.' },
+          { en: 'Click! The chest opened slowly.', ko: '딸깍! 상자가 천천히 열렸어요.' },
+          { en: 'Inside were a compass, an old map, and a captain\'s diary.', ko: '안에는 나침반과 오래된 지도, 그리고 선장의 일기가 있었어요.' },
+          { en: 'The map marked a tiny island near our town.', ko: '지도에는 우리 동네 근처의 작은 섬이 표시되어 있었어요.' },
+          { en: '"We can use this map to find the spot," my uncle said excitedly.', ko: '"이 지도로 그곳을 찾아갈 수 있겠어,"라고 삼촌이 신나게 말했어요.' },
+          { en: 'We sailed there and found nothing but a beautiful view. Sometimes the real treasure is the adventure.', ko: '우리는 배를 타고 가서 아름다운 풍경 말고는 아무것도 찾지 못했어요. 진짜 보물은 모험이라는 걸 알았어요.' }
+        ]
+      },
+      {
+        id: 'y-story-rooftop-signal', emoji: '📡', title: 'The Signal from the Rooftop', lv: 4, cat: '모험·미스터리',
+        sents: [
+          { en: 'Last night, I noticed a flashing light on the roof of our school.', ko: '어젯밤, 나는 우리 학교 옥상에서 반짝이는 불빛을 보았어요.' },
+          { en: 'It was blinking red, green, and blue in a strange rhythm.', ko: '그 불빛은 이상한 박자로 빨강, 초록, 파랑으로 깜빡였어요.' },
+          { en: '"Is someone sending a message?" I thought.', ko: '"누가 신호를 보내는 걸까?"라고 나는 생각했어요.' },
+          { en: 'The next day, I told my friends about the light.', ko: '다음 날, 나는 친구들에게 그 불빛 이야기를 했어요.' },
+          { en: 'That evening, we waited behind the fence with a notebook.', ko: '그날 저녁, 우리는 공책을 들고 울타리 뒤에서 기다렸어요.' },
+          { en: 'Long... two short lights... long... short...', ko: '길게… 짧게 두 번… 길게… 짧게…' },
+          { en: '"It\'s Morse code!" Sora shouted.', ko: '"모스 부호야!"라고 소라가 외쳤어요.' },
+          { en: 'We wrote down the letters: "S-O-S."', ko: '우리는 글자를 적었어요. "S-O-S."' },
+          { en: '"Someone needs help!" said Junho.', ko: '"누군가 도움이 필요해!"라고 준호가 말했어요.' },
+          { en: 'We ran to the roof and found a boy from our school.', ko: '우리는 옥상으로 달려 올라가 우리 학교 남자아이를 발견했어요.' },
+          { en: '"I wanted to see if anyone was clever enough to find me," he grinned.', ko: '"나를 찾아낼 만큼 똑똑한 친구가 있는지 보고 싶었어,"라고 그 아이가 씩 웃었어요.' },
+          { en: 'He turned out to be the president of our science club, and he wanted to invite us to join.', ko: '그 아이는 우리 과학 동아리 회장이었고, 우리를 동아리에 초대하고 싶었다고 했어요.' }
+        ]
       }
     ],
 
-    /* 봄 (초1 기초 6편 + 초2 일상·동화 6편) */
+    /* 봄 — 초1 기초 15편(4~5문장) + 초2 일상·동화 15편(7문장) */
     k2: [
       {
         id: 'b1-hello-sunny', emoji: '☀️', title: 'Hello, Sunny!', lv: 1, cat: '초1 기초',
@@ -351,6 +654,200 @@
           { en: 'Dad lights the candles.', ko: '아빠가 촛불을 켜요.' },
           { en: 'We sing "Happy Birthday" to Mom.', ko: '우리는 엄마에게 "생일 축하합니다" 노래를 불러요.' },
           { en: 'Mom smiles and says, "Thank you! I love you!"', ko: '엄마는 웃으며 "고마워! 사랑해!"라고 말해요.' }
+        ]
+      },
+      {
+        id: 'b1-my-puppy-max', emoji: '🐕', title: 'My Puppy Max', lv: 1, cat: '초1 기초',
+        sents: [
+          { en: 'I have a puppy.', ko: '나는 강아지가 있어요.' },
+          { en: 'His name is Max.', ko: '강아지 이름은 맥스예요.' },
+          { en: 'Max is brown and small.', ko: '맥스는 갈색이고 작아요.' },
+          { en: 'He wags his tail when he sees me.', ko: '맥스는 나를 보면 꼬리를 흔들어요.' },
+          { en: 'I love my puppy Max!', ko: '나는 내 강아지 맥스를 사랑해요!' }
+        ]
+      },
+      {
+        id: 'b1-blue-car', emoji: '🚗', title: 'My Blue Car', lv: 1, cat: '초1 기초',
+        sents: [
+          { en: 'Look at my blue car.', ko: '내 파란 자동차를 봐요.' },
+          { en: 'It is small and fast.', ko: '작고 빨라요.' },
+          { en: 'I push it on the floor.', ko: '나는 바닥에서 자동차를 밀어요.' },
+          { en: 'Vroom, vroom! Go, blue car!', ko: '부릉부릉! 가라, 파란 자동차!' }
+        ]
+      },
+      {
+        id: 'b1-little-bird', emoji: '🐦', title: 'A Little Bird', lv: 1, cat: '초1 기초',
+        sents: [
+          { en: 'I see a little bird.', ko: '나는 작은 새를 봐요.' },
+          { en: 'It is on the green tree.', ko: '새는 초록 나무 위에 있어요.' },
+          { en: 'The bird is yellow and brown.', ko: '새는 노랗고 갈색이에요.' },
+          { en: 'It sings, "Tweet, tweet!"', ko: '새가 "짹짹!" 하고 노래해요.' },
+          { en: 'Hello, little bird!', ko: '안녕, 작은 새야!' }
+        ]
+      },
+      {
+        id: 'b1-yellow-banana', emoji: '🍌', title: 'Yellow Banana', lv: 1, cat: '초1 기초',
+        sents: [
+          { en: 'This is a yellow banana.', ko: '이건 노란 바나나예요.' },
+          { en: 'It is long and soft.', ko: '길고 부드러워요.' },
+          { en: 'I peel the banana.', ko: '나는 바나나 껍질을 벗겨요.' },
+          { en: 'I take a big bite.', ko: '크게 한 입 베어 물어요.' },
+          { en: 'Mmm, it is sweet!', ko: '음, 달콤해요!' }
+        ]
+      },
+      {
+        id: 'b1-good-morning-mom', emoji: '👩', title: 'Good Morning, Mom', lv: 1, cat: '초1 기초',
+        sents: [
+          { en: 'Good morning, Mom!', ko: '좋은 아침이에요, 엄마!' },
+          { en: 'I wash my face.', ko: '나는 세수를 해요.' },
+          { en: 'Mom gives me warm milk.', ko: '엄마가 따뜻한 우유를 줘요.' },
+          { en: 'Thank you, Mom!', ko: '고마워요, 엄마!' }
+        ]
+      },
+      {
+        id: 'b1-red-ball', emoji: '⚽', title: 'My Red Ball', lv: 1, cat: '초1 기초',
+        sents: [
+          { en: 'I have a red ball.', ko: '나는 빨간 공이 있어요.' },
+          { en: 'I throw the ball up.', ko: '나는 공을 위로 던져요.' },
+          { en: 'The ball bounces on the floor.', ko: '공이 바닥에서 통통 튀어요.' },
+          { en: 'I catch the ball with both hands.', ko: '나는 두 손으로 공을 받아요.' },
+          { en: 'Catch, throw, catch! So fun!', ko: '받고, 던지고, 받고! 정말 재미있어요!' }
+        ]
+      },
+      {
+        id: 'b1-i-can-jump', emoji: '🐰', title: 'I Can Jump', lv: 1, cat: '초1 기초',
+        sents: [
+          { en: 'Look! I can jump.', ko: '봐요! 나는 뛸 수 있어요.' },
+          { en: 'I jump like a rabbit.', ko: '나는 토끼처럼 폴짝 뛰어요.' },
+          { en: 'Up, up, high in the air!', ko: '위로, 위로, 하늘 높이!' },
+          { en: 'Jump, jump, jump with me!', ko: '나랑 같이 폴짝, 폴짝, 뛰어요!' }
+        ]
+      },
+      {
+        id: 'b1-big-and-small', emoji: '🐘', title: 'Big and Small', lv: 1, cat: '초1 기초',
+        sents: [
+          { en: 'The elephant is big.', ko: '코끼리는 커요.' },
+          { en: 'The mouse is small.', ko: '쥐는 작아요.' },
+          { en: 'The tree is tall.', ko: '나무는 높아요.' },
+          { en: 'The flower is short.', ko: '꽃은 낮아요.' },
+          { en: 'Big and small, tall and short!', ko: '크고 작고, 높고 낮아요!' }
+        ]
+      },
+      {
+        id: 'b1-bye-bye-birds', emoji: '👋', title: 'Bye-Bye, Birds', lv: 1, cat: '초1 기초',
+        sents: [
+          { en: 'The sun is going down.', ko: '해가 지고 있어요.' },
+          { en: 'The birds fly to their home.', ko: '새들이 집으로 날아가요.' },
+          { en: 'I wave my hand to them.', ko: '나는 새들에게 손을 흔들어요.' },
+          { en: 'Bye-bye, birds! See you tomorrow!', ko: '안녕, 새들아! 내일 또 봐!' }
+        ]
+      },
+      {
+        id: 'b2-new-bicycle', emoji: '🚲', title: 'My New Bicycle', lv: 2, cat: '초2 일상·동화',
+        sents: [
+          { en: 'Today is a very special day.', ko: '오늘은 아주 특별한 날이에요.' },
+          { en: 'I got a new bicycle from Grandma.', ko: '나는 할머니에게 새 자전거를 받았어요.' },
+          { en: 'It is pink with a white basket.', ko: '자전거는 하얀 바구니가 달린 분홍색이에요.' },
+          { en: 'At first, I was afraid to ride it.', ko: '처음에는 타는 게 무서웠어요.' },
+          { en: 'Dad held the back of my seat and ran with me.', ko: '아빠가 내 안장 뒤를 잡고 같이 달려 줬어요.' },
+          { en: '"You can do it! Keep going!" he said.', ko: '"할 수 있어! 계속 가 봐!"라고 아빠가 말했어요.' },
+          { en: 'Now I can ride all by myself!', ko: '이제 나는 혼자서도 탈 수 있어요!' }
+        ]
+      },
+      {
+        id: 'b2-grandmas-garden', emoji: '🌷', title: 'Grandma\'s Garden', lv: 2, cat: '초2 일상·동화',
+        sents: [
+          { en: 'On Sunday, I visit Grandma\'s garden.', ko: '일요일마다 나는 할머니의 정원에 가요.' },
+          { en: 'There are many pretty flowers in it.', ko: '정원에는 예쁜 꽃이 아주 많아요.' },
+          { en: 'The roses are red and the tulips are yellow.', ko: '장미는 빨갛고 튤립은 노래요.' },
+          { en: 'Grandma gives me a small watering can.', ko: '할머니가 나에게 작은 물뿌리개를 주세요.' },
+          { en: 'I water the flowers one by one.', ko: '나는 꽃들에 하나씩 물을 줘요.' },
+          { en: 'A butterfly lands on a pink flower.', ko: '나비 한 마리가 분홍 꽃 위에 앉아요.' },
+          { en: 'Grandma smiles and says, "You are a good helper!"', ko: '할머니는 웃으며 "너는 좋은 도우미구나!"라고 말해요.' }
+        ]
+      },
+      {
+        id: 'b2-lost-mitten', emoji: '🧤', title: 'The Lost Mitten', lv: 2, cat: '초2 일상·동화',
+        sents: [
+          { en: 'It is a cold winter morning.', ko: '추운 겨울 아침이에요.' },
+          { en: 'I put on my hat, scarf, and mittens.', ko: '나는 모자와 목도리, 장갑을 껴요.' },
+          { en: 'At school, I look at my hands. Oh no! One mitten is gone!', ko: '학교에서 손을 보았어요. 어머나! 장갑 한 짝이 없어졌어요!' },
+          { en: 'My friend Jina helps me look for it.', ko: '내 친구 지나가 같이 찾아 줘요.' },
+          { en: 'We find it under the slide in the playground.', ko: '우리는 운동장 미끄럼틀 밑에서 장갑을 찾았어요.' },
+          { en: 'A little sparrow is sitting next to it.', ko: '작은 참새 한 마리가 그 옆에 앉아 있어요.' },
+          { en: '"Maybe the sparrow wanted to keep warm," Jina laughs.', ko: '"참새가 따뜻하게 있고 싶었나 봐,"라고 지나가 웃어요.' }
+        ]
+      },
+      {
+        id: 'b2-breakfast-time', emoji: '🥞', title: 'Breakfast Time', lv: 2, cat: '초2 일상·동화',
+        sents: [
+          { en: 'I wake up to a yummy smell.', ko: '나는 맛있는 냄새에 잠이 깨요.' },
+          { en: 'Mom is making pancakes in the kitchen.', ko: '엄마가 부엌에서 팬케이크를 만들어요.' },
+          { en: 'The pancakes are round and golden.', ko: '팬케이크는 동글동글하고 노릇해요.' },
+          { en: 'I put honey and strawberries on top.', ko: '나는 위에 꿀과 딸기를 올려요.' },
+          { en: 'Dad pours a glass of orange juice for me.', ko: '아빠가 나에게 오렌지 주스 한 잔을 따라 줘요.' },
+          { en: 'My little brother eats three pancakes!', ko: '내 남동생은 팬케이크를 세 개나 먹어요!' },
+          { en: 'Breakfast with my family is the best.', ko: '가족과 함께하는 아침이 제일 좋아요.' }
+        ]
+      },
+      {
+        id: 'b2-little-frog', emoji: '🐸', title: 'The Little Frog', lv: 2, cat: '초2 일상·동화',
+        sents: [
+          { en: 'One rainy morning, I find a little frog.', ko: '비 오는 어느 아침, 나는 작은 개구리를 발견해요.' },
+          { en: 'It is sitting on the wet road.', ko: '개구리는 젖은 길 위에 앉아 있어요.' },
+          { en: '"Are you lost?" I ask.', ko: '"길을 잃었니?"라고 내가 물어요.' },
+          { en: 'The frog jumps into my hands.', ko: '개구리가 내 손 안으로 폴짝 뛰어들어요.' },
+          { en: 'I take it to the pond near my house.', ko: '나는 개구리를 집 근처 연못으로 데려가요.' },
+          { en: 'It says, "Croak, croak!" and jumps into the water.', ko: '개구리는 "개굴개굴!" 하고 울며 물속으로 뛰어들어요.' },
+          { en: '"Goodbye, little frog! Be happy!" I say.', ko: '"안녕, 작은 개구리야! 행복해!"라고 내가 말해요.' }
+        ]
+      },
+      {
+        id: 'b2-snowy-morning', emoji: '❄️', title: 'Snowy Morning', lv: 2, cat: '초2 일상·동화',
+        sents: [
+          { en: 'I open my eyes and look outside.', ko: '나는 눈을 뜨고 밖을 내다봐요.' },
+          { en: 'Everything is white! It snowed last night.', ko: '모든 게 하얘요! 어젯밤에 눈이 왔어요.' },
+          { en: 'I put on my warm coat and boots.', ko: '나는 따뜻한 코트와 장화를 신어요.' },
+          { en: 'My sister and I run to the yard.', ko: '나와 여동생은 마당으로 달려가요.' },
+          { en: 'We make a big snowman with a carrot nose.', ko: '우리는 당근 코를 가진 커다란 눈사람을 만들어요.' },
+          { en: 'Then we throw soft snowballs at each other.', ko: '그리고는 서로에게 폭신한 눈덩이를 던져요.' },
+          { en: 'Inside, Mom gives us hot chocolate.', ko: '집 안에서 엄마가 따뜻한 초콜릿을 줘요.' }
+        ]
+      },
+      {
+        id: 'b2-friends-birthday', emoji: '🎈', title: 'My Friend\'s Birthday Party', lv: 2, cat: '초2 일상·동화',
+        sents: [
+          { en: 'Today is my friend Mina\'s birthday.', ko: '오늘은 내 친구 미나의 생일이에요.' },
+          { en: 'I go to her house with a present.', ko: '나는 선물을 들고 미나의 집에 가요.' },
+          { en: 'The house is full of colorful balloons.', ko: '집 안은 알록달록한 풍선으로 가득해요.' },
+          { en: 'We eat cake and play fun games.', ko: '우리는 케이크를 먹고 재미있는 놀이를 해요.' },
+          { en: 'Mina opens her presents one by one.', ko: '미나는 선물을 하나씩 열어요.' },
+          { en: 'She loves the drawing I made for her.', ko: '미나는 내가 그려 준 그림을 아주 좋아해요.' },
+          { en: '"Thank you! You are my best friend," she says.', ko: '"고마워! 너는 내 가장 친한 친구야,"라고 미나가 말해요.' }
+        ]
+      },
+      {
+        id: 'b2-at-the-supermarket', emoji: '🛒', title: 'At the Supermarket', lv: 2, cat: '초2 일상·동화',
+        sents: [
+          { en: 'My mom and I go to the supermarket.', ko: '나와 엄마는 슈퍼마켓에 가요.' },
+          { en: 'Mom takes a red shopping cart.', ko: '엄마는 빨간 쇼핑 카트를 끌고 와요.' },
+          { en: 'We need eggs, apples, and bread.', ko: '우리는 달걀과 사과, 빵이 필요해요.' },
+          { en: 'I find the apples and put them in the cart.', ko: '나는 사과를 찾아 카트에 담아요.' },
+          { en: 'At the end, Mom buys me a small treat.', ko: '마지막에 엄마가 나에게 작은 간식을 사 줘요.' },
+          { en: 'I choose a box of chocolate milk.', ko: '나는 초콜릿 우유 한 개를 골라요.' },
+          { en: '"Thank you for helping me!" Mom says.', ko: '"도와줘서 고마워!"라고 엄마가 말해요.' }
+        ]
+      },
+      {
+        id: 'b2-trip-to-the-zoo', emoji: '🦁', title: 'A Trip to the Zoo', lv: 2, cat: '초2 일상·동화',
+        sents: [
+          { en: 'On Saturday, my family goes to the zoo.', ko: '토요일에 우리 가족은 동물원에 가요.' },
+          { en: 'First, we see two big lions sleeping.', ko: '먼저 우리는 커다란 사자 두 마리가 자는 걸 봐요.' },
+          { en: 'Next, I feed leaves to a hungry giraffe.', ko: '다음으로 나는 배고픈 기린에게 나뭇잎을 줘요.' },
+          { en: 'The giraffe\'s neck is very, very long.', ko: '기린의 목은 정말 정말 길어요.' },
+          { en: 'A funny monkey waves at us from a tree.', ko: '웃기는 원숭이 한 마리가 나무 위에서 우리에게 손을 흔들어요.' },
+          { en: 'My favorite is the little baby elephant.', ko: '내가 제일 좋아하는 건 아기 코끼리예요.' },
+          { en: 'We take many pictures and go home smiling.', ko: '우리는 사진을 많이 찍고 웃으며 집에 돌아와요.' }
         ]
       }
     ]

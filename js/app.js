@@ -97,7 +97,8 @@ var S = {
   who: null, view: 'map', root: null, want: null,
   online: false, authed: false, pending: {}, retry: 0,
   month: ym(), quiz: { sub: 'korean', set: null, i: 0, right: 0, picked: -1, practice: false, last: null },
-  dex: { sort: 'no', box: 0 }, mom: false, momSel: null, editSel: null, booted: false
+  dex: { sort: 'no', box: 0 }, mom: false, momSel: null, editSel: null, booted: false,
+  loaded: false   /* 원격 데이터 첫 수신(onRemote) 전에는 기본 쿠폰을 시드하지 않는다 */
 };
 
 function normKid(k) {
@@ -235,6 +236,7 @@ function setOnline(v) {
 }
 function onRemote(val) {
   S.root = normRoot(val);
+  S.loaded = true;   /* 이제 원격 데이터가 도착했다 — 기본 쿠폰 시드 허용 */
   Object.keys(S.pending).forEach(function (p) {
     if (S.pending[p] === null) setPath(S.root, p.split('/'), null);
     else setPath(S.root, p.split('/'), S.pending[p]);
@@ -1129,6 +1131,11 @@ function delCoupon(id) {
 }
 function maybeSeedCoupons() {
   if (!S.root) return;
+  /* 문 여는 화면(이름 고르기·가족 암호)이 열려 있으면 아직 시드하지 않는다 */
+  var gate = $('#gate');
+  if (gate && gate.classList.contains('on')) return;
+  /* 원격 데이터 첫 수신 전에 빈 값으로 기본 쿠폰을 심으면 공용 DB에 겹쳐 버린다 */
+  if (FB.user && !S.loaded) return;
   var c = S.root.coupons || {};
   if (Object.keys(c).length) return;
   try { if (localStorage.getItem(SEED_KEY)) return; } catch (e) { }
@@ -1250,7 +1257,7 @@ document.addEventListener('click', function (ev) {
     case 'pick':
       S.who = el.getAttribute('data-who');
       try { localStorage.setItem(WHO_KEY, S.who); } catch (e) { }
-      hideGate(); S.view = 'map'; go('map'); break;
+      hideGate(); S.view = 'map'; go('map'); maybeSeedCoupons(); break;
 
     case 'unlock': {
       var pw = ($('#pwInput') && $('#pwInput').value) || '';
@@ -1264,6 +1271,7 @@ document.addEventListener('click', function (ev) {
         toast('연결됐어요!');
         if (!S.who) showGate('pick'); else go(S.view === 'map' ? 'map' : S.view);
         renderMapWarn();
+        maybeSeedCoupons();
       }).catch(function (e) {
         el.disabled = false; el.textContent = '열기';
         toast(authMsg(e));
@@ -1273,6 +1281,7 @@ document.addEventListener('click', function (ev) {
     case 'skip':
       hideGate();
       if (!S.who) showGate('pick'); else { S.view = 'map'; go('map'); }
+      maybeSeedCoupons();
       break;
     case 'unlock-sheet':
       openSheet('<div class="grab"></div><h3>🔒 가족 암호</h3><p class="hint">엄마가 가족 암호를 넣으면 폰끼리 함께 저장돼요</p>' +
