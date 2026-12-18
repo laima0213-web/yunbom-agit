@@ -122,7 +122,8 @@ function normKid(k) {
     voca: k.voca || {},    /* 🌿 영단어 탐험 (잎 경로만 쓴다) */
     vocab: k.vocab || {},  /* 📖 하루 한 어휘 (잎 경로만 쓴다) */
     wquiz: k.wquiz || {},  /* 📐 주말 수학 퀴즈 (잎 경로만 쓴다) */
-    listening: k.listening || {},  /* 🎧 영어 듣기 (잎 경로만 쓴다) */
+    listening: k.listening || {},  /* 🎧 영어 듣기 (화면에서 뺀 뒤에도 기록은 보존 · 잎 경로만 쓴다) */
+    ebs: k.ebs || {},              /* 📺 배움방 — EBS 회차 완료 (k1|k2/ebs/<강좌>/<회차>: true, 잎 경로만) */
     tickets: k.tickets || {}
   };
 }
@@ -312,8 +313,8 @@ function hideGate(noHist) {
 function go(view, noHist) {
   if (!S.who) { showGate('pick'); return; }
   S.view = view;
-  document.body.classList.toggle('ls-open', view === 'listening');
-  if (view !== 'listening' && window.LS && LS.leave) LS.leave();   /* 🎧 영어 듣기 소리 정지 */
+  document.body.classList.toggle('eb-open', view === 'ebs');   /* 📺 배움방: 넓은 화면에서도 넓혀 보기 */
+  if (view !== 'listening' && window.LS && LS.leave) LS.leave();   /* 🎧 영어 듣기 소리 정지 (화면은 이제 없음) */
   $$('.screen').forEach(function (s) { s.classList.remove('on'); });
   var el = $('#view-' + view);
   if (el) el.classList.add('on');
@@ -348,7 +349,7 @@ function render() {
   if (S.view === 'vocab') renderVocab();
   if (S.view === 'voca') renderVoca();
   if (S.view === 'wquiz') renderWquiz();
-  if (S.view === 'listening') renderListening();
+  if (S.view === 'ebs') renderEbs();
   if (S.view === 'coupons') renderCoupons();
 }
 function renderIdiom() {
@@ -365,6 +366,9 @@ function renderWquiz() {
 }
 function renderListening() {
   if (window.LS) window.LS.enter();
+}
+function renderEbs() {
+  if (window.EBS) window.EBS.enter();
 }
 
 /* ---------- 아지트(맵) ---------- */
@@ -397,9 +401,9 @@ function renderMap() {
   var vdone = (window.HANJA && HANJA.count) ? HANJA.count() : 0;
   var vstars = 0, vs = (k.voca && k.voca.stars) || {};
   Object.keys(vs).forEach(function (x) { if (vs[x]) vstars++; });
-  /* 🎧 영어 듣기 — 오늘 들은 편수·분 (기록은 k1|k2/listening 잎 경로에만, 용돈 기록은 그대로 보존) */
-  var lsm = (window.LS && LS.summary) ? LS.summary(id) : { todayPieces: 0, todayMin: 0 };
-  var lsTxt = '오늘 ' + lsm.todayPieces + '편 · ' + lsm.todayMin + '분';
+  /* 📺 배움방 — 완료한 EBS 강 수 (기록은 k1|k2/ebs 잎 경로에만) */
+  var ebsDone = (window.EBS && EBS.totalDone) ? EBS.totalDone(id) : 0;
+  var ebsTxt = ebsDone + '강 완료';
   /* 📐 주말 수학 퀴즈 — 예전 쿠폰 장수(k1/k2 wquiz.coupons)는 지우지 않고 보존만 한다.
      오늘 ⭐ 3개를 받았는지는 k.wquiz.lastRewardDay로 본다 (하루 1번 · 토·일) */
   var wqDoneToday = String((k.wquiz && k.wquiz.lastRewardDay) || '') === kstDay();
@@ -448,7 +452,7 @@ function renderMap() {
     '<span>' + gradeOf(id) + ' · Lv.' + info.lv + ' ' + esc(info.name) + '</span></div>' +
     sumStar +
     '<div class="sumgrid">' +
-      cell('listening', '🎧', '영어 듣기', esc(lsTxt), 'ls-cell') +
+      cell('ebs', '📺', '배움방', esc(ebsTxt), 'ebs-cell') +
       cell('quizpick', '🏛️', '오늘 퀴즈', qdone + ' / 3') +
       cell('idiom', '📚', '사자성어', idiomDays + ' / 30일') +
       cell('vocab', '📖', '하루 한 어휘', vdone + ' / ' + ((window.HANJA_DATA || []).length || 30)) +

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>윤·봄 비밀 아지트</title>
-<meta name="description" content="윤·봄 남매의 비밀 아지트 — 용돈 통장, 한국사·과학·세계사 퀴즈, 📚 사자성어·속담 30일 마스터, 📖 하루 한 어휘, 🌿 영단어 탐험, 📐 주말 수학 퀴즈, 🎧 영어 듣기, 소원 쿠폰">
+<meta name="description" content="윤·봄 남매의 비밀 아지트 — 용돈 통장, 한국사·과학·세계사 퀴즈, 📚 사자성어·속담 30일 마스터, 📖 하루 한 어휘, 🌿 영단어 탐험, 📐 주말 수학 퀴즈, 📺 배움방(EBS 무료 강좌), 소원 쿠폰">
 <meta name="theme-color" content="#FDF9F2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=35">
+<link rel="stylesheet" href="css/app.css?v=36">
 </head>
 <body>
 <div id="app">
@@ -63,8 +63,8 @@
         <b>🌿 영단어 탐험</b><i>400단어 도전!</i><span class="tail"></span>
       </button>
       <div class="bub2wrap">
-        <button class="bub2 listening" data-act="go" data-view="listening">
-          <b>🎧 영어 듣기</b><i>원어민 목소리로 듣고 따라 읽기!</i>
+        <button class="bub2 ebs" data-act="go" data-view="ebs">
+          <b>📺 배움방</b><i>EBS 무료 강좌 7종!</i>
         </button>
         <button class="bub2 coupon" data-act="go" data-view="coupons">
           <b>🎁 소원쿠폰</b><i>모은 ⭐ 교환!</i>
@@ -120,9 +120,9 @@
     <div id="wqBody"></div>
   </section>
 
-  <!-- ===== 🎧 영어 듣기 ===== -->
-  <section id="view-listening" class="screen listening">
-    <div id="lsBody"></div>
+  <!-- ===== 📺 배움방 (EBS 무료 강좌 7종 모아보기) ===== -->
+  <section id="view-ebs" class="screen ebs">
+    <div id="ebBody"></div>
   </section>
 
   <!-- ===== 소원 쿠폰 ===== -->
@@ -132,7 +132,7 @@
 
   <nav class="tabbar" id="tabbar">
     <button data-act="go" data-view="map"><span class="ti">🏠</span>아지트</button>
-    <button data-act="go" data-view="listening"><span class="ti">🎧</span>듣기</button>
+    <button data-act="go" data-view="ebs"><span class="ti">📺</span>배움방</button>
     <button data-act="go" data-view="quiz"><span class="ti">🏛️</span>퀴즈</button>
     <button data-act="go" data-view="idiom"><span class="ti">📚</span>사자성어</button>
     <button data-act="go" data-view="vocab"><span class="ti">📖</span>어휘</button>
@@ -187,8 +187,10 @@
 <script src="js/voca.js?v=4"></script>
 <script src="js/wquiz-data.js?v=29"></script>
 <script src="js/wquiz.js?v=32"></script>
-<script src="js/listening.js?v=2"></script>
-<script src="js/app.js?v=37"></script>
+<script src="js/listening.js?v=2"></script><!-- 🎧 영어 듣기: 화면에서는 빼고 파일만 보존 -->
+<script src="js/ebs-data.js?v=1"></script><!-- 📺 배움방: EBS 무료 강좌 7종 실제 회차 데이터 -->
+<script src="js/ebs.js?v=1"></script>
+<script src="js/app.js?v=38"></script>
 <script src="font-pref.js?v=1"></script>
 </body>
 </html>
