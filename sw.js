@@ -1,5 +1,5 @@
 /* 윤·봄 비밀 아지트 — service worker */
-var V = 'agit-v37';
+var V = 'agit-v38';
 var CORE = [
   './',
   'index.html',
@@ -14,7 +14,7 @@ var CORE = [
   'js/voca-data.js',
   'js/voca.js?v=4',
   'js/wquiz-data.js',
-  'js/wquiz.js?v=31',
+  'js/wquiz.js?v=32',
   'js/listening.js?v=2',
   'js/app.js?v=37',
   'font-pref.js',

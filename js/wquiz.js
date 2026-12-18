@@ -121,26 +121,8 @@
     } else {
       banner = '<div class="wq-mode"><b>⭐ 주말엔 4문제 이상!</b>아이마다 하루 1번 ⭐ 3개 · 토·일요일에만 나와요</div>';
     }
-    /* 예전에 받은 쿠폰이 남아 있을 때만 쿠폰함을 보여 준다 (보유 0보다 클 때 · 사용 -1은 그대로) */
-    var legacy = ['g2', 'g5'].filter(function (g) { return coupons(g) > 0; });
-    var cf = '';
-    if (QS.pending && coupons(QS.pending) > 0) {
-      var g = QS.pending, n = coupons(g), info = G[g];
-      cf = '<div class="wq-cf on"><p class="wq-cft">' + info.name + ' 쿠폰 1장을 사용할까요?</p>' +
-        '<div class="wq-cfb"><button class="wq-yes" data-wq="cf-yes" data-g="' + g + '">사용하기</button>' +
-        '<button class="wq-no" data-wq="cf-no">취소</button></div></div>';
-    }
-    var shelf = '';
-    if (legacy.length) {
-      var rows = legacy.map(function (g) {
-        var n = coupons(g);
-        return '<div class="wq-crow"><span class="wq-cwho ' + g + '">' + G[g].name + '</span>' +
-          '<span class="wq-cnum">' + n + '</span><span class="wq-cunit">장</span>' +
-          '<button class="wq-use" data-wq="use" data-g="' + g + '">사용 -1</button></div>';
-      }).join('');
-      shelf = '<div class="wq-shelf"><div class="wq-shelfhead"><span class="wq-shelft">🎟️ 쿠폰함</span>' +
-        '<span class="wq-shelfh">예전에 받은 쿠폰이에요 · 사용 -1</span></div>' + rows + cf + '</div>';
-    }
+    /* ⭐ 3개로 통일하면서 예전 쿠폰함(사용 -1) 카드는 홈에서 뗐다.
+       k1/k2 wquiz.coupons 값은 지우지 않고 저장된 기록으로만 둔다. */
 
     box.innerHTML =
       '<div class="wq-lbar"><button class="wq-bk" data-wq="tomap" aria-label="아지트로">←</button>' +
@@ -160,7 +142,6 @@
             '<span class="wq-start">' + (canWin(g) ? '시작하기 →' : (wonToday(g) ? '오늘 ⭐ 받음 ✓' : '연습으로 풀기 →')) + '</span></button>';
         }).join('') +
       '</div>' +
-      shelf +
       '<p class="wq-foot">틀려도 괜찮아요. 설명을 읽고 다음 문제로<br>가면 돼요!</p>';
   }
 
