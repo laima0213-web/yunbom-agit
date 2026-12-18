@@ -400,16 +400,16 @@ function renderMap() {
   /* 🎧 영어 듣기 — 오늘 들은 편수·분 (기록은 k1|k2/listening 잎 경로에만, 용돈 기록은 그대로 보존) */
   var lsm = (window.LS && LS.summary) ? LS.summary(id) : { todayPieces: 0, todayMin: 0 };
   var lsTxt = '오늘 ' + lsm.todayPieces + '편 · ' + lsm.todayMin + '분';
-  /* 📐 주말 수학 퀴즈 쿠폰 — 고른 아이의 k1/k2 wquiz.coupons (잎 경로, 없으면 0) */
-  var wqCoupons = Number((k.wquiz || {}).coupons);
-  wqCoupons = isNaN(wqCoupons) || wqCoupons < 0 ? 0 : Math.floor(wqCoupons);
+  /* 📐 주말 수학 퀴즈 — 예전 쿠폰 장수(k1/k2 wquiz.coupons)는 지우지 않고 보존만 한다.
+     오늘 ⭐ 3개를 받았는지는 k.wquiz.lastRewardDay로 본다 (하루 1번 · 토·일) */
+  var wqDoneToday = String((k.wquiz && k.wquiz.lastRewardDay) || '') === kstDay();
 
-  /* 🎟️ 오늘 모은 쿠폰 — 오늘(한국시간) 실제로 지급된 별만 집계한다 (읽기만 · 저장 안 함)
+  /* 🎟️ 오늘 모은 별 — 오늘(한국시간) 실제로 지급된 별만 집계한다 (읽기만 · 저장 안 함)
      · 오늘 퀴즈: k.quiz.log[오늘|과목] (보상받은 첫 통과에만 생기는 기록)
      · 사자성어: k.idiom.lastRewardDay === 오늘 → ⭐ 3개 (하루 1Day)
      · 하루 한 어휘: k.vocab/n{번호}/rewardAt (처음 통과해 별을 받은 그 시점에만 기록, 재풀이로 덮이지 않음)
      · 영단어: k.voca/rewardAt/{트랙d단계} (그 스테이지를 처음 통과해 별을 받은 시점)
-     · 수학 쿠폰: k.wquiz.lastCouponDay === 오늘 → 📐 쿠폰 1장 */
+     · 수학 퀴즈: k.wquiz.lastRewardDay === 오늘 → ⭐ 3개 (토·일 하루 1번) */
   var tday = kstDay();
   var todayQuiz = 0, qlog = k.quiz.log || {};
   Object.keys(qlog).forEach(function (key) { if (key.indexOf(tday + '|') === 0 && qlog[key]) todayQuiz++; });
@@ -422,18 +422,18 @@ function renderMap() {
   });
   var todayVoca = 0, vrew = (k.voca && k.voca.rewardAt) || {};
   Object.keys(vrew).forEach(function (key) { if (vrew[key] && kstYmd(vrew[key]) === tday) todayVoca++; });
-  var todayTotal = todayQuiz + todayIdiom + todayVocab + todayVoca;
+  var todayMath = String((k.wquiz && k.wquiz.lastRewardDay) || '') === tday ? 3 : 0;
+  var todayTotal = todayQuiz + todayIdiom + todayVocab + todayVoca + todayMath;
   var tparts = [];
   if (todayQuiz) tparts.push('퀴즈 ' + todayQuiz);
   if (todayIdiom) tparts.push('사자성어 ' + todayIdiom);
   if (todayVocab) tparts.push('어휘 ' + todayVocab);
   if (todayVoca) tparts.push('영단어 ' + todayVoca);
+  if (todayMath) tparts.push('수학 ' + todayMath);
   var todaySub = tparts.length ? tparts.join(' · ') : '오늘 공부를 완료하면 ⭐이 쌓여요';
-  var wqToday = String((k.wquiz && k.wquiz.lastCouponDay) || '') === tday;
-  var sumCoupon = '<button class="sumcoupon" data-act="go" data-view="coupons" aria-label="오늘 모은 쿠폰">' +
-    '<span class="sc-row"><span class="sc-ic">🎟️</span><span class="sc-t">오늘 모은 쿠폰</span>' +
+  var sumStar = '<button class="sumcoupon" data-act="go" data-view="coupons" aria-label="오늘 모은 별">' +
+    '<span class="sc-row"><span class="sc-ic">🎟️</span><span class="sc-t">오늘 모은 별</span>' +
     '<span class="sc-n">⭐ ' + todayTotal + '<small>개</small></span>' +
-    (wqToday ? '<span class="sc-m">📐 쿠폰 1장</span>' : '') +
     '<span class="sc-go">›</span></span>' +
     '<span class="sc-b">' + esc(todaySub) + '</span></button>';
 
@@ -446,14 +446,14 @@ function renderMap() {
   box.innerHTML =
     '<div class="sumtop"><b>' + esc(KIDS[id].name) + '이의 오늘</b>' +
     '<span>' + gradeOf(id) + ' · Lv.' + info.lv + ' ' + esc(info.name) + '</span></div>' +
-    sumCoupon +
+    sumStar +
     '<div class="sumgrid">' +
       cell('listening', '🎧', '영어 듣기', esc(lsTxt), 'ls-cell') +
       cell('quizpick', '🏛️', '오늘 퀴즈', qdone + ' / 3') +
       cell('idiom', '📚', '사자성어', idiomDays + ' / 30일') +
       cell('vocab', '📖', '하루 한 어휘', vdone + ' / ' + ((window.HANJA_DATA || []).length || 30)) +
       cell('voca', '🌿', '영단어', vstars + '개') +
-      cell('wquiz', '📐', '수학 퀴즈', wqCoupons + '장') +
+      cell('wquiz', '📐', '수학 퀴즈', wqDoneToday ? '⭐ 완료' : '⭐ 3개') +
     '</div>';
 
   /* 오늘의 한 어휘 티저 — 다음에 볼 낱말 */

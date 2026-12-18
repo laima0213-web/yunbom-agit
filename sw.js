@@ -1,9 +1,9 @@
 /* 윤·봄 비밀 아지트 — service worker */
-var V = 'agit-v36';
+var V = 'agit-v37';
 var CORE = [
   './',
   'index.html',
-  'css/app.css?v=34',
+  'css/app.css?v=35',
   'fonts/KyoboHandwriting2019.woff',
   'js/pets.js',
   'js/quiz.js',
@@ -14,9 +14,9 @@ var CORE = [
   'js/voca-data.js',
   'js/voca.js?v=4',
   'js/wquiz-data.js',
-  'js/wquiz.js?v=30',
+  'js/wquiz.js?v=31',
   'js/listening.js?v=2',
-  'js/app.js?v=36',
+  'js/app.js?v=37',
   'font-pref.js',
   'manifest.json',
   'agit-map.jpg',

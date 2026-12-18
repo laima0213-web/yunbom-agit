@@ -1,10 +1,11 @@
 /* ===== 📐 주말 수학 퀴즈 — 아지트 안 퀴즈 (봄이 2학년 · 윤이 5학년) =====
    저장은 잎 경로만 쓴다.
-     k1/wquiz/coupons · k2/wquiz/coupons   (쿠폰 장수)
+     k1/wquiz/coupons · k2/wquiz/coupons   (예전에 받은 쿠폰 장수 — 지우지 않고 보존, 사용 -1만)
      k1/wquiz/history · k2/wquiz/history   (최근에 푼 문제)
-     k1/wquiz/lastCouponDay · k2/wquiz/lastCouponDay (쿠폰을 받은 마지막 날 — 하루 1장)
+     k1/wquiz/lastRewardDay · k2/wquiz/lastRewardDay (⭐ 3개를 받은 마지막 날 — 하루 1번)
+     k1/wquiz/lastCouponDay · k2/wquiz/lastCouponDay (예전 쿠폰을 받은 마지막 날 — 하루 1장이던 시절 기록)
    치이카와 그림은 공개 저장소에 올리지 않고 wquizImgs/bomi · wquizImgs/yuni 에서 읽기만 한다.
-   쿠폰은 토·일요일에만, 아이마다 하루 1장.
+   ⭐ 3개는 토·일요일에만, 아이마다 하루 1번.
 */
 'use strict';
 (function () {
@@ -35,8 +36,11 @@
     return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
   }
   function isWeekend() { var w = kstNow().getDay(); return w === 0 || w === 6; }
-  function wonToday(grade) { return String(rec(grade).lastCouponDay || '') === kstDay(); }
-  /* 쿠폰은 토·일요일에만, 아이마다 하루 1장 */
+  function wonToday(grade) {
+    var r = rec(grade), d = kstDay();
+    return String(r.lastRewardDay || '') === d || String(r.lastCouponDay || '') === d;
+  }
+  /* ⭐ 3개는 토·일요일에만, 아이마다 하루 1번 */
   function canWin(grade) { return isWeekend() && !wonToday(grade); }
   function rec(grade) {
     try {
@@ -111,37 +115,37 @@
     var gotAny = wonToday('g2') || wonToday('g5');
     var banner;
     if (!weekend) {
-      banner = '<div class="wq-mode"><b>📅 평일은 연습 모드!</b>쿠폰은 토·일요일에 하루 1장씩 나와요</div>';
+      banner = '<div class="wq-mode"><b>📅 평일은 연습 모드!</b>⭐ 3개는 토·일요일에 하루 한 번 나와요</div>';
     } else if (gotAny) {
-      banner = '<div class="wq-mode"><b>오늘 쿠폰 1장을 이미 받았어요!</b>내일(또는 다음 주말)에 다시 도전해 봐요 · 지금 풀면 연습이에요</div>';
+      banner = '<div class="wq-mode"><b>오늘 ⭐ 3개를 이미 받았어요!</b>내일(또는 다음 주말)에 다시 도전해 봐요 · 지금 풀면 연습이에요</div>';
     } else {
-      banner = '<div class="wq-mode"><b>🎟️ 주말엔 4문제 이상!</b>아이마다 하루 1장 · 토·일요일에만 나와요</div>';
+      banner = '<div class="wq-mode"><b>⭐ 주말엔 4문제 이상!</b>아이마다 하루 1번 ⭐ 3개 · 토·일요일에만 나와요</div>';
     }
+    /* 예전에 받은 쿠폰이 남아 있을 때만 쿠폰함을 보여 준다 (보유 0보다 클 때 · 사용 -1은 그대로) */
+    var legacy = ['g2', 'g5'].filter(function (g) { return coupons(g) > 0; });
     var cf = '';
-    if (QS.pending) {
+    if (QS.pending && coupons(QS.pending) > 0) {
       var g = QS.pending, n = coupons(g), info = G[g];
-      if (n <= 0) {
-        cf = '<div class="wq-cf on"><p class="wq-cft">' + info.name + ' 쿠폰이 아직 없어요.<br>5문제 중 4문제 이상 맞히면 ' +
-          (weekend ? '쿠폰이 나와요!' : '쿠폰이 나와요 (토·일요일에만)!') + '</p>' +
-          '<div class="wq-cfb"><button class="wq-no" data-wq="cf-no">확인</button></div></div>';
-      } else {
-        cf = '<div class="wq-cf on"><p class="wq-cft">' + info.name + ' 쿠폰 1장을 사용할까요?</p>' +
-          '<div class="wq-cfb"><button class="wq-yes" data-wq="cf-yes" data-g="' + g + '">사용하기</button>' +
-          '<button class="wq-no" data-wq="cf-no">취소</button></div></div>';
-      }
+      cf = '<div class="wq-cf on"><p class="wq-cft">' + info.name + ' 쿠폰 1장을 사용할까요?</p>' +
+        '<div class="wq-cfb"><button class="wq-yes" data-wq="cf-yes" data-g="' + g + '">사용하기</button>' +
+        '<button class="wq-no" data-wq="cf-no">취소</button></div></div>';
     }
-    var rows = ['g2', 'g5'].map(function (g) {
-      var n = coupons(g);
-      return '<div class="wq-crow"><span class="wq-cwho ' + g + '">' + G[g].name + '</span>' +
-        '<span class="wq-cnum">' + n + '</span><span class="wq-cunit">장</span>' +
-        (wonToday(g) ? '<span class="wq-todayok">오늘 받음 ✓</span>' : '') +
-        '<button class="wq-use" data-wq="use" data-g="' + g + '">사용 -1</button></div>';
-    }).join('');
+    var shelf = '';
+    if (legacy.length) {
+      var rows = legacy.map(function (g) {
+        var n = coupons(g);
+        return '<div class="wq-crow"><span class="wq-cwho ' + g + '">' + G[g].name + '</span>' +
+          '<span class="wq-cnum">' + n + '</span><span class="wq-cunit">장</span>' +
+          '<button class="wq-use" data-wq="use" data-g="' + g + '">사용 -1</button></div>';
+      }).join('');
+      shelf = '<div class="wq-shelf"><div class="wq-shelfhead"><span class="wq-shelft">🎟️ 쿠폰함</span>' +
+        '<span class="wq-shelfh">예전에 받은 쿠폰이에요 · 사용 -1</span></div>' + rows + cf + '</div>';
+    }
 
     box.innerHTML =
       '<div class="wq-lbar"><button class="wq-bk" data-wq="tomap" aria-label="아지트로">←</button>' +
         '<div><div class="wq-lt">📐 주말 수학 퀴즈</div><div class="wq-ls">' +
-        (weekend ? '주말이에요 · 하루 1장!' : '평일은 연습 모드') + '</div></div>' +
+        (weekend ? '주말이에요 · 하루 ⭐ 3개!' : '평일은 연습 모드') + '</div></div>' +
       '</div>' +
       '<div class="wq-intro"><b>오늘은 어떤 퀴즈를 풀어볼까?</b>' +
         '<span>학년을 골라봐요. 문제가 5개 나와요!<br>보기를 누르면 바로 정답을 알려줘요.</span></div>' +
@@ -153,11 +157,10 @@
             '<span class="wq-gtitle">' + G[g].label.replace(' 문제', '') + '</span>' +
             '<span class="wq-gname">' + G[g].name + '</span>' +
             '<span class="wq-gdesc">' + G[g].desc + '</span>' +
-            '<span class="wq-start">' + (canWin(g) ? '시작하기 →' : '연습으로 풀기 →') + '</span></button>';
+            '<span class="wq-start">' + (canWin(g) ? '시작하기 →' : (wonToday(g) ? '오늘 ⭐ 받음 ✓' : '연습으로 풀기 →')) + '</span></button>';
         }).join('') +
       '</div>' +
-      '<div class="wq-shelf"><div class="wq-shelfhead"><span class="wq-shelft">🎟️ 쿠폰함</span>' +
-        '<span class="wq-shelfh">' + (weekend ? '4문제 이상 맞히면 1장 · 하루 1장' : '토·일요일에 하루 1장!') + '</span></div>' + rows + cf + '</div>' +
+      shelf +
       '<p class="wq-foot">틀려도 괜찮아요. 설명을 읽고 다음 문제로<br>가면 돼요!</p>';
   }
 
@@ -279,7 +282,7 @@
   }
 
   function resultHtml() {
-    var grade = QS.grade, info = G[grade], n = coupons(grade);
+    var grade = QS.grade, info = G[grade];
     var win = QS.right >= 4, block = QS.block || '';
     var chips = QS.marks.map(function (m) {
       return '<span class="wq-chip ' + (m ? 'y' : 'n') + '">' + (m ? '✓' : '✗') + '</span>';
@@ -287,15 +290,15 @@
     var big, small;
     if (win && block === 'weekday') {
       big = '👏 4문제 이상 맞혔어요!';
-      small = '평일은 <b>연습 모드</b>! 쿠폰은 토·일요일에 하루 1장씩 나와요. 주말에 다시 도전해 봐요!';
+      small = '평일은 <b>연습 모드</b>! ⭐ 3개는 토·일요일에 하루 한 번 나와요. 주말에 다시 도전해 봐요!';
     } else if (win && block === 'today') {
-      big = '오늘 쿠폰 1장을 이미 받았어요!';
+      big = '오늘 ⭐ 3개를 이미 받았어요!';
       small = '내일(또는 다음 주말)에 다시 도전해 봐요 · 지금은 연습으로 풀었어요.';
     } else if (win) {
-      big = '🎟️ 축하해요! 쿠폰 1개 지급!';
-      small = info.name + ' 쿠폰 ' + n + '장이 되었어요. 쿠폰함에서 확인해 보세요!';
+      big = '⭐ 축하해요! 별 3개를 받았어요!';
+      small = info.name + '의 ⭐가 3개 늘었어요. 아지트에 차곡차곡 쌓여요!';
     } else {
-      big = '아쉽지만 4문제 이상 맞히면 쿠폰이 나와요!';
+      big = '아쉽지만 4문제 이상 맞히면 ⭐ 3개가 나와요!';
       small = '다시 도전해 볼까요? 틀린 문제 설명을 읽으면 다음엔 더 잘할 수 있어요.';
     }
     return '<div class="wq-rtop"><p class="wq-rk">' + info.name + '의 오늘 결과</p>' +
@@ -369,13 +372,16 @@
     QS.given = false;
     if (QS.right >= 4 && !QS.awarded) {
       QS.awarded = true;
-      if (!canWin(grade)) block = isWeekend() ? 'today' : 'weekday';   /* 오늘 이미 1장 · 평일 → 연습만, 쿠폰 없음 */
+      if (!canWin(grade)) block = isWeekend() ? 'today' : 'weekday';   /* 오늘 이미 받음 · 평일 → 연습만, ⭐ 없음 */
       else {
+        var kidId = G[grade].kid;
+        var kd = (window.kidOf ? kidOf(kidId) : null) || (S.root && S.root[kidId]) || {};
+        var sticker = (Number(kd.stickers) || 0) + 3;
         var upd = {};
-        upd[G[grade].kid + '/wquiz/coupons'] = coupons(grade) + 1;
-        upd[G[grade].kid + '/wquiz/lastCouponDay'] = kstDay();
+        upd[kidId + '/stickers'] = sticker;
+        upd[kidId + '/wquiz/lastRewardDay'] = kstDay();
         if (window.writeMany) writeMany(upd);
-        else { saveCoupons(grade, coupons(grade) + 1); if (window.write) write(G[grade].kid + '/wquiz/lastCouponDay', kstDay()); }
+        else if (window.write) { write(kidId + '/stickers', sticker); write(kidId + '/wquiz/lastRewardDay', kstDay()); }
         QS.given = true;
       }
     }
