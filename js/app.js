@@ -114,7 +114,7 @@ function normKid(k) {
     voca: k.voca || {},    /* 🌿 영단어 탐험 (잎 경로만 쓴다) */
     vocab: k.vocab || {},  /* 📖 하루 한 어휘 (잎 경로만 쓴다) */
     wquiz: k.wquiz || {},  /* 📐 주말 수학 퀴즈 (잎 경로만 쓴다) */
-    reading: k.reading || {},  /* 📖 영어 리딩 (잎 경로만 쓴다) */
+    listening: k.listening || {},  /* 🎧 영어 듣기 (잎 경로만 쓴다) */
     tickets: k.tickets || {}
   };
 }
@@ -303,7 +303,8 @@ function hideGate(noHist) {
 function go(view, noHist) {
   if (!S.who) { showGate('pick'); return; }
   S.view = view;
-  document.body.classList.toggle('rd-open', view === 'reading');
+  document.body.classList.toggle('ls-open', view === 'listening');
+  if (view !== 'listening' && window.LS && LS.leave) LS.leave();   /* 🎧 영어 듣기 소리 정지 */
   $$('.screen').forEach(function (s) { s.classList.remove('on'); });
   var el = $('#view-' + view);
   if (el) el.classList.add('on');
@@ -338,7 +339,7 @@ function render() {
   if (S.view === 'vocab') renderVocab();
   if (S.view === 'voca') renderVoca();
   if (S.view === 'wquiz') renderWquiz();
-  if (S.view === 'reading') renderReading();
+  if (S.view === 'listening') renderListening();
   if (S.view === 'coupons') renderCoupons();
 }
 function renderIdiom() {
@@ -353,8 +354,8 @@ function renderVoca() {
 function renderWquiz() {
   if (window.WQ) window.WQ.enter();
 }
-function renderReading() {
-  if (window.RD) window.RD.enter();
+function renderListening() {
+  if (window.LS) window.LS.enter();
 }
 
 /* ---------- 아지트(맵) ---------- */
@@ -387,23 +388,24 @@ function renderMap() {
   var vdone = (window.HANJA && HANJA.count) ? HANJA.count() : 0;
   var vstars = 0, vs = (k.voca && k.voca.stars) || {};
   Object.keys(vs).forEach(function (x) { if (vs[x]) vstars++; });
-  var spent = 0, cnt = 0;
-  txArr(ym()).forEach(function (t) { spent += t.a; cnt++; });
+  /* 🎧 영어 듣기 — 오늘 들은 편수·분 (기록은 k1|k2/listening 잎 경로에만, 용돈 기록은 그대로 보존) */
+  var lsm = (window.LS && LS.summary) ? LS.summary(id) : { todayPieces: 0, todayMin: 0 };
+  var lsTxt = '오늘 ' + lsm.todayPieces + '편 · ' + lsm.todayMin + '분';
   /* 📐 주말 수학 퀴즈 쿠폰 — 고른 아이의 k1/k2 wquiz.coupons (잎 경로, 없으면 0) */
   var wqCoupons = Number((k.wquiz || {}).coupons);
   wqCoupons = isNaN(wqCoupons) || wqCoupons < 0 ? 0 : Math.floor(wqCoupons);
 
   var box = $('#mapSum');
   if (!box) return;
-  function cell(v, e, n, val) {
-    return '<button data-act="go" data-view="' + v + '"><span class="si">' + e + ' <span class="sn">' + n + '</span></span>' +
+  function cell(v, e, n, val, cls) {
+    return '<button' + (cls ? ' class="' + cls + '"' : '') + ' data-act="go" data-view="' + v + '"><span class="si">' + e + ' <span class="sn">' + n + '</span></span>' +
       '<span class="sv">' + val + '</span></button>';
   }
   box.innerHTML =
     '<div class="sumtop"><b>' + esc(KIDS[id].name) + '이의 오늘</b>' +
     '<span>' + gradeOf(id) + ' · Lv.' + info.lv + ' ' + esc(info.name) + '</span></div>' +
     '<div class="sumgrid">' +
-      cell('money', '🪙', '용돈', nf(spent) + '원') +
+      cell('listening', '🎧', '영어 듣기', esc(lsTxt), 'ls-cell') +
       cell('quizpick', '🏛️', '오늘 퀴즈', qdone + ' / 3') +
       cell('idiom', '📚', '사자성어', idiomDays + ' / 30일') +
       cell('vocab', '📖', '하루 한 어휘', vdone + ' / ' + ((window.HANJA_DATA || []).length || 30)) +
@@ -1212,7 +1214,7 @@ window.addEventListener('popstate', function () {
   if (window.VOCA && VOCA.pop && VOCA.pop()) return;      /* 🌿 영단어 탐험 화면 한 칸 닫기 */
   if (window.HANJA && HANJA.pop && HANJA.pop()) return;   /* 📖 하루 한 어휘 화면 한 칸 닫기 */
   if (window.WQ && WQ.pop && WQ.pop()) return;            /* 📐 주말 수학 퀴즈 화면 한 칸 닫기 */
-  if (window.RD && RD.pop && RD.pop()) return;            /* 📖 영어 리딩 새 리더스 추가 칸 닫기 */
+  if (window.LS && LS.pop && LS.pop()) return;            /* 🎧 영어 듣기 화면 한 칸 닫기 */
   if (LAYER.app) { closeApp(true); return; }
   if (LAYER.sheet) { closeSheet(true); return; }
   if (LAYER.gate) { hideGate(true); return; }
