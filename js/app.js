@@ -59,6 +59,13 @@ function pad2(n) { return (n < 10 ? '0' : '') + n; }
 function ymd(d) { d = d || new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
 function ym(d) { d = d || new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1); }
 function today() { return ymd(new Date()); }
+/* 한국 시간(Asia/Seoul) 기준 날짜 — 기기 시간대와 상관없이 같은 날짜 */
+function kstYmd(ms) {
+  var t = ms ? new Date(Number(ms)) : new Date();
+  var k = new Date(t.getTime() + (t.getTimezoneOffset() + 540) * 60000);
+  return k.getFullYear() + '-' + pad2(k.getMonth() + 1) + '-' + pad2(k.getDate());
+}
+function kstDay() { return kstYmd(null); }
 var WD = ['일', '월', '화', '수', '목', '금', '토'];
 function dayLabel(s) {
   if (!s) return '';
@@ -397,6 +404,39 @@ function renderMap() {
   var wqCoupons = Number((k.wquiz || {}).coupons);
   wqCoupons = isNaN(wqCoupons) || wqCoupons < 0 ? 0 : Math.floor(wqCoupons);
 
+  /* 🎟️ 오늘 모은 쿠폰 — 오늘(한국시간) 실제로 지급된 별만 집계한다 (읽기만 · 저장 안 함)
+     · 오늘 퀴즈: k.quiz.log[오늘|과목] (보상받은 첫 통과에만 생기는 기록)
+     · 사자성어: k.idiom.lastRewardDay === 오늘 → ⭐ 3개 (하루 1Day)
+     · 하루 한 어휘: k.vocab/n{번호}/rewardAt (처음 통과해 별을 받은 그 시점에만 기록, 재풀이로 덮이지 않음)
+     · 영단어: k.voca/rewardAt/{트랙d단계} (그 스테이지를 처음 통과해 별을 받은 시점)
+     · 수학 쿠폰: k.wquiz.lastCouponDay === 오늘 → 📐 쿠폰 1장 */
+  var tday = kstDay();
+  var todayQuiz = 0, qlog = k.quiz.log || {};
+  Object.keys(qlog).forEach(function (key) { if (key.indexOf(tday + '|') === 0 && qlog[key]) todayQuiz++; });
+  var todayIdiom = String((k.idiom && k.idiom.lastRewardDay) || '') === tday ? 3 : 0;
+  var todayVocab = 0, vbook = k.vocab || {};
+  Object.keys(vbook).forEach(function (key) {
+    if (!/^n\d+$/.test(key)) return;
+    var r = vbook[key];
+    if (r && r.rewardAt && kstYmd(r.rewardAt) === tday) todayVocab++;
+  });
+  var todayVoca = 0, vrew = (k.voca && k.voca.rewardAt) || {};
+  Object.keys(vrew).forEach(function (key) { if (vrew[key] && kstYmd(vrew[key]) === tday) todayVoca++; });
+  var todayTotal = todayQuiz + todayIdiom + todayVocab + todayVoca;
+  var tparts = [];
+  if (todayQuiz) tparts.push('퀴즈 ' + todayQuiz);
+  if (todayIdiom) tparts.push('사자성어 ' + todayIdiom);
+  if (todayVocab) tparts.push('어휘 ' + todayVocab);
+  if (todayVoca) tparts.push('영단어 ' + todayVoca);
+  var todaySub = tparts.length ? tparts.join(' · ') : '오늘 공부를 완료하면 ⭐이 쌓여요';
+  var wqToday = String((k.wquiz && k.wquiz.lastCouponDay) || '') === tday;
+  var sumCoupon = '<button class="sumcoupon" data-act="go" data-view="coupons" aria-label="오늘 모은 쿠폰">' +
+    '<span class="sc-row"><span class="sc-ic">🎟️</span><span class="sc-t">오늘 모은 쿠폰</span>' +
+    '<span class="sc-n">⭐ ' + todayTotal + '<small>개</small></span>' +
+    (wqToday ? '<span class="sc-m">📐 쿠폰 1장</span>' : '') +
+    '<span class="sc-go">›</span></span>' +
+    '<span class="sc-b">' + esc(todaySub) + '</span></button>';
+
   var box = $('#mapSum');
   if (!box) return;
   function cell(v, e, n, val, cls) {
@@ -406,6 +446,7 @@ function renderMap() {
   box.innerHTML =
     '<div class="sumtop"><b>' + esc(KIDS[id].name) + '이의 오늘</b>' +
     '<span>' + gradeOf(id) + ' · Lv.' + info.lv + ' ' + esc(info.name) + '</span></div>' +
+    sumCoupon +
     '<div class="sumgrid">' +
       cell('listening', '🎧', '영어 듣기', esc(lsTxt), 'ls-cell') +
       cell('quizpick', '🏛️', '오늘 퀴즈', qdone + ' / 3') +

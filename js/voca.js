@@ -505,6 +505,8 @@
         first = true;
         star = 1;
         upd[S.who + '/voca/days/' + dkey(VS.day) + '/pass'] = 1;
+        /* 별을 실제로 받은 시점 — '오늘 모은 쿠폰' 집계용. 잎 경로에 한 번만 쓴다 */
+        upd[S.who + '/voca/rewardAt/' + dkey(VS.day)] = Date.now();
         upd[S.who + '/stickers'] = (Number((kid() || {}).stickers) || 0) + 1;
       }
       if (window.writeMany) writeMany(upd);

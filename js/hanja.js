@@ -265,12 +265,15 @@
     var already = isDone(t.no);
     HS.res = { right: HS.right, total: HS.order.length, sticker: false };
     if (HS.right >= PASS) {
-      var upd = {};
-      upd[S.who + '/vocab/n' + t.no] = { right: HS.right, at: Date.now() };
+      var upd = {}, now = Date.now();
+      upd[S.who + '/vocab/n' + t.no + '/right'] = HS.right;
+      upd[S.who + '/vocab/n' + t.no + '/at'] = now;
       if (!already) {
         var k = kid();
         upd[S.who + '/stickers'] = (Number(k.stickers) || 0) + 1;
         upd[S.who + '/earned'] = (Number(k.earned) || 0) + 1;
+        /* 별을 실제로 받은 시점 — '오늘 모은 쿠폰' 집계용. 잎 경로에 한 번만 쓰고 재풀이로 덮지 않는다 */
+        upd[S.who + '/vocab/n' + t.no + '/rewardAt'] = now;
         HS.res.sticker = true;
       }
       if (window.writeMany) writeMany(upd);

@@ -105,6 +105,31 @@ input,select,textarea{font-size:15px;color:var(--brown)}
 .sumtop{display:flex;align-items:baseline;gap:6px;margin-bottom:9px}
 .sumtop b{font-size:16px;color:#5F4636}
 .sumtop span{margin-left:auto;font-size:11px;color:#B39B88}
+/* 🎟️ 오늘 모은 쿠폰 요약 줄 (제목 줄과 6칸 그리드 사이 · 누르면 쿠폰함) */
+.sumcoupon{
+  display:flex;flex-direction:column;gap:4px;width:100%;margin:0 0 8px;
+  background:#F6F2FF;border:1.5px solid #E4DCFA;border-radius:15px;
+  padding:7px 9px 7px 8px;text-align:left;box-shadow:0 2px 8px rgba(122,102,181,.07);
+}
+.sumcoupon:active{background:#F0EAFF}
+.sumcoupon .sc-row{display:flex;align-items:center;gap:6px;width:100%}
+.sumcoupon .sc-ic{
+  flex:0 0 auto;width:29px;height:29px;border-radius:50%;background:#fff;
+  display:grid;place-items:center;font-size:15px;line-height:1;
+  box-shadow:0 2px 6px rgba(122,102,181,.16);
+}
+.sumcoupon .sc-t{font-size:12.5px;font-weight:700;color:#5B489E;line-height:1.2;letter-spacing:-.2px;white-space:nowrap}
+.sumcoupon .sc-n{margin-left:auto;font-size:19px;font-weight:700;color:#5B489E;line-height:1.1;white-space:nowrap;letter-spacing:-.2px}
+.sumcoupon .sc-n small{font-size:12px;margin-left:1px}
+.sumcoupon .sc-m{
+  flex:0 0 auto;font-size:10px;font-weight:700;line-height:1.2;color:#B5536D;
+  background:#FDE9EE;border:1px solid #F6C9D4;border-radius:999px;padding:2px 6px;white-space:nowrap;
+}
+.sumcoupon .sc-go{flex:0 0 auto;font-size:16px;line-height:1;color:#B3A4D8;margin:-1px 0 0 1px}
+.sumcoupon .sc-b{
+  font-size:10.5px;line-height:1.25;color:#9486BC;letter-spacing:-.1px;
+  padding-left:35px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
 .sumgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .sumgrid button{background:#FBF5EC;border-radius:14px;padding:8px 6px 7px;text-align:left;display:flex;flex-direction:column;gap:1px}
 .sumgrid button:active{background:#F6EDE0}
