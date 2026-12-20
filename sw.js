@@ -1,5 +1,5 @@
 /* 윤·봄 비밀 아지트 — service worker */
-var V = 'agit-v43';
+var V = 'agit-v44';
 var CORE = [
   './',
   'index.html',
@@ -20,16 +20,16 @@ var CORE = [
   'js/ebs.js?v=3',
   'js/app.js?v=38',
   'font-pref.js',
-  'manifest.json?v=yb20261220b',
+  'manifest.json?v=yb20261220c',
   'agit-map.jpg',
   'agit-pink-office.webp',
   'av-yun.jpg',
   'av-bom.jpg',
-  'icon-192.png?v=yb20261220b',
-  'icon-512.png?v=yb20261220b',
-  'icon-180.png?v=yb20261220b',
-  'icon-maskable-512.png?v=yb20261220b',
-  'favicon-96.png?v=yb20261220b',
+  'icon-192.png?v=yb20261220c',
+  'icon-512.png?v=yb20261220c',
+  'icon-180.png?v=yb20261220c',
+  'icon-maskable-512.png?v=yb20261220c',
+  'favicon-96.png?v=yb20261220c',
   'pets/01-beagle.jpg',
   'pets/02-maltese.jpg',
   'pets/03-shih-tzu.jpg',
