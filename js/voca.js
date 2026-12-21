@@ -180,12 +180,40 @@
     track: null, mode: 'home',
     day: 0, ci: 0, flip: false,
     q: null, qi: 0, pick: -1, res: null,
-    m: null, noteOn: false, timer: null
+    m: null, noteOn: false, timer: null,
+    whoSeen: null, viewOn: false   /* 마지막으로 본 로그인 아이(S.who) · 영단어 화면이 열려 있는지 */
   };
-  function defTrack() {
-    var t = read('agit.voca.track');
-    if (t !== 'k1' && t !== 'k2') t = (window.S && S.who) || 'k1';
-    return DATA[t] && DATA[t].length ? t : 'k1';
+  /* 지금 로그인한 아이 — 'k1'(윤) 또는 'k2'(봄), 아직 선택 전이면 null */
+  function curWho() {
+    var w = (window.S && S.who) || '';
+    return (w === 'k1' || w === 'k2') ? w : null;
+  }
+  /* 로그인한 아이의 트랙이 기본 — 기기에 저장된 지난 트랙(localStorage)보다 이게 먼저다 */
+  function whoTrack() {
+    var w = curWho() || 'k1';
+    return DATA[w] && DATA[w].length ? w : 'k1';
+  }
+  function defTrack() { return whoTrack(); }
+  function viewIsOn() {
+    var el = document.getElementById('view-voca');
+    return !!(el && el.classList && el.classList.contains('on'));
+  }
+  /* 영단어 화면을 새로 열 때(다른 탭에서 돌아오기 포함)와 아이가 바뀔 때
+     현재 로그인한 아이의 트랙으로 맞춘다. 화면 안에서 트랙 버튼을 눌러 다른 트랙을
+     구경/복습하는 것은 여기서 방해하지 않고, 화면을 다시 열면 다시 현재 아이 트랙으로. */
+  function syncVoca() {
+    var on = viewIsOn(), w = curWho();
+    var opened = on && !VS.viewOn;               /* 화면이 새로 열림 */
+    var whoChanged = !!w && w !== VS.whoSeen;    /* 로그인한 아이가 바뀜 */
+    VS.viewOn = on;
+    if (w) VS.whoSeen = w;
+    if (opened || whoChanged) {
+      VS.track = whoTrack();
+      if (VS.open) { closeToHome(true); return; }
+      if (on) renderHome();
+      return;
+    }
+    if (!VS.track) VS.track = whoTrack();
   }
   function trackName(t) {
     return t === 'k1' ? '초6·예비중 윤이 · 400' : '초3 봄이 · 기초 400';
@@ -675,6 +703,7 @@
 
   /* ---------- 클릭 ---------- */
   document.addEventListener('click', function (ev) {
+    syncVoca();                                /* 탭을 옮겼다 돌아오면 그 사이 화면 상태를 먼저 맞춘다 */
     var el = ev.target.closest ? ev.target.closest('[data-vc]') : null;
     if (!el) return;
     acx();                                     /* 아이폰 소리 잠금 풀기 */
@@ -735,8 +764,7 @@
   /* ---------- 바깥에서 부르는 것 ---------- */
   window.VOCA = {
     enter: function () {
-      if (!VS.track) VS.track = defTrack();
-      if (window.S && S.who) VS.track = VS.track || S.who;
+      syncVoca();                     /* 화면을 열 때 · 아이가 바뀌었을 때 현재 아이 트랙으로 */
       if (VS.open) return;
       renderHome();
     },
@@ -748,4 +776,10 @@
     },
     open: function (n) { startQuiz(n || nextDay() || 1); }
   };
+
+  /* 아이 전환·뒤로가기처럼 클릭 밖에서 화면이 바뀌는 경우도 살핀다 (아주 가벼운 확인) */
+  setInterval(function () {
+    if (!window.S) return;
+    if (viewIsOn() !== VS.viewOn || (curWho() && curWho() !== VS.whoSeen)) syncVoca();
+  }, 400);
 })();
