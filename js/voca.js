@@ -1,4 +1,4 @@
-/* 🌿 영단어 탐험 — 윤(초5)·봄(초2) 두 트랙 · 20일 × 10단어
+/* 🌿 영단어 탐험 — 윤(초6·예비중)·봄(초3) 두 트랙 · 40일 × 10단어
    저장은 반드시 k1|k2/voca/... 와 k1|k2/stickers 잎 경로만 쓴다. */
 (function () {
   'use strict';
@@ -9,7 +9,11 @@
     { tag: 'WORLD 01', name: '새싹 숲', from: 1, to: 5 },
     { tag: 'WORLD 02', name: '반짝 해변', from: 6, to: 10 },
     { tag: 'WORLD 03', name: '구름 산', from: 11, to: 15 },
-    { tag: 'WORLD 04', name: '별빛 성', from: 16, to: 20 }
+    { tag: 'WORLD 04', name: '별빛 성', from: 16, to: 20 },
+    { tag: 'WORLD 05', name: '무지개 다리', from: 21, to: 25 },
+    { tag: 'WORLD 06', name: '햇살 들판', from: 26, to: 30 },
+    { tag: 'WORLD 07', name: '달빛 호수', from: 31, to: 35 },
+    { tag: 'WORLD 08', name: '우주 정거장', from: 36, to: 40 }
   ];
   var CHAR_SVG =
     '<svg class="vc-svg" viewBox="0 0 120 132" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
@@ -132,7 +136,7 @@
     Object.keys(st).forEach(function (k) { if (k.indexOf(VS.track) === 0) n++; });
     return n;
   }
-  function lvOf() { return Math.min(11, 1 + Math.floor(starCount() / 20)); }
+  function lvOf() { return Math.min(1 + Math.floor(allItems().length / 20), 1 + Math.floor(starCount() / 20)); }
   function clearedCount() {
     var n = 0, i;
     for (i = 1; i <= days().length; i++) if (cleared(i)) n++;
@@ -184,7 +188,7 @@
     return DATA[t] && DATA[t].length ? t : 'k1';
   }
   function trackName(t) {
-    return t === 'k1' ? '초5 윤이 · 필수 200' : '초2 봄이 · 기초 200';
+    return t === 'k1' ? '초6·예비중 윤이 · 400' : '초3 봄이 · 기초 400';
   }
 
   /* ---------- 퀴즈 만들기 ---------- */
@@ -235,10 +239,11 @@
     }
     var star = starCount(), nd = nextDay(), wrongN = wrongList().length;
     var clearedN = clearedCount();
+    var totalW = allItems().length, totalD = days().length;
 
     var html = '<div class="vc-top">' +
       '<span class="vc-pill"><b>Lv.' + lvOf() + '</b> 단어 탐험가</span>' +
-      '<span class="vc-pill star">★ <b>' + star + '</b> / 200</span>' +
+      '<span class="vc-pill star">★ <b>' + star + '</b> / ' + totalW + '</span>' +
       '<button class="vc-snd' + (SND ? ' on' : '') + '" data-vc="snd">♫ ' + (SND ? '효과음 켜짐' : '효과음 꺼짐') + '</button>' +
       '</div>';
 
@@ -249,7 +254,7 @@
 
     html += '<div class="vc-hero">' +
       '<div class="vc-hl">' +
-        '<span class="vc-kick">하루 10단어 · ' + clearedN + '/20일 탐험</span>' +
+        '<span class="vc-kick">하루 10단어 · ' + clearedN + '/' + totalD + '일 탐험</span>' +
         '<h3>단어를 모으면,<br>모험이 시작돼!</h3>' +
         '<div class="vc-hbtn">' +
           '<button class="vc-b1" data-vc="stage">' + (nd ? '스테이지 ' + pad2(nd) + ' 도전' : '복습 도전') + '</button>' +
@@ -538,7 +543,7 @@
       html += '<div class="vc-award"><span class="em2">⭐</span><div><b>아지트 스티커 1개!</b>' +
         '<span>처음으로 이 스테이지를 클리어했어요</span></div></div>';
     } else if (r.mode === 'quiz' && r.right >= PASS) {
-      html += '<p class="vc-rp">이미 클리어한 스테이지예요 · 연습 완료!<br>별은 <b>★ ' + starCount() + ' / 200</b>개 모았어요</p>';
+      html += '<p class="vc-rp">이미 클리어한 스테이지예요 · 연습 완료!<br>별은 <b>★ ' + starCount() + ' / ' + allItems().length + '</b>개 모았어요</p>';
     } else if (r.mode === 'quiz') {
       html += '<p class="vc-rp">7개 이상 맞히면 <b>⭐ 스티커 1개</b>!<br>오답은 복습 노트에 담아 두었어요</p>';
     } else {
@@ -687,7 +692,7 @@
         break;
       case 'stage': {
         var nd = nextDay();
-        if (!nd) { nd = 1; note('20일을 다 돌았어요! 복습으로 다시 🎉'); }
+        if (!nd) { nd = 1; note(days().length + '일을 다 돌았어요! 복습으로 다시 🎉'); }
         startQuiz(nd);
         break;
       }
