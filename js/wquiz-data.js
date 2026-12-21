@@ -1,102 +1,446 @@
-/* ===== 📐 주말 수학 퀴즈 — 문제 은행 (봄이 2학년 47 · 윤이 5학년 47) ===== */
+/* ===== 📐 주말 수학 퀴즈 — 그림 원리 문제 만들기 =====
+   영역: × 곱셈(한 자리·십의 자리·백의 자리) · ÷ 나눗셈(한 자리·십의 자리·백의 자리) · 🍕 분수(그림 보고 분수·전체 구하기·부분 구하기·통분 덧셈·분수 나눗셈)
+   매번 새 문제를 만들고, 보기 4개(정답 1 + 서로 다른 오답 3)를 돌려준다.
+   window.WQDATA = { AREAS, DEFAULTS, make(area, sub) }
+*/
 'use strict';
-var WQ_BANK = {
-  g2: [
-    {q:"45 + 23 = ?", o:["68","58","78"], a:"68", e:"일의 자리 5+3=8, 십의 자리 4+2=6이라서 68이에요."},
-    {q:"72 - 35 = ?", o:["37","47","33"], a:"37", e:"일의 자리 2에서 5를 못 빼니 10을 빌려 와요. 12-5=7, 6-3=3이라서 37이에요."},
-    {q:"58 + 27 = ?", o:["85","75","95"], a:"85", e:"8+7=15라서 5를 쓰고 1을 올려요. 5+2+1=8이라서 85예요."},
-    {q:"90 - 37 = ?", o:["53","57","63"], a:"53", e:"90에서 37을 빼면 53이에요."},
-    {q:"36 + 48 = ?", o:["84","74","76"], a:"84", e:"6+8=14, 30+40=70, 70+14=84예요."},
-    {q:"100 - 46 = ?", o:["54","56","44"], a:"54", e:"100에서 40을 빼면 60, 거기서 6을 또 빼면 54예요."},
-    {q:"25 + 25 + 10 = ?", o:["60","55","70"], a:"60", e:"25+25=50, 50+10=60이에요."},
-    {q:"63 - 28 = ?", o:["35","45","41"], a:"35", e:"13-8=5, 5-2=3이라서 35예요."},
-    {q:"56 + 7 = ?", o:["63","53","62"], a:"63", e:"6+7=13이라서 3을 쓰고 1을 올려요. 5+1=6이라서 63이에요."},
-    {q:"84 - 47 = ?", o:["37","43","41"], a:"37", e:"14-7=7, 7-4=3이라서 37이에요."},
-    {q:"짧은바늘이 3, 긴바늘이 12를 가리키면 몇 시일까요?", o:["3시","12시","6시"], a:"3시", e:"짧은바늘이 3, 긴바늘이 12를 가리키면 3시예요."},
-    {q:"긴바늘이 6을 가리키면 몇 분일까요?", o:["30분","60분","6분"], a:"30분", e:"긴바늘 한 칸은 5분! 6칸이면 5×6=30분이에요."},
-    {q:"긴바늘이 3을 가리키면 몇 분일까요?", o:["15분","30분","3분"], a:"15분", e:"긴바늘 3칸이면 5×3=15분이에요."},
-    {q:"7시 15분일 때 긴바늘은 어디를 가리킬까요?", o:["3","6","12"], a:"3", e:"15분은 긴바늘이 3을 가리킬 때예요."},
-    {q:"4시 30분일 때 긴바늘은 어디를 가리킬까요?", o:["6","12","3"], a:"6", e:"30분은 긴바늘이 6을 가리켜요."},
-    {q:"1시간은 몇 분일까요?", o:["60분","30분","100분"], a:"60분", e:"1시간은 60분이에요."},
-    {q:"삼각형의 변은 몇 개일까요?", o:["3개","4개","5개"], a:"3개", e:"삼각형은 변도 3개, 꼭짓점도 3개예요."},
-    {q:"사각형의 꼭짓점은 몇 개일까요?", o:["4개","3개","5개"], a:"4개", e:"사각형은 꼭짓점이 4개예요."},
-    {q:"오각형의 변은 몇 개일까요?", o:["5개","6개","4개"], a:"5개", e:"오각형은 변이 5개예요."},
-    {q:"정사각형의 네 변의 길이는 어떻게 될까요?", o:["모두 같아요","모두 달라요","두 개만 같아요"], a:"모두 같아요", e:"정사각형은 네 변의 길이가 모두 같아요."},
-    {q:"원의 꼭짓점은 몇 개일까요?", o:["없어요","1개","2개"], a:"없어요", e:"동글동글한 원은 꼭짓점이 없어요."},
-    {q:"삼각형의 꼭짓점은 몇 개일까요?", o:["3개","2개","4개"], a:"3개", e:"삼각형은 꼭짓점이 3개예요."},
-    {q:"6 × 7 = ?", o:["42","36","48"], a:"42", e:"6×7=42, 육칠사십이예요."},
-    {q:"3 × 4 = ?", o:["12","7","15"], a:"12", e:"3×4=12, 삼사십이예요."},
-    {q:"8 × 9 = ?", o:["72","64","81"], a:"72", e:"8×9=72, 팔구칠십이예요."},
-    {q:"7 × 8 = ?", o:["56","54","63"], a:"56", e:"7×8=56, 칠팔오십육이에요."},
-    {q:"9 × 9 = ?", o:["81","72","99"], a:"81", e:"9×9=81, 구구팔십일이에요."},
-    {q:"4 × 6 = ?", o:["24","20","28"], a:"24", e:"4×6=24, 사육이십사예요."},
-    {q:"5 × 7 = ?", o:["35","30","40"], a:"35", e:"5×7=35, 오칠삼십오예요."},
-    {q:"2 × 8 = ?", o:["16","10","18"], a:"16", e:"2×8=16, 이팔십육이에요."},
-    {q:"지우개가 한 봉지에 5개씩 6봉지 있어요. 모두 몇 개일까요?", o:["30개","11개","25개"], a:"30개", e:"5×6=30이라서 30개예요."},
-    {q:"한 줄에 4명씩 3줄로 서 있어요. 모두 몇 명일까요?", o:["12명","7명","15명"], a:"12명", e:"4×3=12라서 12명이에요."},
-    {q:"1m는 몇 cm일까요?", o:["100cm","10cm","1000cm"], a:"100cm", e:"1m는 100cm예요."},
-    {q:"1cm는 몇 mm일까요?", o:["10mm","100mm","1mm"], a:"10mm", e:"1cm는 10mm예요."},
-    {q:"1L는 몇 mL일까요?", o:["1000mL","100mL","10mL"], a:"1000mL", e:"1L는 1000mL예요."},
-    {q:"2m 30cm는 몇 cm일까요?", o:["230cm","203cm","320cm"], a:"230cm", e:"2m는 200cm라서 200+30=230cm예요."},
-    {q:"1m 50cm에 50cm를 더하면 몇 m일까요?", o:["2m","1m","2m 50cm"], a:"2m", e:"50cm+50cm=100cm=1m라서 1m+1m=2m예요."},
-    {q:"물 1L와 500mL를 합치면 몇 mL일까요?", o:["1500mL","1000mL","550mL"], a:"1500mL", e:"1L는 1000mL라서 1000+500=1500mL예요."},
-    {q:"5cm보다 3cm 더 긴 길이는 몇 cm일까요?", o:["8cm","2cm","15cm"], a:"8cm", e:"5+3=8이라서 8cm예요."},
-    {q:"100이 3개 모이면 얼마일까요?", o:["300","30","1000"], a:"300", e:"100이 3개면 300이에요."},
-    {q:"1000은 100이 몇 개 모인 수일까요?", o:["10개","100개","5개"], a:"10개", e:"100이 10개 모이면 1000이에요."},
-    {q:"100보다 1 작은 수는 무엇일까요?", o:["99","101","98"], a:"99", e:"100보다 1 작은 수는 99예요."},
-    {q:"4백 5십 2를 숫자로 쓰면?", o:["452","425","542"], a:"452", e:"백의 자리 4, 십의 자리 5, 일의 자리 2라서 452예요."},
-    {q:"300 + 400 = ?", o:["700","600","800"], a:"700", e:"3+4=7이라서 700이에요."},
-    {q:"12 + 9 = ?", o:["21","20","23"], a:"21", e:"2+9=11이라서 1을 올리면 21이에요."},
-    {q:"버스에 18명이 타고 있었어요. 7명이 내리면 몇 명이 남을까요?", o:["11명","25명","10명"], a:"11명", e:"18-7=11이라서 11명이에요."},
-    {q:"사탕이 24개 있어요. 동생에게 9개 주면 몇 개가 남을까요?", o:["15개","33개","14개"], a:"15개", e:"24-9=15라서 15개가 남아요."},
-  ],
-  g5: [
-    {q:"3/4 + 1/4 = ?", o:["1","4/8","3/4"], a:"1", e:"분모가 같을 땐 분자끼리만 더해요. 4/4는 1과 같아요!"},
-    {q:"2/5 + 1/5 = ?", o:["3/5","3/10","2/10"], a:"3/5", e:"분모는 그대로 두고 분자만 2+1=3으로 더해서 3/5예요."},
-    {q:"5/6 - 2/6 = ?", o:["1/2","3/12","1/3"], a:"1/2", e:"5-2=3이라서 3/6, 약분하면 1/2이에요."},
-    {q:"1/2 + 1/3 = ?", o:["5/6","2/5","1/5"], a:"5/6", e:"통분해서 3/6 + 2/6 = 5/6이에요."},
-    {q:"3/4 - 1/2 = ?", o:["1/4","1/2","1/8"], a:"1/4", e:"1/2을 2/4로 바꿔서 3/4 - 2/4 = 1/4이에요."},
-    {q:"6/8을 약분하면?", o:["3/4","2/8","6/4"], a:"3/4", e:"분자와 분모를 2로 나누면 3/4이에요."},
-    {q:"12/18을 약분하면?", o:["2/3","3/4","6/9"], a:"2/3", e:"분자와 분모를 6으로 나누면 2/3이에요."},
-    {q:"1/4과 크기가 같은 분수는?", o:["2/8","1/8","4/1"], a:"2/8", e:"분자와 분모에 똑같이 2를 곱하면 2/8이에요."},
-    {q:"7/10을 소수로 나타내면?", o:["0.7","7","0.07"], a:"0.7", e:"10분의 7은 소수 첫째 자리에 7을 써서 0.7이에요."},
-    {q:"0.3 + 0.5 = ?", o:["0.8","0.08","8"], a:"0.8", e:"3+5=8이라서 0.8이에요."},
-    {q:"1.2 - 0.7 = ?", o:["0.5","0.6","0.05"], a:"0.5", e:"12-7=5라서 0.5예요."},
-    {q:"0.25 + 0.75 = ?", o:["1","0.9","1.1"], a:"1", e:"25+75=100이라서 1이 돼요."},
-    {q:"2.5 × 4 = ?", o:["10","8.5","1.0"], a:"10", e:"25×4=100이고 소수점을 한 칸 옮기면 10이에요."},
-    {q:"3.6 ÷ 3 = ?", o:["1.2","1.02","12"], a:"1.2", e:"36÷3=12라서 소수점을 옮기면 1.2예요."},
-    {q:"2.4 + 1.6 = ?", o:["4","3.10","3.6"], a:"4", e:"24+16=40이라서 4가 돼요."},
-    {q:"3.5 - 1.8 = ?", o:["1.7","1.3","2.3"], a:"1.7", e:"35-18=17이라서 1.7이에요."},
-    {q:"0.1을 분수로 나타내면?", o:["1/10","1/100","1/2"], a:"1/10", e:"0.1은 1을 10으로 나눈 수라서 1/10이에요."},
-    {q:"가장 큰 수는 무엇일까요?", o:["0.7","0.68","0.689"], a:"0.7", e:"0.7은 0.70이라서 0.68, 0.689보다 커요."},
-    {q:"삼각형 세 각의 합은 몇 도일까요?", o:["180도","360도","90도"], a:"180도", e:"어떤 삼각형이든 세 각을 더하면 180도예요."},
-    {q:"사각형 네 각의 합은 몇 도일까요?", o:["360도","180도","270도"], a:"360도", e:"사각형 네 각의 합은 360도예요."},
-    {q:"직각은 몇 도일까요?", o:["90도","180도","45도"], a:"90도", e:"직각은 90도예요."},
-    {q:"120도인 각은 어떤 각일까요?", o:["둔각","예각","직각"], a:"둔각", e:"90도보다 크면 둔각이에요."},
-    {q:"40도인 각은 어떤 각일까요?", o:["예각","둔각","직각"], a:"예각", e:"90도보다 작으면 예각이에요."},
-    {q:"30도 + 45도 = ?", o:["75도","85도","70도"], a:"75도", e:"30+45=75라서 75도예요."},
-    {q:"삼각형의 두 각이 60도, 50도일 때 나머지 한 각은?", o:["70도","60도","80도"], a:"70도", e:"180-60-50=70이라서 70도예요."},
-    {q:"3시에 시침과 분침이 이루는 각은?", o:["90도","45도","180도"], a:"90도", e:"한 칸이 30도씩 3칸이라서 90도예요."},
-    {q:"12의 약수는 모두 몇 개일까요?", o:["6개","5개","4개"], a:"6개", e:"1,2,3,4,6,12로 모두 6개예요."},
-    {q:"18의 약수는 모두 몇 개일까요?", o:["6개","5개","4개"], a:"6개", e:"1,2,3,6,9,18로 6개예요."},
-    {q:"24의 약수가 아닌 것은?", o:["5","8","6"], a:"5", e:"24는 5로 나누어떨어지지 않아요."},
-    {q:"6의 배수는 무엇일까요?", o:["24","15","20"], a:"24", e:"6,12,18,24…라서 24가 6의 배수예요."},
-    {q:"4와 6의 공배수 중 가장 작은 수는?", o:["12","24","10"], a:"12", e:"4의 배수와 6의 배수 중 가장 작은 공통 수는 12예요."},
-    {q:"1부터 10까지 소수는 모두 몇 개일까요?", o:["4개","5개","3개"], a:"4개", e:"2,3,5,7로 4개예요."},
-    {q:"소수인 수는 무엇일까요?", o:["7","9","1"], a:"7", e:"7은 1과 자기 자신으로만 나누어지는 소수예요."},
-    {q:"3의 배수이면서 5의 배수인 수는?", o:["15","20","12"], a:"15", e:"3과 5의 최소공배수는 15예요."},
-    {q:"36의 약수 중 가장 큰 수는?", o:["36","18","12"], a:"36", e:"어떤 수의 약수 중 가장 큰 수는 그 수 자신이에요."},
-    {q:"15의 약수는 모두 몇 개일까요?", o:["4개","3개","6개"], a:"4개", e:"1,3,5,15로 4개예요."},
-    {q:"80, 90, 100의 평균은?", o:["90","95","85"], a:"90", e:"합 270을 3으로 나누면 90이에요."},
-    {q:"국어 80점, 수학 90점의 평균은?", o:["85점","90점","80점"], a:"85점", e:"합 170을 2로 나누면 85점이에요."},
-    {q:"70, 80, 90의 평균은?", o:["80","85","75"], a:"80", e:"합 240을 3으로 나누면 80이에요."},
-    {q:"네 수의 합이 200일 때 평균은?", o:["50","40","25"], a:"50", e:"200÷4=50이에요."},
-    {q:"평균이 60인 세 수의 합은?", o:["180","120","60"], a:"180", e:"평균×개수 = 60×3 = 180이에요."},
-    {q:"5/6 - 1/2 = ?", o:["1/3","1/2","1/4"], a:"1/3", e:"1/2을 3/6으로 바꿔서 5/6-3/6=2/6, 약분하면 1/3이에요."},
-    {q:"1/2 - 1/4 = ?", o:["1/4","1/2","2/4"], a:"1/4", e:"2/4 - 1/4 = 1/4이에요."},
-    {q:"2와 3의 공배수인 수는?", o:["12","8","9"], a:"12", e:"6의 배수는 모두 2와 3의 공배수라서 12가 들어요."},
-    {q:"0.4 × 10 = ?", o:["4","0.04","40"], a:"4", e:"소수점을 오른쪽으로 한 칸 옮기면 4예요."},
-    {q:"7/8 - 3/8 = ?", o:["1/2","4/16","1/4"], a:"1/2", e:"7-3=4라서 4/8, 약분하면 1/2이에요."},
-    {q:"1.5 + 2.5 = ?", o:["4","3.10","3.5"], a:"4", e:"15+25=40이라서 4예요."},
-  ],
-};
+(function () {
+  function ri(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a || 1; }
+  function lcm(a, b) { return a / gcd(a, b) * b; }
+  function rep(n, fn) { var s = ''; for (var i = 0; i < n; i++) s += fn(i); return s; }
+
+  function FR(n, d) { return '<span class="wq2-fr"><span class="n">' + n + '</span><span class="d">' + d + '</span></span>'; }
+  function EQ(inner) { return '<div class="wq2-eq">' + inner + ' <span class="wq2-pen">✏️</span></div>'; }
+  function STORY(inner) { return '<div class="wq2-story">' + inner + '</div>'; }
+  function idxOfOk(arr) {
+    for (var i = 0; i < arr.length; i++) if (arr[i].ok) return i;
+    return 0;
+  }
+
+  /* ---------- 4지선다 보기 만들기 ---------- */
+  function buildNumOpts(correct, unit, cands) {
+    var seen = {}; seen[correct] = 1;
+    var wrong = [];
+    shuffle(cands.slice()).forEach(function (v) {
+      v = Math.round(Number(v));
+      if (isFinite(v) && v > 0 && v !== correct && !seen[v] && wrong.length < 3) { seen[v] = 1; wrong.push(v); }
+    });
+    var k = 1;
+    while (wrong.length < 3 && k < 200) {
+      var d = Math.ceil(k / 2), v2 = correct + (k % 2 ? d : -d); k++;
+      if (v2 > 0 && !seen[v2]) { seen[v2] = 1; wrong.push(v2); }
+    }
+    var all = wrong.map(function (v) { return { html: v + unit, text: v + unit, ok: false }; });
+    all.push({ html: correct + unit, text: correct + unit, ok: true });
+    shuffle(all);
+    return { opts: all.map(function (o) { return { html: o.html, text: o.text }; }), ans: idxOfOk(all) };
+  }
+  function redFrac(n, d) {
+    if (!(n > 0) || !(d > 0)) return null;
+    var g = gcd(n, d); n = n / g; d = d / g;
+    if (n > 999 || d > 999) return null;
+    return {
+      n: n, d: d, key: n + '/' + d,
+      html: d === 1 ? '<span class="wq2-num">' + n + '</span>' : FR(n, d),
+      text: d === 1 ? String(n) : (n + '/' + d)
+    };
+  }
+  function buildFracOpts(cn, cd, cands) {
+    var c = redFrac(cn, cd);
+    var seen = {}; seen[c.key] = 1;
+    var wrong = [];
+    function tryAdd(p) {
+      if (!p || wrong.length >= 3) return;
+      var f = redFrac(p[0], p[1]);
+      if (f && !seen[f.key]) { seen[f.key] = 1; wrong.push(f); }
+    }
+    shuffle(cands.slice()).forEach(tryAdd);
+    var guard = 0;
+    while (wrong.length < 3 && guard++ < 400) {
+      var den = ri(2, 16), num = ri(1, den - 1);
+      tryAdd([num, den]);
+    }
+    var all = wrong.map(function (f) { return { html: f.html, text: f.text, ok: false }; });
+    all.push({ html: c.html, text: c.text, ok: true });
+    shuffle(all);
+    return { opts: all.map(function (o) { return { html: o.html, text: o.text }; }), ans: idxOfOk(all) };
+  }
+
+  function josa(word) {
+    var c = word.charCodeAt(word.length - 1) - 0xAC00;
+    return (c >= 0 && c < 11172 && c % 28 > 0) ? '이' : '가';
+  }
+
+  var ITEMS = [
+    { e: '☁️', n: '구름키캡' }, { e: '⭐', n: '별사탕' }, { e: '🍓', n: '딸기' }, { e: '🍇', n: '포도' },
+    { e: '💎', n: '보석 구슬' }, { e: '🧸', n: '곰돌이 블록' }, { e: '🍪', n: '쿠키' }, { e: '🎈', n: '풍선' },
+    { e: '🍋', n: '레몬 사탕' }, { e: '🌸', n: '꽃 스티커' }
+  ];
+
+  /* =========================================================
+     × 곱셈
+     ========================================================= */
+  function mulGroupsHtml(a, b, it, show) {
+    var cols = b <= 3 ? b : 3;
+    return '<div class="wq2-groups" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr))">' +
+      rep(b, function () {
+        return '<div class="wq2-gbox"><div class="wq2-gicons">' + rep(a, function () { return '<span>' + it.e + '</span>'; }) + '</div>' +
+          '<div class="wq2-glab">' + (show ? '<span class="on">' + a + '개</span>' : '1묶음') + '</div></div>';
+      }) + '</div>';
+  }
+  function genMulOne() {
+    var a = ri(2, 6), b = ri(2, 6), ans = a * b;
+    var it = pick(ITEMS);
+    var adds = []; for (var i = 0; i < b; i++) adds.push(a);
+    var viz = mulGroupsHtml(a, b, it, false);
+    var hint = mulGroupsHtml(a, b, it, true) +
+      '<div class="wq2-hintline">' + a + '개씩 ' + b + '묶음 → ' + adds.join(' + ') + ' = ' + ans + '개!</div>';
+    var o = buildNumOpts(ans, '개', [ans + 1, ans - 1, a * (b + 1), a * (b - 1), a + b, (a + 1) * (b + 1), ans + 2, ans - 2, (a + 1) * b]);
+    return {
+      key: 'mul-one-' + a + 'x' + b + '-' + it.n,
+      promptHtml: STORY(it.n + josa(it.n) + ' ' + a + '개씩 ' + b + '묶음 있어요.<br>모두 몇 개일까요?') + EQ(a + ' × ' + b + ' = ?'),
+      viz: viz, hint: hint,
+      opts: o.opts, ans: o.ans,
+      expHtml: a + ' × ' + b + ' = ' + ans + '! ' + a + '개씩 ' + b + '묶음이니까 ' + adds.join(' + ') + ' = ' + ans + '개예요.'
+    };
+  }
+
+  function splitBox(cls, label, expr) {
+    return '<div class="wq2-sbox ' + cls + '"><div class="wq2-slab">' + label + '</div><div class="wq2-sexpr">' + expr + '</div></div>';
+  }
+  function genMulTen() {
+    var t = ri(1, 9), u = ri(1, 9), A = 10 * t + u, b = ri(2, 9), ans = A * b;
+    var p1 = (10 * t) * b, p2 = u * b;
+    var viz = '<div class="wq2-split two">' +
+      splitBox('tens', '십의 자리', (10 * t) + ' × ' + b + ' = ?') +
+      splitBox('ones', '일의 자리', u + ' × ' + b + ' = ?') + '</div>';
+    var hint = '<div class="wq2-split two">' +
+      splitBox('tens', '십의 자리', (10 * t) + ' × ' + b + ' = ' + p1) +
+      splitBox('ones', '일의 자리', u + ' × ' + b + ' = ' + p2) + '</div>' +
+      '<div class="wq2-hintline">' + p1 + ' + ' + p2 + ' = ' + ans + '!</div>';
+    var o = buildNumOpts(ans, '', [t * b * 10 + u, ans + 10, ans - 10, A * (b + 1), A * (b - 1), ans + A, ans - A, ans + 1, ans - 1, p1 + p2 + 10]);
+    return {
+      key: 'mul-ten-' + A + 'x' + b,
+      promptHtml: EQ(A + ' × ' + b + ' = ?'),
+      viz: viz, hint: hint,
+      opts: o.opts, ans: o.ans,
+      expHtml: '자릿수를 나눠 볼게요. ' + (10 * t) + ' × ' + b + ' = ' + p1 + ', ' + u + ' × ' + b + ' = ' + p2 + ' → ' + p1 + ' + ' + p2 + ' = ' + ans + '이에요.'
+    };
+  }
+
+  function genMulHundred() {
+    var h = ri(1, 9), t = ri(1, 9), u = ri(1, 9), A = 100 * h + 10 * t + u, b = ri(2, 9), ans = A * b;
+    var p1 = (100 * h) * b, p2 = (10 * t) * b, p3 = u * b;
+    var viz = '<div class="wq2-split three">' +
+      splitBox('hundred', '백의 자리', (100 * h) + ' × ' + b + ' = ?') +
+      splitBox('tens', '십의 자리', (10 * t) + ' × ' + b + ' = ?') +
+      splitBox('ones', '일의 자리', u + ' × ' + b + ' = ?') + '</div>';
+    var hint = '<div class="wq2-split three">' +
+      splitBox('hundred', '백의 자리', (100 * h) + ' × ' + b + ' = ' + p1) +
+      splitBox('tens', '십의 자리', (10 * t) + ' × ' + b + ' = ' + p2) +
+      splitBox('ones', '일의 자리', u + ' × ' + b + ' = ' + p3) + '</div>' +
+      '<div class="wq2-hintline">' + p1 + ' + ' + p2 + ' + ' + p3 + ' = ' + ans + '!</div>';
+    var o = buildNumOpts(ans, '', [ans + 10, ans - 10, ans + 100, ans - 100, A * (b + 1), A * (b - 1), ans + A, ans + 1, ans - 1, h * b * 100 + t * b * 10 + p3 + 100]);
+    return {
+      key: 'mul-hundred-' + A + 'x' + b,
+      promptHtml: EQ(A + ' × ' + b + ' = ?'),
+      viz: viz, hint: hint,
+      opts: o.opts, ans: o.ans,
+      expHtml: '자릿수를 나눠 볼게요. ' + (100 * h) + ' × ' + b + ' = ' + p1 + ', ' + (10 * t) + ' × ' + b + ' = ' + p2 + ', ' + u + ' × ' + b + ' = ' + p3 + ' → ' + p1 + ' + ' + p2 + ' + ' + p3 + ' = ' + ans + '이에요.'
+    };
+  }
+
+  /* =========================================================
+     ÷ 나눗셈
+     ========================================================= */
+  function genDivOne() {
+    var d = ri(2, 9), q = ri(2, 9), N = d * q;
+    var it = pick(ITEMS);
+    var cols = d <= 4 ? d : (d <= 6 ? 3 : 3);
+    var plates = function (show) {
+      return '<div class="wq2-plates" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr))">' +
+        rep(d, function (i) {
+          return '<div class="wq2-plate' + (show ? ' on' : '') + '"><span class="pt">🍽️</span><span class="pv">' + (show ? q + '개' : '?') + '</span></div>';
+        }) + '</div>';
+    };
+    var viz = plates(false);
+    var hint = plates(true) + '<div class="wq2-hintline">' + N + '개를 ' + d + '접시에 똑같이 → ' + N + ' ÷ ' + d + ' = ' + q + '개!</div>';
+    var o = buildNumOpts(q, '개', [q + 1, q - 1, q + 2, q - 2, d, N - d, q + 3, q - 3]);
+    return {
+      key: 'div-one-' + N + '/' + d,
+      promptHtml: STORY(it.n + ' ' + N + '개를 접시 ' + d + '개에<br>똑같이 나누면 한 접시에 몇 개일까요?'),
+      viz: viz, hint: hint,
+      opts: o.opts, ans: o.ans,
+      expHtml: N + '개를 ' + d + '접시에 똑같이 나누면 ' + N + ' ÷ ' + d + ' = ' + q + '개씩이에요.'
+    };
+  }
+
+  function genDivTen() {
+    var d, t, u, tries = 0;
+    while (tries++ < 100) {
+      d = ri(2, 9);
+      var tl = []; for (var x = 1; x <= 9; x++) if ((10 * x) % d === 0) tl.push(x);
+      var ul = []; for (var y = 1; y <= 9; y++) if (y % d === 0) ul.push(y);
+      if (!tl.length || !ul.length) continue;
+      t = pick(tl); u = pick(ul);
+      break;
+    }
+    var N = 10 * t + u, q = N / d, p1 = (10 * t) / d, p2 = u / d;
+    var viz = '<div class="wq2-bundlerow"><span class="wq2-blabel">10묶음</span>' +
+      rep(t, function () { return '<span class="wq2-tenb">10</span>'; }) +
+      '<span class="wq2-blabel" style="margin-left:4px">낱개</span>' +
+      rep(u, function () { return '<span class="wq2-oneb">1</span>'; }) + '</div>' +
+      '<div class="wq2-split two">' +
+      splitBox('tens', '십의 자리', (10 * t) + ' ÷ ' + d + ' = ?') +
+      splitBox('ones', '일의 자리', u + ' ÷ ' + d + ' = ?') + '</div>';
+    var hint = '<div class="wq2-bundlerow"><span class="wq2-blabel">10묶음</span>' +
+      rep(t, function () { return '<span class="wq2-tenb">10</span>'; }) +
+      '<span class="wq2-blabel" style="margin-left:4px">낱개</span>' +
+      rep(u, function () { return '<span class="wq2-oneb">1</span>'; }) + '</div>' +
+      '<div class="wq2-split two">' +
+      splitBox('tens', '십의 자리', (10 * t) + ' ÷ ' + d + ' = ' + p1) +
+      splitBox('ones', '일의 자리', u + ' ÷ ' + d + ' = ' + p2) + '</div>' +
+      '<div class="wq2-hintline">' + p1 + ' + ' + p2 + ' = ' + q + '!</div>';
+    var o = buildNumOpts(q, '', [q + 1, q - 1, q + 10, q - 10, q + 2, q - 2, d, t + u]);
+    return {
+      key: 'div-ten-' + N + '/' + d,
+      promptHtml: EQ(N + ' ÷ ' + d + ' = ?'),
+      viz: viz, hint: hint,
+      opts: o.opts, ans: o.ans,
+      expHtml: '자릿수를 나눠 볼게요. ' + (10 * t) + ' ÷ ' + d + ' = ' + p1 + ', ' + u + ' ÷ ' + d + ' = ' + p2 + ' → ' + p1 + ' + ' + p2 + ' = ' + q + '이에요.'
+    };
+  }
+
+  function genDivHundred() {
+    var d, h, q2, tries = 0;
+    while (tries++ < 100) {
+      d = ri(2, 9);
+      var hl = []; for (var x = 1; x <= 9; x++) if ((100 * x) % d === 0) hl.push(x);
+      if (!hl.length) continue;
+      h = pick(hl);
+      q2 = ri(1, Math.floor(99 / d));
+      break;
+    }
+    var r = d * q2, N = 100 * h + r, p1 = (100 * h) / d, q = p1 + q2;
+    var bundle = '<div class="wq2-bundlerow"><span class="wq2-blabel">100묶음</span>' +
+      rep(h, function () { return '<span class="wq2-tenb h">100</span>'; }) +
+      '<span class="wq2-restchip" style="margin-left:4px">낱개 ' + r + '개</span></div>';
+    var viz = bundle + '<div class="wq2-split two">' +
+      splitBox('hundred', '백의 자리', (100 * h) + ' ÷ ' + d + ' = ?') +
+      splitBox('tens', '나머지', r + ' ÷ ' + d + ' = ?') + '</div>';
+    var hint = bundle + '<div class="wq2-split two">' +
+      splitBox('hundred', '백의 자리', (100 * h) + ' ÷ ' + d + ' = ' + p1) +
+      splitBox('tens', '나머지', r + ' ÷ ' + d + ' = ' + q2) + '</div>' +
+      '<div class="wq2-hintline">' + p1 + ' + ' + q2 + ' = ' + q + '!</div>';
+    var o = buildNumOpts(q, '', [q + 1, q - 1, q + 10, q - 10, q + 100, q - 100, q + 2, p1 + r, q2]);
+    return {
+      key: 'div-hundred-' + N + '/' + d,
+      promptHtml: EQ(N + ' ÷ ' + d + ' = ?'),
+      viz: viz, hint: hint,
+      opts: o.opts, ans: o.ans,
+      expHtml: '자릿수를 나눠 볼게요. ' + (100 * h) + ' ÷ ' + d + ' = ' + p1 + ', ' + r + ' ÷ ' + d + ' = ' + q2 + ' → ' + p1 + ' + ' + q2 + ' = ' + q + '이에요.'
+    };
+  }
+
+  /* =========================================================
+     🍕 분수
+     ========================================================= */
+  function fracBar(n, shaded, labels) {
+    return '<div class="wq2-fbar" style="grid-template-columns:repeat(' + n + ',minmax(0,1fr))">' +
+      rep(n, function (i) {
+        return '<div class="wq2-fbar-c' + (i < shaded ? ' on' : '') + '">' + (labels ? labels(i) : '') + '</div>';
+      }) + '</div>';
+  }
+
+  function buildPicOpts(n, k) {
+    var key = function (a, b) { var g = gcd(a, b); return (a / g) + '/' + (b / g); };
+    var cText = k + '/' + n, cVal = key(k, n);
+    var seenVal = {}, seenTxt = {};
+    seenVal[cVal] = 1; seenTxt[cText] = 1;
+    var wrong = [];
+    function tryAdd(nn, dd) {
+      if (wrong.length >= 3) return;
+      if (!(nn > 0 && dd > 1 && nn < dd)) return;
+      var txt = nn + '/' + dd, val = key(nn, dd);
+      if (seenVal[val] || seenTxt[txt]) return;
+      seenVal[val] = 1; seenTxt[txt] = 1;
+      wrong.push({ html: FR(nn, dd), text: txt });
+    }
+    shuffle([[k + 1, n], [k - 1, n], [n - k, n], [k, n + 1], [k, n - 1], [k + 1, n + 1], [k + 2, n + 2], [k + 1, n + 2], [k, n + 2]]).forEach(function (p) { tryAdd(p[0], p[1]); });
+    var guard = 0;
+    while (wrong.length < 3 && guard++ < 200) {
+      var dd = ri(2, Math.min(9, n + 3));
+      tryAdd(ri(1, dd - 1), dd);
+    }
+    var all = wrong.map(function (f) { return { html: f.html, text: f.text, ok: false }; });
+    all.push({ html: FR(k, n), text: cText, ok: true });
+    shuffle(all);
+    return { opts: all.map(function (o) { return { html: o.html, text: o.text }; }), ans: idxOfOk(all) };
+  }
+  function genFracPic() {
+    var n = ri(2, 8), k = ri(1, n - 1);
+    var viz = fracBar(n, k, false);
+    var hint = fracBar(n, k, function () { return FR(1, n); }) +
+      '<div class="wq2-hintline">전체 ' + n + '조각 중 ' + k + '조각을 색칠했어요 → ' + FR(k, n) + '!</div>';
+    var o = buildPicOpts(n, k);
+    return {
+      key: 'frac-pic-' + k + '/' + n,
+      promptHtml: STORY('색칠한 부분은 전체의 얼마일까요?'),
+      viz: viz, hint: hint,
+      opts: o.opts, ans: o.ans,
+      expHtml: '전체를 ' + n + '조각으로 똑같이 나눴어요. 그중 ' + k + '조각을 색칠했으니 분모는 ' + n + ', 분자는 ' + k + ' → ' + FR(k, n) + '이에요.'
+    };
+  }
+
+  function genFracWhole() {
+    var n = ri(2, 6), m = ri(2, 9), ans = n * m;
+    var viz = fracBar(n, 1, function (i) { return i === 0 ? m : '?'; });
+    var hint = fracBar(n, n, function () { return m; }) +
+      '<div class="wq2-hintline">한 조각이 ' + m + '씩 ' + n + '조각 → ' + m + ' × ' + n + ' = ' + ans + '!</div>';
+    var o = buildNumOpts(ans, '', [ans + 1, ans - 1, ans + m, ans - m, n + m, (n - 1) * m, (n + 1) * m, ans + 2, ans - 2]);
+    return {
+      key: 'frac-whole-' + m + 'x' + n,
+      promptHtml: STORY('전체의 ' + FR(1, n) + '이 ' + m + '예요.<br>전체는 얼마일까요?'),
+      viz: viz, hint: hint,
+      opts: o.opts, ans: o.ans,
+      expHtml: '전체를 ' + n + '조각으로 나눴을 때 한 조각이 ' + m + '이에요. 그런 조각이 ' + n + '개이니까 ' + m + ' × ' + n + ' = ' + ans + '이에요.'
+    };
+  }
+
+  function genFracPart() {
+    var b = ri(2, 6), m = ri(2, 9), a = ri(1, b - 1), N = b * m, ans = a * m;
+    var viz = '<div class="wq2-fbartop">전체 ' + N + '개</div>' + fracBar(b, a, false);
+    var hint = '<div class="wq2-fbartop">전체 ' + N + '개</div>' + fracBar(b, a, function () { return m + '개'; }) +
+      '<div class="wq2-hintline">' + N + ' ÷ ' + b + ' = ' + m + ', ' + m + ' × ' + a + ' = ' + ans + '개!</div>';
+    var o = buildNumOpts(ans, '개', [ans + 1, ans - 1, ans + m, ans - m, m, N - a, ans + 2, ans - 2, a + m]);
+    return {
+      key: 'frac-part-' + a + '/' + b + 'of' + N,
+      promptHtml: STORY('전체가 ' + N + '개예요.<br>전체의 ' + FR(a, b) + '은 몇 개일까요?'),
+      viz: viz, hint: hint,
+      opts: o.opts, ans: o.ans,
+      expHtml: '전체를 ' + b + '묶음으로 나누면 한 묶음이 ' + N + ' ÷ ' + b + ' = ' + m + '개예요. 그중 ' + a + '묶음이니까 ' + m + ' × ' + a + ' = ' + ans + '개예요.'
+    };
+  }
+
+  function genFracAdd() {
+    var dens = [2, 3, 4, 5, 6, 8];
+    var b, d, a, c, L, num, tries = 0;
+    while (tries++ < 200) {
+      b = pick(dens); d = pick(dens);
+      if (b === d) continue;
+      L = lcm(b, d);
+      if (L > 24) continue;
+      a = ri(1, b - 1); c = ri(1, d - 1);
+      num = a * (L / b) + c * (L / d);
+      if (num > L) continue;
+      break;
+    }
+    var x = a * (L / b), y = c * (L / d);
+    var res = redFrac(num, L);
+    var viz = '<div class="wq2-fbarwrap"><div class="wq2-fbartop">' + FR(a, b) + '</div>' + fracBar(b, a, false) + '</div>' +
+      '<div class="wq2-fbarwrap" style="margin-top:7px"><div class="wq2-fbartop">' + FR(c, d) + '</div>' + fracBar(d, c, false) + '</div>';
+    var smallBar = function (sh) {
+      return '<div class="wq2-fbar small" style="grid-template-columns:repeat(' + L + ',minmax(0,1fr))">' +
+        rep(L, function (i) { return '<div class="wq2-fbar-c' + (i < sh ? ' on' : '') + '"></div>'; }) + '</div>';
+    };
+    var hint = '<div class="wq2-fbarwrap"><div class="wq2-fbartop">' + FR(x, L) + '</div>' + smallBar(x) + '</div>' +
+      '<div class="wq2-fbarwrap" style="margin-top:7px"><div class="wq2-fbartop">' + FR(y, L) + '</div>' + smallBar(y) + '</div>' +
+      '<div class="wq2-hintline">' + FR(x, L) + ' + ' + FR(y, L) + ' = ' + FR(num, L) +
+      (res.d !== L || num !== res.n ? ' = ' + res.html : '') + '!</div>';
+    var cands = [
+      [a + c, b + d], [a + c, L], [num + 1, L], [num - 1, L], [num - x, L], [num + y, L],
+      [a + c, b * d], [x * y, L], [num, b * d], [a * c, L], [num + 2, L]
+    ];
+    var o = buildFracOpts(num, L, cands);
+    return {
+      key: 'frac-add-' + a + '/' + b + '+' + c + '/' + d,
+      promptHtml: EQ(FR(a, b) + ' + ' + FR(c, d) + ' = ?'),
+      viz: viz, hint: hint,
+      opts: o.opts, ans: o.ans,
+      expHtml: '분모를 ' + L + '(으)로 통분해요. ' + FR(a, b) + ' = ' + FR(x, L) + ', ' + FR(c, d) + ' = ' + FR(y, L) +
+        ' → ' + FR(x, L) + ' + ' + FR(y, L) + ' = ' + FR(num, L) +
+        (res.d !== L || num !== res.n ? ' = ' + res.html : '') + '이에요.'
+    };
+  }
+
+  function fracGrid(rows, cols, filled, labels) {
+    var html = '<div class="wq2-fgrid">';
+    for (var r = 0; r < rows; r++) {
+      var idx = 0;
+      html += '<div class="wq2-frow" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr))">';
+      for (var c = 0; c < cols; c++) {
+        var on = labels ? (idx < filled) : false;
+        html += '<div class="wq2-fcell' + (on ? ' on' : '') + '">' + (on && labels ? labels() : '') + '</div>';
+        idx++;
+      }
+      html += '</div>';
+    }
+    return html + '</div>';
+  }
+  function genFracDivUnit() {
+    var N = ri(2, 6), d = ri(2, 6), ans = N * d;
+    var cellHtml = FR(1, d);
+    var viz = fracGrid(N, d, 0, null);
+    var hint = fracGrid(N, d, N * d, function () { return cellHtml; }) +
+      '<div class="wq2-hintline">' + FR(1, d) + '조각이 ' + d + '개씩 ' + N + '줄 = ' + ans + '번!</div>';
+    var o = buildNumOpts(ans, '번', [ans + 1, ans - 1, N + d, ans - N, (N - 1) * d, N * (d + 1), ans + 2, ans - 2, N + d + 1]);
+    return {
+      key: 'frac-div-' + N + '÷1/' + d,
+      promptHtml: EQ(N + ' ÷ ' + FR(1, d) + ' = ?'),
+      viz: viz, hint: hint,
+      opts: o.opts, ans: o.ans,
+      expHtml: N + ' 안에 ' + FR(1, d) + '이 몇 개 있는지 세어요. 한 줄에 ' + d + '개씩 ' + N + '줄이라 ' + d + ' × ' + N + ' = ' + ans + '번! (' + N + ' × ' + d + ' = ' + ans + ')'
+    };
+  }
+  function genFracDivFrac() {
+    var b = ri(3, 8), a = ri(2, b - 1), ans = a;
+    var cellHtml = FR(1, b);
+    var viz = fracGrid(1, b, 0, null);
+    var hint = fracGrid(1, b, a, function () { return cellHtml; }) +
+      '<div class="wq2-hintline">' + FR(1, b) + '조각이 ' + a + '개 → ' + ans + '번!</div>';
+    var o = buildNumOpts(ans, '번', [ans + 1, ans - 1, b, b - a, ans + 2, ans - 2, a + b, b + 1]);
+    return {
+      key: 'frac-div-' + a + '/' + b + '÷1/' + b,
+      promptHtml: EQ(FR(a, b) + ' ÷ ' + FR(1, b) + ' = ?'),
+      viz: viz, hint: hint,
+      opts: o.opts, ans: o.ans,
+      expHtml: FR(a, b) + '(은)는 ' + FR(1, b) + '이 ' + a + '개 모인 것이에요. ' + FR(1, b) + '으로 나누면 몇 개인지 세는 거라 ' + ans + '번이에요.'
+    };
+  }
+  function genFracDiv() {
+    return Math.random() < 0.72 ? genFracDivUnit() : genFracDivFrac();
+  }
+
+  /* ---------- 영역·유형 ---------- */
+  var AREAS = [
+    { id: 'mul', label: '× 곱셈', subs: [{ id: 'one', label: '한 자리' }, { id: 'ten', label: '십의 자리' }, { id: 'hundred', label: '백의 자리' }] },
+    { id: 'div', label: '÷ 나눗셈', subs: [{ id: 'one', label: '한 자리' }, { id: 'ten', label: '십의 자리' }, { id: 'hundred', label: '백의 자리' }] },
+    { id: 'frac', label: '🍕 분수', subs: [{ id: 'pic', label: '그림 보고 분수' }, { id: 'whole', label: '전체 구하기' }, { id: 'part', label: '부분 구하기' }, { id: 'add', label: '통분 덧셈' }, { id: 'div', label: '분수 나눗셈' }] }
+  ];
+  var DEFAULTS = {
+    g2: { mul: 'ten', div: 'one', frac: 'pic' },
+    g5: { mul: 'hundred', div: 'hundred', frac: 'div' }
+  };
+  var GEN = {
+    mul: { one: genMulOne, ten: genMulTen, hundred: genMulHundred },
+    div: { one: genDivOne, ten: genDivTen, hundred: genDivHundred },
+    frac: { pic: genFracPic, whole: genFracWhole, part: genFracPart, add: genFracAdd, div: genFracDiv }
+  };
+  function make(area, sub) {
+    var g = GEN[area] && GEN[area][sub];
+    if (!g) return null;
+    var q = g();
+    q.area = area; q.sub = sub;
+    return q;
+  }
+  window.WQDATA = { AREAS: AREAS, DEFAULTS: DEFAULTS, make: make, GEN: GEN };
+})();

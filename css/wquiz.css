@@ -1,0 +1,188 @@
+/* ===== 📐 주말 수학 퀴즈 — 그림 원리 화면 (× 곱셈 · ÷ 나눗셈 · 🍕 분수) =====
+   app.css 뒤에 불러온다. 놀이 화면은 wq2- 접두사로만 스타일을 붙인다. */
+
+.wq-lv{background:#FDF8F0}
+.wq-lv > #wqLearn{max-width:470px;margin:0 auto;padding:12px 14px calc(30px + env(safe-area-inset-bottom));min-height:100vh}
+.wq2-conf{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:70}
+
+/* 상단 바 */
+.wq2-top{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.wq2-bk{width:36px;height:36px;border-radius:50%;background:#fff;box-shadow:0 4px 12px rgba(190,120,140,.16);
+  font-size:17px;color:#C25E7C;display:grid;place-items:center;flex:0 0 auto}
+.wq2-bk:active{transform:scale(.94)}
+.wq2-ttl{flex:1 1 auto;min-width:0;font-family:'Jua';font-size:17px;color:#4A3B30;line-height:1.2;letter-spacing:-.2px;white-space:nowrap}
+.wq2-badge{flex:0 0 auto;font-family:'Jua';font-size:11.5px;line-height:1;color:#94650F;background:#FFF1C2;
+  border:1.5px solid #F1D27C;border-radius:999px;padding:6px 9px 7px;white-space:nowrap}
+
+/* 진행 줄 */
+.wq2-prog{display:flex;align-items:center;gap:8px;margin:0 2px 9px}
+.wq2-dots{display:flex;gap:5px}
+.wq2-dots i{display:block;width:8px;height:8px;border-radius:50%;background:#EADFD2;transition:.2s}
+.wq2-dots i.done{background:#FFB3CB}
+.wq2-dots i.cur{background:#E15C86;transform:scale(1.25)}
+.wq2-count{margin-left:auto;font-family:'Jua';font-size:12px;color:#B0808E;white-space:nowrap}
+.wq2-stars{display:flex;gap:2px}
+.wq2-stars .wq-star{width:15px;height:15px}
+.wq2-stars .wq-star path{stroke:#CDB9C4}
+
+/* 영역 탭 */
+.wq2-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#fff;border:2px solid #E7DDF8;
+  border-radius:999px;padding:4px;box-shadow:0 3px 10px rgba(150,120,190,.10);margin-bottom:9px}
+.wq2-tab{font-family:'Jua';font-size:14.5px;line-height:1;color:#9A8C9E;border-radius:999px;padding:8px 2px 9px;white-space:nowrap}
+.wq2-tab.on{background:#E9E1FF;color:#6B58B8;box-shadow:0 2px 6px rgba(120,95,200,.18);font-weight:400}
+
+/* 난이도·유형 칩 */
+.wq2-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.wq2-chip{font-family:'Jua';font-size:12.5px;line-height:1;color:#8E7F78;background:#fff;border:1.5px solid #EADFD2;
+  border-radius:999px;padding:7px 11px 8px;white-space:nowrap}
+.wq2-chip.on{background:#DDF4EC;border-color:#7BCBB5;color:#1E7E68}
+.wq2-chip.on::before{content:'✓ ';font-size:10.5px}
+
+/* 문제 카드 */
+.wq2-card{background:#fff;border:2px dashed #D9CFF3;border-radius:22px;padding:14px 11px 13px 11px;
+  box-shadow:0 6px 18px rgba(170,140,180,.12)}
+.wq2-prompt{text-align:center;color:#3E3128}
+.wq2-story{font-family:'Jua';font-size:16.5px;line-height:1.5;letter-spacing:-.2px;word-break:keep-all}
+.wq2-eq{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;font-family:'Jua';
+  font-size:27px;line-height:1.25;letter-spacing:.3px;color:#3E3128}
+.wq2-story + .wq2-eq{font-size:20px;margin-top:5px;color:#6B5A4E}
+.wq2-pen{font-size:19px;line-height:1}
+.wq2-num{font-family:'Jua'}
+
+/* 분수 모양 */
+.wq2-fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;
+  margin:0 2px;font-family:'Jua';font-size:.8em}
+.wq2-fr .n{border-bottom:2.2px solid currentColor;padding:0 5px 1px;min-width:1.05em;text-align:center}
+.wq2-fr .d{padding-top:1px;text-align:center}
+
+.wq2-viz{margin-top:12px}
+
+/* × 한 자리 — 묶음 그림 */
+.wq2-groups{display:grid;gap:7px}
+.wq2-gbox{background:#FFF9EC;border:2px solid #F3DCA6;border-radius:14px;padding:6px 4px 5px;text-align:center;min-width:0}
+.wq2-gicons{display:flex;flex-wrap:wrap;justify-content:center;gap:1px;font-size:16px;line-height:1.15;min-height:20px}
+.wq2-glab{font-family:'Jua';font-size:11.5px;color:#A58A55;margin-top:3px;white-space:nowrap}
+.wq2-glab .on{color:#C2701F}
+
+/* 자릿수 쪼개기 카드 */
+.wq2-split{display:grid;gap:7px}
+.wq2-split.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.wq2-split.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.wq2-sbox{border-radius:14px;padding:8px 3px 9px;text-align:center;border:2px solid;min-width:0}
+.wq2-sbox .wq2-slab{font-family:'Jua';font-size:11px;line-height:1.1;margin-bottom:4px;opacity:.85;white-space:nowrap}
+.wq2-sbox .wq2-sexpr{font-family:'Jua';font-size:14px;line-height:1.25;white-space:nowrap;letter-spacing:-.3px}
+.wq2-split.three .wq2-sexpr{font-size:12.5px}
+.wq2-sbox.hundred{background:#EAF4FF;border-color:#A9CDF3;color:#2C6AA8}
+.wq2-sbox.tens{background:#FFF4D9;border-color:#F1D48D;color:#9A6410}
+.wq2-sbox.ones{background:#FFEAF2;border-color:#F6B7CC;color:#B4457A}
+
+/* ÷ — 10묶음·100묶음 */
+.wq2-bundlerow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;margin-bottom:9px}
+.wq2-blabel{font-family:'Jua';font-size:11px;color:#9A8A94;margin-right:2px}
+.wq2-tenb{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 5px;border-radius:9px;
+  background:#E9E1FF;border:1.5px solid #B9A8EC;color:#6B58B8;font-family:'Jua';font-size:13px;line-height:1}
+.wq2-tenb.h{background:#EAF4FF;border-color:#A9CDF3;color:#2C6AA8}
+.wq2-oneb{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;
+  background:#FFEAF2;border:1.5px solid #F6B7CC;color:#B4457A;font-family:'Jua';font-size:12px;line-height:1}
+.wq2-restchip{font-family:'Jua';font-size:12px;line-height:1;background:#FFF4D9;border:1.5px solid #F1D48D;
+  color:#9A6410;border-radius:999px;padding:6px 10px 7px;white-space:nowrap}
+
+/* ÷ 한 자리 — 접시 그림 */
+.wq2-plates{display:grid;gap:7px}
+.wq2-plate{background:#F2FBF7;border:2px solid #A9DFCE;border-radius:14px;padding:6px 2px 5px;text-align:center;min-width:0}
+.wq2-plate .pt{display:block;font-size:19px;line-height:1.1}
+.wq2-plate .pv{display:block;font-family:'Jua';font-size:14px;line-height:1.2;color:#9BBFB2;margin-top:2px}
+.wq2-plate.on{background:#DDF4EC;border-color:#6BC2A8}
+.wq2-plate.on .pv{color:#1E7E68}
+
+/* 분수 막대 */
+.wq2-fbarwrap{margin-top:2px}
+.wq2-fbartop{font-family:'Jua';font-size:12.5px;line-height:1.3;color:#8A7A80;text-align:center;margin-bottom:4px}
+.wq2-fbar{display:grid;gap:2px;border:2px solid #D8C8E8;border-radius:10px;overflow:hidden;background:#fff}
+.wq2-fbar-c{height:34px;background:#FFFDF7;border-right:1px solid #EADFF2;display:grid;place-items:center;
+  font-family:'Jua';font-size:11px;line-height:1;color:#8E7F78;min-width:0;overflow:hidden}
+.wq2-fbar-c:last-child{border-right:0}
+.wq2-fbar-c.on{background:#FFE28A;color:#8A5A12}
+.wq2-fbar.small{gap:1px;border-radius:7px;border-width:1.5px}
+.wq2-fbar.small .wq2-fbar-c{height:18px;border-right-width:1px}
+.wq2-fbar.small .wq2-fbar-c.on{background:#FFD65C}
+
+/* 분수 나눗셈 — 줄×칸 막대 그림 */
+.wq2-fgrid{display:flex;flex-direction:column;gap:5px;max-width:300px;margin:0 auto}
+.wq2-frow{display:grid;gap:3px}
+.wq2-fcell{height:29px;border-radius:7px;background:#FFF9E6;border:1.5px solid #F0DC9E;display:grid;place-items:center;
+  font-family:'Jua';font-size:11px;line-height:1;color:#C2A657;min-width:0;overflow:hidden}
+.wq2-fcell.on{background:#FFE07A;border-color:#E9B63A;color:#8A5A12}
+.wq2-fcell .wq2-fr{font-size:12px;margin:0}
+.wq2-fcell .wq2-fr .n{border-bottom-width:1.5px;padding:0 2px}
+.wq2-fcell .wq2-fr .d{padding-top:0}
+
+/* 힌트 말풍선 */
+.wq2-hintline{margin-top:10px;text-align:center;font-family:'Jua';font-size:13.5px;line-height:1.4;color:#B4457A;
+  background:#FFEAF2;border-radius:16px;padding:7px 10px 8px;word-break:keep-all}
+.wq2-hintline .wq2-fr{font-size:.8em;vertical-align:middle;margin:0 1px}
+
+/* 그림 힌트 버튼 */
+.wq2-hintbtn{display:flex;align-items:center;justify-content:center;gap:5px;margin:11px auto 0;font-family:'Jua';
+  font-size:14px;line-height:1;color:#8A5A12;background:#FFF0B8;border:1.5px solid #F0D27A;border-radius:999px;
+  padding:10px 18px 11px;box-shadow:0 3px 0 #EBD08A}
+.wq2-hintbtn.on{background:#FFE07A}
+.wq2-hintbtn:active{transform:translateY(2px);box-shadow:none}
+
+/* 4지선다 (2×2) */
+.wq2-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.wq2-opt{position:relative;min-height:56px;background:#fff;border:2px solid #F6BFD1;border-radius:16px;
+  font-family:'Jua';font-size:22px;line-height:1.1;color:#3E3128;display:flex;align-items:center;justify-content:center;
+  padding:8px 6px;box-shadow:0 4px 0 #F6D5DF;min-width:0}
+.wq2-opt.o2{border-color:#A9DFCE;box-shadow:0 4px 0 #CDEEE3}
+.wq2-opt.o3{border-color:#F1D48D;box-shadow:0 4px 0 #F4E3B6}
+.wq2-opt.o4{border-color:#C3B4EC;box-shadow:0 4px 0 #DCD3F5}
+.wq2-opt:active{transform:translateY(2px)}
+.wq2-opt[disabled]{cursor:default}
+.wq2-opt.ok{background:#DDF4EC;border-color:#3FA98A;box-shadow:0 4px 0 #3FA98A;color:#1E6E5A}
+.wq2-opt.bad{background:#FCDDE1;border-color:#D64545;box-shadow:0 4px 0 #D64545;color:#A62B2B}
+.wq2-opt.dim{opacity:.42}
+.wq2-opt.ok:active,.wq2-opt.bad:active,.wq2-opt.dim:active{transform:none}
+.wq2-optmark{position:absolute;top:-8px;right:-4px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
+  font-size:13px;line-height:1;color:#fff;background:#3FA98A}
+.wq2-opt.bad .wq2-optmark{background:#D64545}
+.wq2-opt .wq2-fr{font-size:.86em}
+
+/* 풀이 · 다음 버튼 */
+.wq2-ex{margin-top:11px;border-radius:16px;padding:10px 12px;border:2px dashed}
+.wq2-ex.ok{background:#E9F8F0;border-color:#8ECFB4}
+.wq2-ex.bad{background:#FFF6E6;border-color:#EBC88E}
+.wq2-ext{font-family:'Jua';font-size:15px;line-height:1.4;margin-bottom:4px;letter-spacing:-.2px}
+.wq2-ex.ok .wq2-ext{color:#2F8F4E}
+.wq2-ex.bad .wq2-ext{color:#C07A13}
+.wq2-exb{font-size:13px;line-height:1.6;color:#3B4A6B;letter-spacing:-.2px;word-break:keep-all}
+.wq2-next{display:block;width:100%;margin-top:11px;font-family:'Jua';font-size:17px;line-height:1;background:#FFD23F;
+  color:#3E3128;border-radius:16px;padding:13px 10px 14px;box-shadow:0 4px 0 #E0A81E}
+.wq2-next:active{transform:translateY(2px);box-shadow:0 2px 0 #E0A81E}
+
+/* 결과 화면 */
+.wq2-result{padding:16px 12px 6px}
+.wq2-rtop{text-align:center}
+.wq2-rk{font-size:12.5px;line-height:1.45;color:#8A7A80;margin-bottom:4px}
+.wq2-rs{font-family:'Jua';font-size:32px;line-height:1.1;color:#3E3128;margin-bottom:9px}
+.wq2-rs b{color:#E15C86;font-size:38px}
+.wq2-rstars{display:flex;justify-content:center;gap:6px;margin-bottom:13px}
+.wq2-rstars .wq-star{width:25px;height:25px}
+.wq2-rstars .wq-star path{stroke:#4A3B30}
+.wq2-rcard{border-radius:16px;padding:12px 10px;margin-bottom:10px;text-align:center;border:2px solid}
+.wq2-rcard.win{background:#FFF2F7;border-color:#F6B7CC}
+.wq2-rcard.lose{background:#F1F6FD;border-color:#C3D5F0}
+.wq2-rbig{font-family:'Jua';font-size:16px;line-height:1.45;color:#3E3128;letter-spacing:-.2px;word-break:keep-all}
+.wq2-rcard.win .wq2-rbig{color:#D9487A}
+.wq2-rsm{font-size:12px;line-height:1.55;color:#5a6a8a;margin-top:5px;word-break:keep-all}
+.wq2-rrev{display:flex;justify-content:center;gap:8px;margin:0 0 12px}
+.wq2-rchip{width:30px;height:30px;border-radius:50%;border:2px solid;display:grid;place-items:center;
+  font-family:'Jua';font-size:14px;line-height:1}
+.wq2-rchip.y{background:#D9F6E3;color:#2F8F4E;border-color:#2F8F4E}
+.wq2-rchip.n{background:#FCDDE1;color:#D64545;border-color:#D64545}
+.wq2-backrow{text-align:center;margin-top:6px}
+.wq2-link{font-family:'Jua';font-size:13px;color:#8A7A80;text-decoration:underline;text-underline-offset:3px;padding:4px 6px}
+
+@media (prefers-reduced-motion:reduce){
+  .wq2-opt,.wq2-next,.wq2-hintbtn{transition:none}
+}
