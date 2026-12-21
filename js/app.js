@@ -624,11 +624,18 @@ function delTx(id) {
 
 /* ---------- 퀴즈 ---------- */
 function quizDoneKey(sub) { return today() + '|' + sub; }
+/* 아이별 난이도 세트 — 윤이(k1) 고학년 / 봄이(k2) 저학년. 예전 QUIZ 하나뿐일 때도 동작한다 */
+function quizData(sub) {
+  var byKid = window.QUIZ_BY_KID && window.QUIZ_BY_KID[S.who];
+  if (byKid && byKid[sub]) return byKid[sub];
+  return window.QUIZ[sub];
+}
 function renderQuiz() {
   var k = K();
   var sub = S.quiz.sub;
   var log = k.quiz.log || {};
-  var html = '<div class="phead"><div><h2>📚 오늘의 퀴즈</h2><p class="sub">' + esc(KIDS[S.who].name) + '이의 문제 · 5문제에 도전!</p></div></div>';
+  var level = S.who === 'k1' ? '고학년' : '저학년';
+  var html = '<div class="phead"><div><h2>📚 오늘의 퀴즈</h2><p class="sub">' + esc(KIDS[S.who].name) + '이의 ' + level + ' 문제 · 5문제에 도전!</p></div></div>';
   html += '<div class="subjrow">' + Object.keys(SUBJ).map(function (id) {
     var s = SUBJ[id], done = !!log[quizDoneKey(id)];
     return '<button class="subj ' + s.cls + (id === sub ? ' on' : '') + '" data-act="q-sub" data-sub="' + id + '">' +
@@ -688,13 +695,14 @@ function startQuiz() {
   var sub = S.quiz.sub;
   var k = K();
   var solved = k.quiz.solved[sub] || {};
-  var all = QUIZ[sub].qs.map(function (q, i) { return i; });
+  var bank = quizData(sub).qs;
+  var all = bank.map(function (q, i) { return i; });
   all.sort(function (a, b) {
     var d = (solved[a] || 0) - (solved[b] || 0);
     if (d) return d;
     return Math.random() - 0.5;
   });
-  S.quiz.set = all.slice(0, 5).map(function (i) { return prepQ(QUIZ[sub].qs[i], i); });
+  S.quiz.set = all.slice(0, 5).map(function (i) { return prepQ(bank[i], i); });
   S.quiz.i = 0; S.quiz.right = 0; S.quiz.picked = -1; S.quiz.last = null;
   S.quiz.practice = !!k.quiz.log[quizDoneKey(sub)];
   renderQuiz();
@@ -1287,6 +1295,7 @@ document.addEventListener('click', function (ev) {
       var wid = el.getAttribute('data-who');
       if (!KIDS[wid] || wid === S.who) break;
       S.who = wid;
+      S.quiz.set = null; S.quiz.i = 0; S.quiz.right = 0; S.quiz.picked = -1; S.quiz.last = null;   /* 아이가 바뀌면 풀던 문제를 비운다(난이도 세트가 다르므로) */
       try { localStorage.setItem(WHO_KEY, S.who); } catch (e) { }
       if (S.view === 'map') { renderMap(); } else { go('map'); }
       toast(KIDS[wid].name + '이 아지트로 바꿨어요');
@@ -1301,6 +1310,7 @@ document.addEventListener('click', function (ev) {
     }
     case 'pick':
       S.who = el.getAttribute('data-who');
+      S.quiz.set = null; S.quiz.i = 0; S.quiz.right = 0; S.quiz.picked = -1; S.quiz.last = null;
       try { localStorage.setItem(WHO_KEY, S.who); } catch (e) { }
       hideGate(); S.view = 'map'; go('map'); maybeSeedCoupons(); break;
 
