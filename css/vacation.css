@@ -537,16 +537,21 @@
   text-shadow:0 0 4px rgba(255,196,70,.9);z-index:3}
 .vv-spbody{position:absolute;top:15px;bottom:16px;left:0;right:0;display:flex;justify-content:center;align-items:flex-start;gap:2px;
   overflow:hidden;padding:1px 2px 0;z-index:2}
-.vv-sptitle{display:block;writing-mode:vertical-rl;text-orientation:upright;font-size:10.5px;font-weight:800;line-height:1.05;
-  letter-spacing:-.4px;color:var(--tx);white-space:nowrap;word-break:keep-all}
-.vv-spine.long .vv-sptitle{font-size:9px;letter-spacing:-.6px}
-.vv-spine.xlong .vv-sptitle{font-size:8px;letter-spacing:-.5px}
-.vv-spauthor{display:block;writing-mode:vertical-rl;text-orientation:upright;font-size:7px;font-weight:600;line-height:1.05;
-  letter-spacing:-.3px;color:var(--tx);opacity:.78;white-space:nowrap}
+/* 책등 안쪽 글자(세로 제목·저자·월 띠 숫자)만 고딕 세로 조판 — 앱 전체 글씨체는 건드리지 않는다 (!important 는 글씨 설정 덮어쓰기 방지) */
+.vv-sptitle{display:block;writing-mode:vertical-rl;text-orientation:upright;
+  font-family:'Noto Sans KR','Pretendard',system-ui,sans-serif !important;
+  font-size:10.2px;font-weight:700;line-height:1.08;letter-spacing:.35px;color:var(--tx);white-space:nowrap;word-break:keep-all}
+.vv-spine.long .vv-sptitle{font-size:9.1px;letter-spacing:.3px}
+.vv-spine.xlong .vv-sptitle{font-size:7.9px;letter-spacing:.2px}
+.vv-spine.xxlong .vv-sptitle{font-size:7.4px;letter-spacing:.05px}
+.vv-spauthor{display:block;writing-mode:vertical-rl;text-orientation:upright;
+  font-family:'Noto Sans KR','Pretendard',system-ui,sans-serif !important;
+  font-size:7px;font-weight:500;line-height:1.08;letter-spacing:.15px;color:var(--sub,var(--tx));white-space:nowrap}
 .vv-spband{position:absolute;left:0;right:0;bottom:0;height:14px;display:flex;align-items:center;justify-content:center;
-  font-size:8.5px;font-weight:800;letter-spacing:.2px;line-height:1;color:#FFF9EE;z-index:3;border-top:1px solid rgba(255,255,255,.25)}
-.vv-spband.m12{background:#2F5D50}
-.vv-spband.m1{background:#A24F38}
+  font-family:'Noto Sans KR','Pretendard',system-ui,sans-serif !important;
+  font-size:8.5px;font-weight:700;letter-spacing:.2px;line-height:1;color:var(--bf,#FFF9EE);background:var(--b,#2F5D50);z-index:3;border-top:1px solid rgba(255,255,255,.25)}
+.vv-spband.m12{background:var(--b,#2F5D50)}
+.vv-spband.m1{background:var(--b,#A24F38)}
 .vv-slot{display:block;width:100%;height:var(--h,112px);padding:0;border-radius:3px 3px 1px 1px;cursor:pointer;
   background:linear-gradient(90deg,#FFFFFF 0%,#FFFFFF 72%,#F4EEE4 90%,#EAE2D5 100%);
   border:1px solid #D6C7B2;border-top:2px solid #E9DFCE;
@@ -564,9 +569,10 @@
   .vv-woodttl{font-size:14px;letter-spacing:1.2px}
   .vv-woodbadge{font-size:10px;padding:4px 8px}
   .vv-wgrid{gap:1.5px;padding:5px 4px 0}
-  .vv-sptitle{font-size:9.5px}
-  .vv-spine.long .vv-sptitle{font-size:8.5px}
-  .vv-spine.xlong .vv-sptitle{font-size:7.5px}
-  .vv-spauthor{font-size:6.5px}
+  .vv-sptitle{font-size:9.4px;letter-spacing:.3px}
+  .vv-spine.long .vv-sptitle{font-size:8.5px;letter-spacing:.25px}
+  .vv-spine.xlong .vv-sptitle{font-size:7.4px;letter-spacing:.15px}
+  .vv-spine.xxlong .vv-sptitle{font-size:7.2px;letter-spacing:0}
+  .vv-spauthor{font-size:6.5px;letter-spacing:.1px}
   .vv-rdvbtn{padding:6px 9px 7px}
 }

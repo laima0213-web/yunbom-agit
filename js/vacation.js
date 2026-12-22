@@ -865,36 +865,186 @@
   /* ---------- 📚 원목 독서 트래커 책장 (아이보리 배경 · 8칸 × 4줄 = 32칸부터 · 8칸(한 줄) 단위 자동 확장) ----------
      · 채워진 칸: 세로 제목 + 작은 세로 저자 + 하단 월 띠(12 / 1) + 한줄평 쓴 책은 금빛 ★
      · 빈 칸: 하얀 책등 자리 (#FFFFFF · 연한 우드 테두리 · 칸마다 조금씩 다른 높이) — 누르면 안내 토스트
-     · 색·높이는 책 key/제목 해시로 결정적 배정 (새로 그려도 같은 책은 같은 책등) */
+     · 책등 색(agit-v61): 실제 책 표지에서 뽑은 색(SPINE_COLOR_ROWS)을 먼저 쓰고, 새 책은 표지 샘플링(CORS 허용 시),
+       그래도 안 되면 해시 팔레트 — 높이는 책 key/제목 해시로 결정적 배정 (새로 그려도 같은 책은 같은 책등) */
   var SPINE_PAL = [
-    ['#6B3438', '#FFF6EA'], ['#1F5F42', '#FFF6EA'], ['#EFE7D8', '#5A4632'], ['#536E88', '#FFF6EA'],
-    ['#5F7D6A', '#FFF6EA'], ['#A85440', '#FFF6EA'], ['#263B58', '#FFF6EA'], ['#B78D3D', '#FFF9EC'],
-    ['#9D6D73', '#FFF6EA'], ['#383C42', '#FFF6EA'], ['#7A5C3E', '#FFF6EA'], ['#3F6B75', '#FFF6EA']
+    ['#6B3438', '#FFF6EA', '#D9C4BC'], ['#1F5F42', '#FFF6EA', '#C5CFBE'], ['#EFE7D8', '#5A4632', '#766552'], ['#536E88', '#FFF6EA', '#F3ECE3'],
+    ['#4F6E5B', '#FFF6EA', '#EAE6D9'], ['#A85440', '#FFF6EA', '#FAECE0'], ['#263B58', '#FFF6EA', '#C7C5C4'], ['#8F6B22', '#FFF9EC', '#FCF5E6'],
+    ['#8F5F65', '#FFF6EA', '#F8EDE2'], ['#383C42', '#FFF6EA', '#CBC6BE'], ['#7A5C3E', '#FFF6EA', '#E8DCCD'], ['#3F6B75', '#FFF6EA', '#E4E3DA']
   ];
+  /* 2026-12-22: 2026-12 윤이 13권 + 봄이 10권 + 참고 2026-11 7권 = 30권 표지를 실제로 내려받아 PIL 로 대표색을 뽑고 눈으로 대조한 값
+     [책 id, 정규화 제목(공백 제거), 책등 배경, 하단 띠, 제목 글자, 띠 글자, 저자 글자] — 글자 대비는 모두 WCAG 4.5:1 이상 */
+  var SPINE_COLOR_ROWS = [
+    ['rdmx3wguudcq5', '의자게임', '#6B4B3F', '#AE3B34', '#FFF8EE', '#FFF6E6', '#EAD8CB'],
+    ['rdmxb8sx833w7', '셜록홈스', '#5C4A3B', '#9E5A55', '#FFF6E8', '#FFF8F0', '#E6D3C1'],
+    ['rdmxb98xs17ka', '책먹는여우', '#F0E070', '#E07A3E', '#33241A', '#2E1A0C', '#5B3D24'],
+    ['rdmxd1b1npm1m', '플렌더스의개', '#47785F', '#D9B274', '#FFFFFF', '#3A2D18', '#EDF6EF'],
+    ['rdmxfu4sdhabv', '셋중하나는외롭다', '#E8BFC8', '#3F6B49', '#3E2C39', '#F4FAF0', '#6B4A55'],
+    ['rdmxjzjhzgspu', '수상한이웃집시노다1', '#1E78B4', '#F2C463', '#FFFFFF', '#3A2A10', '#F7FBFF'],
+    ['rdmxoc4v7f728', '수상한이웃집시노다3', '#BC4D28', '#2F7578', '#FFFFFF', '#F2FAF8', '#FFF6EE'],
+    ['rdmxpvl2souom', '수상한이웃집시노다6', '#E8A33C', '#C7471E', '#33200E', '#FFF6EA', '#4A2E10'],
+    ['rdmxrce8nmgte', '폭풍의언덕', '#A82A6B', '#F2D3DC', '#FFFFFF', '#6E1B49', '#FAD9E6'],
+    ['rdmxrcekk07wa', '말하지않으면', '#7FBF93', '#E292A8', '#123326', '#3F1520', '#1F4435'],
+    ['rdmxtkvmd1znr', '장화홍련전', '#8E4E77', '#EFB2CB', '#FFFFFF', '#5A2040', '#F8DDEC'],
+    ['rdmxvir10h3va', '사랑은초록', '#3CBCEE', '#F49AB0', '#0E2C3E', '#431622', '#10384D'],
+    ['rdmxyhakr5cdi', '시간고양이6', '#4E71AA', '#CFE2F3', '#FFFFFF', '#24395B', '#F3F7FD'],
+    ['rdmxd4h0z054r', '갈라진우리나라한구전쟁', '#F1E8D9', '#9C4B33', '#2B2118', '#FFF6EA', '#5B4A3A'],
+    ['rdmxd4wjwtkfw', '별일없는수요일', '#9ACFDF', '#44707D', '#173A46', '#F4FBFC', '#1D414E'],
+    ['rdmxduicz7m1y', '마다니만한축구선는없어', '#3E7C45', '#CBD45B', '#FFFFFF', '#26330F', '#EEF8EA'],
+    ['rdmxduj1s1i2y', '새로운조선을꿈꾼영조와정조', '#274B7A', '#D9B45C', '#FFFFFF', '#3A2B0E', '#D6E2F4'],
+    ['rdmxgq3yggpd0', '금니아니고똥니', '#F7E01C', '#15796F', '#26200E', '#FFFFFF', '#3A3212'],
+    ['rdmxvirf7y4pm', '지는건싫어', '#D9231F', '#F7E21A', '#FFFFFF', '#3A1208', '#FFF3E8'],
+    ['rdmxwff5uexfv', '가만히들어주었었어', '#7FCBD2', '#C43A5E', '#163C40', '#FFFFFF', '#1B464B'],
+    ['rdmxwfg2kwwst', '소원팔찌소동', '#145A7C', '#CFD24C', '#FFFFFF', '#1E2A12', '#CFE4EE'],
+    ['rdmxxus3n42qe', '동전먹는고양이', '#7EA9CF', '#8A6A44', '#172B42', '#FFF6E8', '#1E3550'],
+    ['rdmxxvjk3lj55', '바삭바삭갈매기', '#7FA37B', '#D9B25E', '#1E2E1C', '#2E200C', '#1D331E'],
+    ['rdmwmo54dsoo3', '못갖춘마디', '#6E6187', '#E0A57B', '#FFFFFF', '#3A2312', '#F1E9F8'],
+    ['rdmwx7te2eyro', '요괴객주호원각', '#2E3A7A', '#C9A45A', '#FFFFFF', '#2A1C0A', '#C9D2F2'],
+    ['rdmwx7tq8fs18', '비로와호랑할배', '#4A9FBF', '#F48274', '#0C2C3C', '#45180F', '#0B2B3A'],
+    ['rdmwx7ubacxgy', '미지와무지', '#86B8DE', '#3F5794', '#172F4C', '#F4F8FF', '#1C3757'],
+    ['rdmwzlp76gaxr', '너의운명은', '#6E5478', '#EFE6D6', '#FFFFFF', '#3E2C46', '#E9DCEF'],
+    ['rdmwx7uuy9f7j', '뭐든지해드림!', '#C8443E', '#BFE3CF', '#FFFFFF', '#1F4A38', '#FFF5F2'],
+    ['rdmwzlunhoile', '고민뻥차요구르트', '#F2DE6A', '#86C5E6', '#2C230E', '#173447', '#4A3A16']
+  ];
+  var SPINE_COLORS = {}, SPINE_TITLE_COLORS = {};
+  SPINE_COLOR_ROWS.forEach(function (r) {
+    var o = { bg: r[2], band: r[3], fg: r[4], bandFg: r[5], sub: r[6] };
+    SPINE_COLORS[r[0]] = o; SPINE_TITLE_COLORS[r[1]] = o;
+  });
+  var SPINE_SAMPLED = {}, SPINE_COVERS = {}, SPINE_TRY = {};
+  function spineTitleKey(title) { return String(title || '').replace(/\s+/g, ''); }
   function spineHash(s) {
     var t = String(s || ''), h = 7;
     for (var i = 0; i < t.length; i++) h = ((h * 31) + t.charCodeAt(i)) | 0;
     return Math.abs(h);
   }
   function spinePal(b) { return SPINE_PAL[spineHash((b.key || '') + '|' + (b.title || '')) % SPINE_PAL.length]; }
-  function spineTitleCls(title) { var n = String(title || '').replace(/\s+/g, '').length; return n >= 11 ? ' xlong' : (n >= 8 ? ' long' : ''); }
-  function spineHeight(b, cI) {
-    var len = String(b.title || '').replace(/\s+/g, '').length;
-    var base = 116 + (spineHash((b.key || '') + '|' + cI) % 18);
-    if (len >= 11) return Math.min(134, base + 12);
-    if (len >= 8) return Math.min(134, base + 8);
-    return base;
+  function spineHex(r, g, b) {
+    function h2(v) { v = Math.max(0, Math.min(255, Math.round(v))).toString(16); return v.length < 2 ? '0' + v : v; }
+    return '#' + h2(r) + h2(g) + h2(b);
   }
-  /* 책등에는 공백을 빼고 세로로 꽂는다 — 칸 높이에 들어가는 글자수만큼만 보여 주고 넘치면 깔끔히 … */
+  function spineRgb(hex) {
+    var t = String(hex || '').replace('#', '');
+    if (t.length !== 6) return [0, 0, 0];
+    return [parseInt(t.slice(0, 2), 16) || 0, parseInt(t.slice(2, 4), 16) || 0, parseInt(t.slice(4, 6), 16) || 0];
+  }
+  function spineMix(a, b, t) {
+    var A = spineRgb(a), B = spineRgb(b);
+    return spineHex(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t);
+  }
+  function spineContrast(a, b) {
+    function L(h) {
+      var c = spineRgb(h).map(function (v) {
+        v = v / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    }
+    var x = L(a), y = L(b);
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  }
+  /* 글자색을 지키려고 배경·띠 색을 대비 4.5:1 이 될 때까지 조금씩 어둡게/밝게 */
+  function spineTweak(hex, keep, ratio) {
+    var to = keep === '#FFFFFF' ? '#000000' : '#FFFFFF', c = hex, i;
+    for (i = 1; i <= 24; i++) { c = spineMix(hex, to, i * 0.035); if (spineContrast(keep, c) >= ratio) break; }
+    return c;
+  }
+  function spineColorFromPixels(px) {
+    var bins = {}, n = 0, i;
+    for (i = 0; i < px.length; i += 4) {
+      if (px[i + 3] < 128) continue;
+      var r = px[i], g = px[i + 1], b = px[i + 2];
+      var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+      var s = mx ? (mx - mn) / mx : 0, l = (mx + mn) / 510;
+      if (l > 0.86 || l < 0.10 || s < 0.16) continue;
+      var k = (r >> 5) + ',' + (g >> 5) + ',' + (b >> 5);
+      var o = bins[k] || (bins[k] = { r: 0, g: 0, b: 0, n: 0, s: 0 });
+      o.r += r; o.g += g; o.b += b; o.n++; o.s += s; n++;
+    }
+    if (!n) return null;
+    var arr = [], kk;
+    for (kk in bins) { var o2 = bins[kk]; arr.push({ c: [o2.r / o2.n, o2.g / o2.n, o2.b / o2.n], n: o2.n, s: o2.s / o2.n }); }
+    arr.sort(function (x, y) { return (y.n * (0.5 + y.s)) - (x.n * (0.5 + x.s)); });
+    var bg = spineHex(arr[0].c[0], arr[0].c[1], arr[0].c[2]);
+    var fg = '#FFFFFF';
+    if (spineContrast(fg, bg) < 4.6) {
+      if (spineContrast('#221C18', bg) >= 5.2) fg = '#221C18';
+      else bg = spineTweak(bg, fg, 4.6);
+    }
+    var bc = arr[0].c, band = spineMix(bg, '#000000', 0.3), bestD = 0, j;
+    for (j = 1; j < arr.length; j++) {
+      var c2 = arr[j].c, d = Math.abs(c2[0] - bc[0]) + Math.abs(c2[1] - bc[1]) + Math.abs(c2[2] - bc[2]);
+      if (d > bestD) { bestD = d; band = spineHex(c2[0], c2[1], c2[2]); }
+    }
+    if (bestD < 70) band = spineMix(bg, '#000000', 0.3);
+    var bf = spineContrast('#FFFFFF', band) >= spineContrast('#221C18', band) ? '#FFFFFF' : '#221C18';
+    if (spineContrast(bf, band) < 4.5) band = spineTweak(band, bf, 4.5);
+    var sub = spineMix(fg, bg, 0.22);
+    if (spineContrast(sub, bg) < 4.5) sub = spineMix(fg, bg, 0.1);
+    return { bg: bg, band: band, fg: fg, bandFg: bf, sub: sub };
+  }
+  function spineColorsOf(b) {
+    return SPINE_COLORS[b.key] || SPINE_TITLE_COLORS[spineTitleKey(b.title)] || SPINE_SAMPLED[b.key] || null;
+  }
+  function spineApply(el, c) {
+    if (!el || !el.style || !c) return;
+    try {
+      el.style.setProperty('--c', c.bg); el.style.setProperty('--tx', c.fg); el.style.setProperty('--sub', c.sub);
+      el.style.setProperty('--b', c.band); el.style.setProperty('--bf', c.bandFg);
+      if (el.classList) el.classList.remove('vv-cov');
+    } catch (e) { }
+  }
+  /* 표지 서버가 CORS 를 허용할 때만(알라딘 등) 캔버스로 표지 대표색을 읽어 책등에 입힌다. 막힌 곳(교보북클럽 등)은 해시 팔레트 그대로 */
+  function spineSampleAll() {
+    var els;
+    try { els = document.querySelectorAll('.vv-spine.vv-cov'); } catch (e) { return; }
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i], key = el.getAttribute('data-key') || '';
+      if (SPINE_SAMPLED[key]) { spineApply(el, SPINE_SAMPLED[key]); continue; }
+      var src = SPINE_COVERS[key];
+      if (!src || SPINE_TRY[key]) continue;
+      SPINE_TRY[key] = 1;
+      (function (k, u) {
+        try {
+          var img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.referrerPolicy = 'no-referrer';
+          img.onload = function () {
+            try {
+              var cv = document.createElement('canvas'); cv.width = 20; cv.height = 28;
+              var cx = cv.getContext('2d');
+              if (!cx) return;
+              cx.drawImage(img, 0, 0, 20, 28);
+              var c = spineColorFromPixels(cx.getImageData(0, 0, 20, 28).data);
+              if (!c) return;
+              SPINE_SAMPLED[k] = c;
+              var list = document.querySelectorAll('.vv-spine.vv-cov');
+              for (var j = 0; j < list.length; j++) if (list[j].getAttribute('data-key') === k) spineApply(list[j], c);
+            } catch (e) { }
+          };
+          img.onerror = function () { };
+          img.src = u;
+        } catch (e2) { }
+      })(key, src);
+    }
+  }
+  function spineTitleCls(title) { var n = spineTitleKey(title).length; return n >= 13 ? ' xxlong' : (n >= 11 ? ' xlong' : (n >= 8 ? ' long' : '')); }
+  function spineHeight(b, cI) {
+    var len = spineTitleKey(b.title).length, h = spineHash((b.key || '') + '|' + cI);
+    if (len >= 13) return 134;
+    if (len >= 11) return 132 + (h % 3);
+    if (len >= 8) return 128 + (h % 7);
+    return 116 + (h % 18);
+  }
+  /* 책등에는 공백을 빼고 세로로 꽂는다 — 고딕 세로 조판(글자 폭 + 자간) 기준으로 칸 높이에 들어가는 글자수만큼 보여 주고 넘치면 깔끔히 … */
+  var SPINE_FONT = { '': [10.2, 0.35], ' long': [9.1, 0.3], ' xlong': [7.9, 0.2], ' xxlong': [7.4, 0.05] };
   function spineTitleText(title, cls, bodyH) {
-    var t = String(title || '').replace(/\s+/g, '');
-    var fs = (cls === ' xlong') ? 7.7 : ((cls === ' long') ? 8.6 : 10.2);
-    var cap = Math.max(1, Math.floor((bodyH - 2) / fs));
+    var t = spineTitleKey(title), f = SPINE_FONT[cls] || SPINE_FONT[''], adv = f[0] + f[1];
+    var cap = Math.max(1, Math.floor((bodyH - 2 + f[1]) / adv));
     return t.length > cap ? (t.slice(0, Math.max(1, cap - 1)) + '…') : t;
   }
   function spineAuthorText(author, bodyH) {
     var t = String(author || '').replace(/\s+/g, ' ').trim();
-    var cap = Math.max(1, Math.floor((bodyH - 2) / 6.8));
+    var cap = Math.max(1, Math.floor((bodyH - 2 + 0.15) / 7.15));
     return t.length > cap ? (t.slice(0, Math.max(1, cap - 1)) + '…') : t;
   }
   function shelfSlots(n) { return Math.max(32, Math.ceil(n / 8) * 8); }
@@ -908,12 +1058,16 @@
       for (var cI = 0; cI < 8; cI++) {
         var idx = r * 8 + cI;
         if (idx < n) {
-          var b = books[idx], rv = reviewOf(kid, b.key), pal = spinePal(b);
+          var b = books[idx], rv = reviewOf(kid, b.key), col = spineColorsOf(b), pal = spinePal(b);
           var mo = Number(String(b.ym || '').slice(5, 7)) || 0;
           var hh = spineHeight(b, cI), tcls = spineTitleCls(b.title), bodyH = hh - 32;
+          var needSmp = !col && !!b.cover;
+          if (needSmp) SPINE_COVERS[b.key] = b.cover;
+          var stVar = '--c:' + (col ? col.bg : pal[0]) + ';--tx:' + (col ? col.fg : pal[1]) + ';--sub:' + (col ? col.sub : pal[2])
+            + (col ? ';--b:' + col.band + ';--bf:' + col.bandFg : '') + ';--h:' + hh + 'px';
           var st = spineTitleText(b.title, tcls, bodyH), sa = spineAuthorText(b.author, bodyH);
-          h += '<button type="button" class="vv-spine' + tcls + '" '
-            + 'style="--c:' + pal[0] + ';--tx:' + pal[1] + ';--h:' + hh + 'px" '
+          h += '<button type="button" class="vv-spine' + tcls + (needSmp ? ' vv-cov' : '') + '" '
+            + 'style="' + stVar + '" '
             + 'data-vv="revopen" data-key="' + esc(b.key) + '" '
             + 'aria-label="' + esc(b.title) + (b.author ? ' · ' + esc(b.author) : '') + ' · 한줄평 ' + (rv ? '수정' : '쓰기') + '" title="' + esc(b.title) + '">'
             + (rv ? '<span class="vv-spstar" aria-hidden="true">★</span>' : '')
@@ -1344,6 +1498,7 @@
     var bd = box.querySelector('.vv-board');
     var bsl = bd ? bd.scrollLeft : 0;
     box.innerHTML = html();
+    spineSampleAll();   /* 새 책(표지색 미리 뽑아 둔 것 없음)만 표지 샘플링 시도 — CORS 막히면 해시 팔레트 그대로 */
     if (sc) sc.scrollTop = V._top ? 0 : st;
     V._top = false;
     var bd2 = box.querySelector('.vv-board');
