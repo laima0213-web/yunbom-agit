@@ -9,8 +9,11 @@
        outingList                       = { custom:true, items:{ <id>:{ id,name,desc,url,btn,order } } }
                                           (📍 나들이 직접 편집 — 비번 없음 · 가족 공용 · items 빈 {} 여도 custom:true 로 유지)
        meals                            = { custom:true, items:{ <id>:{ id,day,dow,main,side } } }
-                                          (🍱 식단표 직접 편집 — 비번 없음 · 가족 공용 · items 빈 {} 여도 custom:true 로 유지)
+                                          (예전 🍱 식단표 편집 — 화면에서는 빠졌고 저장된 데이터는 그대로 둔다)
+       bookReviews/<kid>/<safeBookKey>  = { stars:1..5, text, updatedAt }
+                                          (📚 독서·한줄평 — 전용 잎 경로만 쓴다 · 비번 없음 · 가족 공용)
    · 읽기만: academy/yunbom_schedule_v1 (2026 겨울방학 시간표) · state/study · state/reading
+     (📚 독서·한줄평의 책 목록은 state/reading/<YYYY-MM>/<kid> 에서 읽기만 한다 — 윤봄패밀리에 쓰기 금지)
    · 윤봄패밀리 ‘오늘 공부’ 체크는 state/study/items/<kid>/<idx>/done 잎 하나만 쓴다
      (다른 필드·🌿 기록 보존 · 쓰기 전에 항목 id·text 를 다시 확인) */
 'use strict';
@@ -109,7 +112,7 @@
   var V = {
     open: false, tab: 'weekly', weeklyView: 'board',
     week: 0, weekDow: 0, day: 1, filter: 'all',
-    mealWeek: 0, calMon: 0, _top: false, _boardLeft: null
+    mealWeek: 0, calMon: 0, readMonth: 'all', _top: false, _boardLeft: null
   };
   /* 연동 상태 (읽기 전용 미러) */
   var SYNC = {
@@ -764,6 +767,107 @@
     render();
   }
 
+  /* ---------- 📚 독서·한줄평 (윤봄패밀리 독서리스트 읽기 전용 + 전용 잎 경로 bookReviews) ----------
+     · 책 목록: state/reading/<YYYY-MM>/<k1|k2> = [{ id,title,author,cover,date }] — 읽기만 한다 (쓰기 금지)
+     · 한줄평: vacation/bookReviews/<kid>/<safeBookKey> = { stars:1..5, text, updatedAt } — 이 잎만 쓴다
+     · 방학 독서: 2026-12 · 2027-01 부터 (그 뒤 데이터가 있는 달은 자동으로 더한다 · 2026-11 이전은 윤봄패밀리에서) */
+  var READ_FROM = '2026-12';
+  var READ_WORDS = { 1: '아쉬워요', 2: '그저 그래요', 3: '괜찮아요', 4: '좋아요!', 5: '최고예요!' };
+  function ymLabel(ym) {
+    var m = String(ym || '').slice(5, 7);
+    return (Number(m) || 0) + '월';
+  }
+  function readMonths() {
+    var rd = SYNC.reading || {}, seen = {}, out = [];
+    function add(ym) { if (!ym || seen[ym]) return; seen[ym] = 1; out.push(ym); }
+    add('2026-12'); add('2027-01');
+    var cur = todayStr().slice(0, 7);
+    if (cur >= READ_FROM) add(cur);
+    Object.keys(rd).forEach(function (ym) {
+      if (!/^\d{4}-\d{2}$/.test(ym) || ym < READ_FROM) return;
+      var m = rd[ym] || {};
+      if (toArr(m.k1).length || toArr(m.k2).length) add(ym);
+    });
+    return out.sort();
+  }
+  function safeCover(u) {
+    var s = String(u == null ? '' : u).trim();
+    if (!/^https:\/\//i.test(s)) return '';
+    try {
+      var uo = new URL(s);
+      return (uo.protocol === 'https:' && uo.hostname) ? s : '';
+    } catch (e) { return ''; }
+  }
+  function safeBookKey(b, ym, idx) {
+    var id = String(b && b.id != null ? b.id : '').replace(/[^0-9A-Za-z_-]/g, '_').replace(/_+/g, '_')
+      .replace(/^_+|_+$/g, '').slice(0, 60);
+    if (id) return id;
+    var base = String((b && b.title) || '') + '|' + String((b && b.date) || ym || '') + '|' + idx, h = 0;
+    for (var k = 0; k < base.length; k++) h = ((h * 31) + base.charCodeAt(k)) | 0;
+    return 'bk_' + Math.abs(h).toString(36) + '_' + idx;
+  }
+  function readBooks(kid, ym) {
+    var rd = SYNC.reading || {};
+    var arr = toArr((rd[ym] || {})[kid]), out = [];
+    arr.forEach(function (b, i) {
+      if (!b || typeof b !== 'object') return;
+      var title = String(b.title == null ? '' : b.title).trim();
+      if (!title) return;
+      out.push({
+        key: safeBookKey(b, ym, i), ym: ym, title: title,
+        author: String(b.author == null ? '' : b.author).trim(),
+        cover: safeCover(b.cover), date: String(b.date || '')
+      });
+    });
+    return out;
+  }
+  function readAllBooks(kid) {
+    var out = [];
+    readMonths().forEach(function (ym) { out = out.concat(readBooks(kid, ym)); });
+    return out;
+  }
+  function bookReviewMap(kid) {
+    var m = (vacRoot().bookReviews || {})[kid];
+    return (m && typeof m === 'object') ? m : {};
+  }
+  function reviewOf(kid, key) {
+    var r = bookReviewMap(kid)[key];
+    if (!r || typeof r !== 'object') return null;
+    var stars = Math.round(Number(r.stars));
+    if (!(stars >= 1 && stars <= 5)) stars = 0;
+    var text = String(r.text == null ? '' : r.text).trim();
+    if (!stars && !text) return null;
+    return { stars: stars, text: text, updatedAt: Number(r.updatedAt) || 0 };
+  }
+  function reviewPath(kid, key) { return 'vacation/bookReviews/' + kid + '/' + key; }
+  function readStats(kid) {
+    var books = readAllBooks(kid), rev = 0, rated = 0, sum = 0;
+    books.forEach(function (b) {
+      var r = reviewOf(kid, b.key);
+      if (!r) return;
+      rev++;
+      if (r.stars) { rated++; sum += r.stars; }
+    });
+    return { books: books.length, reviews: rev, rated: rated, avg: rated ? Math.round(sum * 10 / rated) / 10 : 0 };
+  }
+  function starsHtml(n) {
+    var s = '<span class="vv-stars" aria-label="별점 ' + n + '점">';
+    for (var i = 1; i <= 5; i++) s += '<i' + (i <= n ? ' class="on"' : '') + '>★</i>';
+    return s + '</span>';
+  }
+  function bookCoverHtml(cover, alt) {
+    return '<div class="vv-bcover' + (cover ? '' : ' noimg') + '">'
+      + (cover ? '<img class="vv-bimg" src="' + esc(cover) + '" alt="' + esc(alt || '') + '" loading="lazy" referrerpolicy="no-referrer">' : '')
+      + '<span class="vv-bfall" aria-hidden="true">📕</span></div>';
+  }
+  /* 표지가 깨져도 카드가 비지 않게 이모지 폴백으로 바꾼다 (error 는 버블링되지 않아 캡처로 받는다) */
+  document.addEventListener('error', function (ev) {
+    var t = ev.target;
+    if (!t || t.tagName !== 'IMG' || !t.classList || !t.classList.contains('vv-bimg')) return;
+    var box = t.parentNode;
+    if (box && box.classList) box.classList.add('imgerr');
+  }, true);
+
   /* ---------- 행/카드 HTML ---------- */
   function rowHtml(it, dateStr) {
     var cls = 'vv-rit c-' + it.cat + (it.done ? ' done' : '');
@@ -1018,6 +1122,57 @@
     h += '</div></div>';
     return h;
   }
+  /* ---------- 📚 독서·한줄평 탭 (🍱 식단표 자리 — 화면에서만 교체, vacation/meals 데이터는 그대로) ---------- */
+  function readingTabHtml(kid) {
+    var h = '<div class="vv-card vv-rdcard">';
+    h += '<div class="vv-cardttl"><b>📚 방학 독서·한줄평</b><span class="vv-cardpill green">' + esc(kidLabel(kid)) + ' · 윤봄패밀리 연동</span></div>';
+    h += '<div class="vv-rdnote">📖 책 목록은 <b>윤봄패밀리</b> 독서리스트에서 그대로 불러와요! 별점·한줄평만 여기에 남겨요.</div>';
+    if (!SYNC.readOk) {
+      h += '<div class="vv-rdwait"><div class="vv-empty">윤봄패밀리 독서리스트를 불러오는 중이에요…<br>가족 암호로 연결되면 바로 보여 줘요</div>'
+        + '<button type="button" class="vv-refbtn" data-vv="refresh">🔄 새로고침</button></div></div>';
+      return h;
+    }
+    var months = readMonths();
+    var stats = readStats(kid);
+    h += '<div class="vv-rdsum">'
+      + '<div class="vv-rdsumi"><small>전체 책</small><b>' + stats.books + '<em>권</em></b></div>'
+      + '<div class="vv-rdsumi"><small>한줄평</small><b>' + stats.reviews + '<em>권</em></b></div>'
+      + (stats.avg ? '<div class="vv-rdsumi star"><small>평균 별점</small><b>⭐ ' + stats.avg.toFixed(1) + '</b></div>' : '')
+      + '</div>';
+    var cur = (V.readMonth !== 'all' && months.indexOf(V.readMonth) >= 0) ? V.readMonth : 'all';
+    h += '<div class="vv-rdchips" role="tablist" aria-label="월 선택">';
+    h += '<button type="button" role="tab" aria-selected="' + (cur === 'all' ? 'true' : 'false') + '" class="vv-rdchip' + (cur === 'all' ? ' on' : '') + '" data-vv="rmonth" data-m="all">전체</button>';
+    months.forEach(function (ym) {
+      h += '<button type="button" role="tab" aria-selected="' + (cur === ym ? 'true' : 'false') + '" class="vv-rdchip' + (cur === ym ? ' on' : '') + '" data-vv="rmonth" data-m="' + esc(ym) + '">' + esc(ymLabel(ym)) + '</button>';
+    });
+    h += '</div>';
+    var books = (cur === 'all') ? readAllBooks(kid) : readBooks(kid, cur);
+    if (!books.length) {
+      h += '<div class="vv-empty">' + (cur === 'all'
+        ? esc(kidLabel(kid)) + '의 방학 독서리스트가 아직 비어 있어요 · 윤봄패밀리 독서리스트에 책을 올리면 여기에 바로 떠요!'
+        : esc(ymLabel(cur)) + '에는 아직 읽은 책이 없어요 · 윤봄패밀리 독서리스트에 올리면 여기에 보여요!') + '</div></div>';
+      return h;
+    }
+    h += '<div class="vv-books">';
+    books.forEach(function (b) {
+      var r = reviewOf(kid, b.key);
+      var md = (b.date && b.date.length >= 10) ? (Number(b.date.slice(5, 7)) + '/' + Number(b.date.slice(8, 10))) : '';
+      h += '<div class="vv-book" data-key="' + esc(b.key) + '">'
+        + bookCoverHtml(b.cover, b.title)
+        + '<div class="vv-bmain">'
+        + '<div class="vv-btop"><span class="vv-bmonth">' + esc(ymLabel(b.ym)) + '</span>' + (md ? '<span class="vv-bdate">' + esc(md) + '</span>' : '') + '</div>'
+        + '<div class="vv-btitle">' + esc(b.title) + '</div>'
+        + (b.author ? '<div class="vv-bauthor">' + esc(b.author) + '</div>' : '')
+        + (r
+          ? '<div class="vv-brevrow">' + (r.stars ? starsHtml(r.stars) + '<span class="vv-bscore">' + r.stars + '점</span>' : '') + '</div>'
+            + (r.text ? '<div class="vv-brev">“' + esc(r.text) + '”</div>' : '')
+          : '<div class="vv-brevrow none">' + starsHtml(0) + '<span class="vv-bnone">아직 한줄평 없음</span></div>')
+        + '<button type="button" class="vv-bedit' + (r ? ' edit' : '') + '" data-vv="revopen" data-key="' + esc(b.key) + '">' + (r ? '✏️ 한줄평 수정' : '✏️ 한줄평 쓰기') + '</button>'
+        + '</div></div>';
+    });
+    h += '</div></div>';
+    return h;
+  }
   function calHtml(kid) {
     var mi = (V.calMon === 1) ? 1 : 0;
     var spec = mi === 0 ? { y: 2026, m: 11 } : { y: 2027, m: 0 };
@@ -1086,7 +1241,7 @@
       + '<button type="button" data-vv="go" data-view="ebs">📺 배움방 ↗</button>'
       + '<button type="button" data-vv="go" data-view="voca">🌿 영단어 ↗</button>'
       + '</div></section>';
-    h += '<div class="vv-tabs" role="tablist">' + [['weekly', '🗓️', '주간 일정'], ['today', '📝', '오늘 일정'], ['goals', '🎯', '34일 목표'], ['outing', '📍', '나들이'], ['meal', '🍱', '식단표'], ['cal', '📅', '달성 달력']].map(function (tb) {
+    h += '<div class="vv-tabs" role="tablist">' + [['weekly', '🗓️', '주간 일정'], ['today', '📝', '오늘 일정'], ['goals', '🎯', '34일 목표'], ['outing', '📍', '나들이'], ['reading', '📚', '독서·한줄평'], ['cal', '📅', '달성 달력']].map(function (tb) {
       return '<button type="button" role="tab" aria-selected="' + (V.tab === tb[0] ? 'true' : 'false') + '" class="vv-tab t-' + tb[0] + (V.tab === tb[0] ? ' on' : '') + '" data-vv="tab" data-t="' + tb[0] + '"><span>' + tb[1] + '</span>' + tb[2] + '</button>';
     }).join('') + '</div>';
     h += syncPillHtml();
@@ -1094,7 +1249,7 @@
     else if (V.tab === 'today') h += todayHtml(kid);
     else if (V.tab === 'goals') h += goalsHtml(kid);
     else if (V.tab === 'outing') h += outingHtml();
-    else if (V.tab === 'meal') h += mealHtml();
+    else if (V.tab === 'reading') h += readingTabHtml(kid);
     else h += calHtml(kid);
     return h;
   }
@@ -1143,6 +1298,7 @@
     V.week = weekOfDay(V.day);
     V.weekDow = dowMonOfDate(dateOfDay(V.day));
     V.mealWeek = 0;
+    V.readMonth = 'all';
     V.calMon = (todayStr().slice(0, 7) === '2027-01') ? 1 : 0;
     V._top = true;
     V._boardJump = true;
@@ -1224,6 +1380,12 @@
     if (a === 'outing') { toggleOuting(el.getAttribute('data-id')); return; }
     if (a === 'mealweek') { V.mealWeek = Math.max(0, Math.min(4, Number(el.getAttribute('data-w')) || 0)); render(); return; }
     if (a === 'outopen') { openOutingEditor(); return; }
+    if (a === 'revopen') { openReviewEditor(curKid(), el.getAttribute('data-key')); return; }
+    if (a === 'rmonth') {
+      var rm = el.getAttribute('data-m') || 'all';
+      V.readMonth = (rm === 'all' || readMonths().indexOf(rm) >= 0) ? rm : 'all';
+      render(); return;
+    }
     if (a === 'mealopen') { openMealEditor(); return; }
     if (a === 'mweek') { V.mealWeek = Math.max(0, Math.min(4, Number(el.getAttribute('data-w')) || 0)); render(); if (ED.open) renderEditor(); return; }
     if (a === 'calprev') { if (V.calMon > 0) { V.calMon--; render(); } return; }
@@ -1232,7 +1394,7 @@
   });
 
   /* ========== ✏️ 루틴 · 나들이 · 식단표 편집 시트 (비번 없음 · 가족 공용) ========== */
-  var ED = { open: false, kind: 'routine', kid: null, list: [], form: null, confirmDel: null, confirmReset: false };
+  var ED = { open: false, kind: 'routine', kid: null, list: [], form: null, confirmDel: null, confirmReset: false, revKey: null };
   function edEl() {
     var el = document.getElementById('vvEditLv');
     if (!el) {
@@ -1291,7 +1453,7 @@
   }
   function closeEditor() {
     if (!ED.open) return;
-    ED.open = false; ED.form = null; ED.confirmDel = null; ED.confirmReset = false;
+    ED.open = false; ED.form = null; ED.confirmDel = null; ED.confirmReset = false; ED.revKey = null;
     var el = document.getElementById('vvEditLv');
     if (el) { el.classList.remove('on'); el.innerHTML = ''; }
     document.body.style.overflow = V.open ? 'hidden' : '';
@@ -1490,7 +1652,96 @@
       + '<div class="vve-foot">' + resetArea + '</div>'
       + '</div></div>';
   }
+  /* ---------- 📚 한줄평 쓰기 시트 (비번 없음 · vacation/bookReviews/<kid>/<key> 잎 하나만) ---------- */
+  function openReviewEditor(kid, key) {
+    if (!V.open || !kid || !key) return;
+    var book = null;
+    readAllBooks(kid).forEach(function (b) { if (b.key === key) book = b; });
+    if (!book) { toast('책을 찾지 못했어요 · 새로고침 해 주세요'); return; }
+    var r = reviewOf(kid, key);
+    ED.kind = 'review'; ED.kid = kid; ED.revKey = key; ED.list = [];
+    ED.form = {
+      mode: r ? 'edit' : 'add', title: book.title, author: book.author, cover: book.cover, ym: book.ym,
+      stars: r ? r.stars : 0, text: r ? r.text : '', err: ''
+    };
+    ED.confirmDel = null; ED.confirmReset = false; ED._top = true;
+    ED.open = true;
+    edEl().classList.add('on');
+    renderEditor();
+    document.body.style.overflow = 'hidden';
+  }
+  function reviewEditorHtml() {
+    var f = ED.form || { stars: 0, text: '', title: '', author: '', cover: '', ym: '' };
+    var kid = ED.kid || curKid();
+    var sc = Math.max(0, Math.min(5, Number(f.stars) || 0));
+    var stars = '';
+    for (var i = 1; i <= 5; i++) {
+      stars += '<button type="button" class="vv-rvstar' + (i <= sc ? ' on' : '') + '" data-vv="red-star" data-s="' + i + '" aria-label="별점 ' + i + '점" aria-pressed="' + (i <= sc ? 'true' : 'false') + '">★</button>';
+    }
+    var delArea = ED.confirmDel === 'review'
+      ? '<span class="vve-cfm">한줄평을 지울까요? <button type="button" class="vve-yes" data-vv="red-del-yes">지우기</button><button type="button" class="vve-no" data-vv="red-del-no">취소</button></span>'
+      : '<button type="button" class="vve-reset vv-rvdel" data-vv="red-del">🗑️ 한줄평 지우기</button>';
+    return '<div class="vve-bg" data-vv="redclose" aria-hidden="true"></div>'
+      + '<div class="vve-sheet" role="dialog" aria-modal="true" aria-label="한줄평 쓰기">'
+      + '<div class="vve-grab" aria-hidden="true"></div>'
+      + '<div class="vve-head"><div class="vve-ttl"><b>✏️ 한줄평 쓰기</b><small>' + esc(kidLabel(kid)) + ' · 비번 없이 바로 저장돼요</small></div>'
+      + '<button type="button" class="vve-x" data-vv="redclose" aria-label="닫기">✕</button></div>'
+      + '<div class="vve-body">'
+      + '<div class="vv-rvbook">' + bookCoverHtml(f.cover, f.title)
+      + '<div class="vv-rvbinfo"><div class="vv-btop"><span class="vv-bmonth">' + esc(ymLabel(f.ym)) + '</span></div>'
+      + '<div class="vv-btitle">' + esc(f.title || '') + '</div>'
+      + (f.author ? '<div class="vv-bauthor">' + esc(f.author) + '</div>' : '') + '</div></div>'
+      + '<div class="vve-lab">별점 (1~5)</div>'
+      + '<div class="vv-rvstars" id="vveStars" role="group" aria-label="별점">' + stars + '</div>'
+      + '<div class="vv-rvscore" id="vveScore">' + (sc ? (sc + '점 · ' + READ_WORDS[sc]) : '별을 눌러 별점을 골라 주세요') + '</div>'
+      + '<label class="vve-lab" for="vveRevText">한줄평</label>'
+      + '<textarea class="vve-inp vv-rvtext" id="vveRevText" rows="3" maxlength="120" placeholder="재미있었던 점, 기억에 남는 장면을 한 줄로!">' + esc(f.text || '') + '</textarea>'
+      + '<div class="vv-rvcount" id="vveRevCount">' + String(f.text || '').length + ' / 120</div>'
+      + '<div class="vve-ferr" id="vveErr">' + esc(f.err || '') + '</div>'
+      + '<div class="vve-fbtns"><button type="button" class="vve-save" data-vv="red-save">저장</button>'
+      + '<button type="button" class="vve-cancel" data-vv="red-cancel">취소</button></div>'
+      + (f.mode === 'edit' ? '<div class="vve-foot">' + delArea + '</div>' : '')
+      + '</div></div>';
+  }
+  function saveReviewForm() {
+    var f = ED.form;
+    if (!f || ED.kind !== 'review') return;
+    var kid = ED.kid || curKid(), key = ED.revKey;
+    if (!key) return;
+    var stars = Math.round(Number(f.stars));
+    var text = String(f.text == null ? '' : f.text).replace(/\s+/g, ' ').trim().slice(0, 120);
+    var err = '';
+    if (!(stars >= 1 && stars <= 5)) err = '별을 눌러 별점을 골라 주세요 (1~5)';
+    else if (!text) err = '한줄평을 한 줄 적어 주세요';
+    if (err) { f.err = err; renderEditor(); return; }
+    if (window.write) window.write(reviewPath(kid, key), { stars: stars, text: text, updatedAt: Date.now() });
+    var wasEdit = f.mode === 'edit';
+    closeEditor();
+    if (V.open) render();
+    toast(wasEdit ? '✏️ 한줄평을 고쳤어요!' : '⭐ 한줄평을 저장했어요!');
+  }
+  function reviewEditorAction(a, el) {
+    if (a === 'redclose') { closeEditor(); return; }
+    if (a === 'red-star') {
+      var s = Math.max(1, Math.min(5, Number(el.getAttribute('data-s')) || 0));
+      if (ED.form) { ED.form.stars = s; ED.form.err = ''; renderEditor(); }
+      return;
+    }
+    if (a === 'red-save') { saveReviewForm(); return; }
+    if (a === 'red-cancel') { closeEditor(); return; }
+    if (a === 'red-del') { ED.confirmDel = 'review'; renderEditor(); return; }
+    if (a === 'red-del-no') { ED.confirmDel = null; renderEditor(); return; }
+    if (a === 'red-del-yes') {
+      var kid = ED.kid || curKid(), key = ED.revKey;
+      if (key && window.write) window.write(reviewPath(kid, key), null);   /* 이 잎 하나만 지운다 */
+      closeEditor();
+      if (V.open) render();
+      toast('🗑️ 한줄평을 지웠어요');
+      return;
+    }
+  }
   function editorHtml() {
+    if (ED.kind === 'review') return reviewEditorHtml();
     if (ED.kind === 'outing') return outingEditorHtml();
     if (ED.kind === 'meal') return mealEditorHtml();
     return routineEditorHtml();
@@ -1588,6 +1839,7 @@
     toast(isEdit ? '✏️ 식단을 고쳤어요!' : '➕ 새 식단을 추가했어요!');
   }
   function saveEdForm() {
+    if (ED.kind === 'review') { saveReviewForm(); return; }
     if (ED.kind === 'outing') { saveOutingForm(); return; }
     if (ED.kind === 'meal') { saveMealForm(); return; }
     saveRoutineForm();
@@ -1650,6 +1902,7 @@
     deleteRoutine(id);
   }
   function editorAction(a, el) {
+    if (ED.kind === 'review') { reviewEditorAction(a, el); return; }
     if (a === 'redopen') { openEditor(); return; }
     if (a === 'redclose') { closeEditor(); return; }
     if (a === 'red-add') {
@@ -1777,6 +2030,11 @@
     else if (t.id === 'vveDay') ED.form.day = t.value;
     else if (t.id === 'vveMain') ED.form.main = t.value;
     else if (t.id === 'vveSide') ED.form.side = t.value;
+    else if (t.id === 'vveRevText') {
+      ED.form.text = t.value;
+      var rc = document.getElementById('vveRevCount');
+      if (rc) rc.textContent = String(t.value || '').length + ' / 120';
+    }
     else return;
     if (ED.form.err) {
       ED.form.err = '';
@@ -1792,10 +2050,11 @@
     state: function () {
       return {
         open: V.open, tab: V.tab, weeklyView: V.weeklyView, week: V.week, weekDow: V.weekDow,
-        day: V.day, filter: V.filter, mealWeek: V.mealWeek, calMon: V.calMon,
+        day: V.day, filter: V.filter, mealWeek: V.mealWeek, calMon: V.calMon, readMonth: V.readMonth,
         kid: curKid(), editing: ED.open, editKind: ED.kind, editKid: ED.kid, editCount: ED.list.length,
         outingCount: outingList().length, outingCustom: !!outingWrap(),
         mealCount: mealList().length, mealCustom: !!mealWrap(),
+        bookCount: readAllBooks(curKid()).length, reviewCount: Object.keys(bookReviewMap(curKid())).length,
         sync: {
           attached: SYNC.attached, acadOk: SYNC.acadOk, studyOk: SYNC.studyOk, readOk: SYNC.readOk
         }
