@@ -1096,43 +1096,87 @@
     return t.length > cap ? (t.slice(0, Math.max(1, cap - 1)) + '…') : t;
   }
   function shelfSlots(n) { return Math.max(32, Math.ceil(n / 8) * 8); }
+  /* agit-v64: 선반 위 책등을 1px 틈으로 빈틈없이 밀착 — 실제 책등은 원본 비율 폭(natW/natH×높이)을
+     21~34px 로 살짝 도톰하게 보정해 얇은 그림책도 잘 보이게, 빈 하얀 책등 칸은 22px 고정폭 */
+  var SPINE_MIN_W = 21, SPINE_MAX_W = 34, SPINE_CSS_W = 26, SPINE_SLOT_W = 22, SPINE_GAP = 1;
+  var SPINE_RATIO = {};   /* data-key -> naturalWidth / naturalHeight (책등 사진 로드 후 기록) */
+  function spineWidthOf(b, hh, simg) {
+    if (!simg) return SPINE_CSS_W;
+    var r = SPINE_RATIO[b.key];
+    if (!r) return SPINE_MIN_W;
+    return Math.max(SPINE_MIN_W, Math.min(SPINE_MAX_W, Math.round(r * hh)));
+  }
+  function shelfItemWidth(el) {
+    if (el.classList.contains('vv-slot')) return SPINE_SLOT_W;
+    var w = parseFloat(el.style.getPropertyValue('--w'));
+    return isNaN(w) ? SPINE_CSS_W : w;
+  }
+  /* 책 + 빈 칸을 선반 가로 폭에 맞춰 왼쪽부터 찰싹 채우고 넘치면 다음 선반 줄(.vv-wrow)로 내린다 */
+  function layoutShelf(wood) {
+    if (!wood || !wood.querySelector) return;
+    var items = Array.prototype.slice.call(wood.querySelectorAll('.vv-spine, .vv-slot'));
+    if (!items.length) return;
+    var g0 = wood.querySelector('.vv-wgrid');
+    if (!g0) return;
+    var cs = window.getComputedStyle(g0);
+    var avail = g0.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+    if (!(avail > 80)) avail = 300;
+    var rows = [], cur = [], used = 0;
+    items.forEach(function (el) {
+      var w = shelfItemWidth(el);
+      var need = cur.length ? (used + SPINE_GAP + w) : w;
+      if (cur.length && need > avail + 0.5) { rows.push(cur); cur = []; used = 0; need = w; }
+      cur.push(el); used = need;
+    });
+    if (cur.length) rows.push(cur);
+    var frag = document.createDocumentFragment();
+    rows.forEach(function (row) {
+      var wr = document.createElement('div'); wr.className = 'vv-wrow';
+      var wg = document.createElement('div'); wg.className = 'vv-wgrid';
+      row.forEach(function (el) { wg.appendChild(el); });   /* 노드를 그대로 옮겨 img 로드 상태 유지 */
+      wr.appendChild(wg);
+      var pl = document.createElement('div'); pl.className = 'vv-plank'; pl.setAttribute('aria-hidden', 'true');
+      wr.appendChild(pl);
+      frag.appendChild(wr);
+    });
+    Array.prototype.slice.call(wood.querySelectorAll('.vv-wrow, .vv-wbind')).forEach(function (x) {
+      if (x.parentNode) x.parentNode.removeChild(x);
+    });
+    wood.appendChild(frag);
+  }
   function bookShelfHtml(kid, books) {
-    var n = books.length, total = shelfSlots(n);
+    var n = books.length, total = shelfSlots(n), idx;
     var h = '<div class="vv-woodhead"><div class="vv-woodttl">2026~2027 BOOK</div>'
       + '<div class="vv-woodbadge">채운 책 <b>' + n + '</b> / ' + total + '칸</div></div>';
-    h += '<div class="vv-wood" aria-label="원목 독서 트래커 책장">';
-    for (var r = 0; r < total / 8; r++) {
-      h += '<div class="vv-wrow"><div class="vv-wgrid">';
-      for (var cI = 0; cI < 8; cI++) {
-        var idx = r * 8 + cI;
-        if (idx < n) {
-          var b = books[idx], rv = reviewOf(kid, b.key), col = spineColorsOf(b), pal = spinePal(b);
-          var mo = Number(String(b.ym || '').slice(5, 7)) || 0;
-          var hh = spineHeight(b, cI), tcls = spineTitleCls(b.title), bodyH = hh - 32;
-          var simg = spineImgOf(b);   /* agit-v62: 실제 책등 스캔 사진이 있으면 <img>, 없으면 표지색 CSS 책등 */
-          var needSmp = !col && !!b.cover && !simg;
-          if (needSmp) SPINE_COVERS[b.key] = b.cover;
-          var stVar = '--c:' + (col ? col.bg : pal[0]) + ';--tx:' + (col ? col.fg : pal[1]) + ';--sub:' + (col ? col.sub : pal[2])
-            + (col ? ';--b:' + col.band + ';--bf:' + col.bandFg : '') + ';--h:' + hh + 'px';
-          var st = spineTitleText(b.title, tcls, bodyH), sa = spineAuthorText(b.author, bodyH);
-          h += '<button type="button" class="vv-spine' + tcls + (needSmp ? ' vv-cov' : '') + (simg ? ' vv-real' : '') + '" '
-            + 'style="' + stVar + '" '
-            + 'data-vv="revopen" data-key="' + esc(b.key) + '" '
-            + 'aria-label="' + esc(b.title) + (b.author ? ' · ' + esc(b.author) : '') + ' · 한줄평 ' + (rv ? '수정' : '쓰기') + '" title="' + esc(b.title) + '">'
-            + (simg ? '<img class="vv-spimg" src="' + esc(simg) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '')
-            + (rv ? '<span class="vv-spstar" aria-hidden="true">★</span>' : '')
-            + '<span class="vv-spbody"><span class="vv-sptitle">' + esc(st) + '</span>'
-            + (sa ? '<span class="vv-spauthor">' + esc(sa) + '</span>' : '') + '</span>'
-            + '<span class="vv-spband m' + mo + '">' + mo + '</span></button>';
-        } else {
-          var eh = 234 + (spineHash('slot' + idx) % 24);
-          h += '<button type="button" class="vv-slot" style="--h:' + eh + 'px" data-vv="emptyslot" data-idx="' + idx + '" '
-            + 'aria-label="빈 책 칸 ' + (idx + 1) + ' · 윤봄패밀리 독서리스트에 책을 추가하면 채워져요"></button>';
-        }
+    h += '<div class="vv-wood" aria-label="원목 독서 트래커 책장"><div class="vv-wgrid vv-wbind">';
+    for (idx = 0; idx < total; idx++) {
+      if (idx < n) {
+        var b = books[idx], rv = reviewOf(kid, b.key), col = spineColorsOf(b), pal = spinePal(b);
+        var mo = Number(String(b.ym || '').slice(5, 7)) || 0;
+        var hh = spineHeight(b, idx), tcls = spineTitleCls(b.title), bodyH = hh - 32;
+        var simg = spineImgOf(b);   /* agit-v62: 실제 책등 스캔 사진이 있으면 <img>, 없으면 표지색 CSS 책등 */
+        var needSmp = !col && !!b.cover && !simg;
+        if (needSmp) SPINE_COVERS[b.key] = b.cover;
+        var stVar = '--c:' + (col ? col.bg : pal[0]) + ';--tx:' + (col ? col.fg : pal[1]) + ';--sub:' + (col ? col.sub : pal[2])
+          + (col ? ';--b:' + col.band + ';--bf:' + col.bandFg : '') + ';--h:' + hh + 'px'
+          + ';--w:' + spineWidthOf(b, hh, simg) + 'px';
+        var st = spineTitleText(b.title, tcls, bodyH), sa = spineAuthorText(b.author, bodyH);
+        h += '<button type="button" class="vv-spine' + tcls + (needSmp ? ' vv-cov' : '') + (simg ? ' vv-real' : '') + '" '
+          + 'style="' + stVar + '" '
+          + 'data-vv="revopen" data-key="' + esc(b.key) + '" '
+          + 'aria-label="' + esc(b.title) + (b.author ? ' · ' + esc(b.author) : '') + ' · 한줄평 ' + (rv ? '수정' : '쓰기') + '" title="' + esc(b.title) + '">'
+          + (simg ? '<img class="vv-spimg" src="' + esc(simg) + '" alt="" loading="eager" decoding="async" referrerpolicy="no-referrer">' : '')
+          + (rv ? '<span class="vv-spstar" aria-hidden="true">★</span>' : '')
+          + '<span class="vv-spbody"><span class="vv-sptitle">' + esc(st) + '</span>'
+          + (sa ? '<span class="vv-spauthor">' + esc(sa) + '</span>' : '') + '</span>'
+          + '<span class="vv-spband m' + mo + '">' + mo + '</span></button>';
+      } else {
+        var eh = 234 + (spineHash('slot' + idx) % 24);
+        h += '<button type="button" class="vv-slot" style="--h:' + eh + 'px" data-vv="emptyslot" data-idx="' + idx + '" '
+          + 'aria-label="빈 책 칸 ' + (idx + 1) + ' · 윤봄패밀리 독서리스트에 책을 추가하면 채워져요"></button>';
       }
-      h += '</div><div class="vv-plank" aria-hidden="true"></div></div>';
     }
-    h += '</div><div class="vv-woodfeet" aria-hidden="true"><i></i><i></i></div>';
+    h += '</div></div><div class="vv-woodfeet" aria-hidden="true"><i></i><i></i></div>';
     return h;
   }
 
@@ -1153,9 +1197,38 @@
       if (k) SPINE_IMG_FAIL[k] = 1;
       btn.classList.remove('vv-real');
       btn.classList.add('vv-imgfail');
+      btn.style.setProperty('--w', SPINE_CSS_W + 'px');   /* agit-v64: 사진 실패 → CSS 책등 폭(26px)으로 */
+      var wood = btn.closest ? btn.closest('.vv-wood') : null;
+      if (wood) layoutShelf(wood);
     }
     if (t.parentNode) t.parentNode.removeChild(t);
   }, true);
+
+  /* agit-v64: 책등 사진이 로드되면 원본 비율(natW/natH)로 도톰 폭(--w)을 계산해 바꾸고 선반을 다시 채운다 */
+  document.addEventListener('load', function (ev) {
+    var t = ev.target;
+    if (!t || t.tagName !== 'IMG' || !t.classList || !t.classList.contains('vv-spimg')) return;
+    var btn = t.parentNode;
+    if (!btn || !btn.getAttribute) return;
+    var k = btn.getAttribute('data-key') || '';
+    if (!k || !t.naturalWidth || !t.naturalHeight) return;
+    var r = t.naturalWidth / t.naturalHeight;
+    if (SPINE_RATIO[k] === r) return;
+    SPINE_RATIO[k] = r;
+    var hh = parseFloat(btn.style.getPropertyValue('--h')) || 250;
+    var w = Math.max(SPINE_MIN_W, Math.min(SPINE_MAX_W, Math.round(r * hh)));
+    btn.style.setProperty('--w', w + 'px');
+    var wood = btn.closest ? btn.closest('.vv-wood') : null;
+    if (wood) layoutShelf(wood);
+  }, true);
+  var _shelfRzT = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(_shelfRzT);
+    _shelfRzT = setTimeout(function () {
+      var wood = document.querySelector('#vvLearn .vv-wood');
+      if (wood) layoutShelf(wood);
+    }, 120);
+  });
 
   /* ---------- 행/카드 HTML ---------- */
   function rowHtml(it, dateStr) {
@@ -1562,6 +1635,7 @@
     var bsl = bd ? bd.scrollLeft : 0;
     box.innerHTML = html();
     spineSampleAll();   /* 새 책(표지색 미리 뽑아 둔 것 없음)만 표지 샘플링 시도 — CORS 막히면 해시 팔레트 그대로 */
+    layoutShelf(box.querySelector('.vv-wood'));   /* agit-v64: 책등을 선반 폭에 맞춰 1px 틈으로 밀착 배치 */
     if (sc) sc.scrollTop = V._top ? 0 : st;
     V._top = false;
     var bd2 = box.querySelector('.vv-board');
