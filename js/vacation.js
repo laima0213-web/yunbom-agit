@@ -916,6 +916,8 @@
   /* 2026-12-22 (agit-v62): 알라딘 실제 책등(옆면) 스캔 사진 — 공개 주소 https://image.aladin.co.kr/product/<p>/<q>/spineflip/<code>_d.jpg
      (HTTP 200 image/jpeg · 1KB 초과 · 가로<세로 검증 완료, 눈으로 실제 책등 대조 완료). 2026-12 윤이 13권 + 봄이 10권 + 2026-11 7권 중 29권.
      '플렌더스의 개'(rdmxd1b1npm1m)는 알라딘에 책등 이미지가 없어 기존 표지색 CSS 책등으로 깔끔하게 폴백한다.
+     agit-v65: 봄이(k2) 12권(2026-12 10권 + 2026-11 2권)만 고화질 원본 /Spine/<code>_d.jpg (HTTP 200 image/jpeg · 높이 1000px 검증)로 교체.
+     윤이(k1) URL 은 기존 /spineflip/ 그대로 유지. 봄이 고화질 책등 실패 시 같은 책의 spineflip → CSS 책등 순으로 폴백한다.
      [책 id, 정규화 제목(공백 제거), 책등 이미지 URL] */
   var SPINE_IMG_ROWS = [
     ['rdmx3wguudcq5', '의자게임', 'https://image.aladin.co.kr/product/39665/60/spineflip/8949136058_d.jpg'],
@@ -930,26 +932,29 @@
     ['rdmxtkvmd1znr', '장화홍련전', 'https://image.aladin.co.kr/product/30083/58/spineflip/k932839477_d.jpg'],
     ['rdmxvir10h3va', '사랑은초록', 'https://image.aladin.co.kr/product/34093/57/spineflip/8936443348_d.jpg'],
     ['rdmxyhakr5cdi', '시간고양이6', 'https://image.aladin.co.kr/product/35854/65/spineflip/k152037476_d.jpg'],
-    ['rdmxd4h0z054r', '갈라진우리나라한구전쟁', 'https://image.aladin.co.kr/product/25871/62/spineflip/896591390x_d.jpg'],
-    ['rdmxd4wjwtkfw', '별일없는수요일', 'https://image.aladin.co.kr/product/37062/8/spineflip/894647503x_d.jpg'],
-    ['rdmxduicz7m1y', '마다니만한축구선는없어', 'https://image.aladin.co.kr/product/32472/22/spineflip/k612935401_d.jpg'],
-    ['rdmxduj1s1i2y', '새로운조선을꿈꾼영조와정조', 'https://image.aladin.co.kr/product/23798/32/spineflip/8965913861_d.jpg'],
-    ['rdmxgq3yggpd0', '금니아니고똥니', 'https://image.aladin.co.kr/product/24146/7/spineflip/8962472201_d.jpg'],
-    ['rdmxvirf7y4pm', '지는건싫어', 'https://image.aladin.co.kr/product/33711/28/spineflip/k472939449_d.jpg'],
-    ['rdmxwff5uexfv', '가만히들어주었었어', 'https://image.aladin.co.kr/product/18963/28/spineflip/896635100x_d.jpg'],
-    ['rdmxwfg2kwwst', '소원팔찌소동', 'https://image.aladin.co.kr/product/32848/80/spineflip/k892936815_d.jpg'],
-    ['rdmxxus3n42qe', '동전먹는고양이', 'https://image.aladin.co.kr/product/29787/78/spineflip/8962682710_d.jpg'],
-    ['rdmxxvjk3lj55', '바삭바삭갈매기', 'https://image.aladin.co.kr/product/4956/1/spineflip/8970947272_d.jpg'],
+    ['rdmxd4h0z054r', '갈라진우리나라한구전쟁', 'https://image.aladin.co.kr/product/25871/62/Spine/896591390x_d.jpg'],
+    ['rdmxd4wjwtkfw', '별일없는수요일', 'https://image.aladin.co.kr/product/37062/8/Spine/894647503x_d.jpg'],
+    ['rdmxduicz7m1y', '마다니만한축구선는없어', 'https://image.aladin.co.kr/product/32472/22/Spine/k612935401_d.jpg'],
+    ['rdmxduj1s1i2y', '새로운조선을꿈꾼영조와정조', 'https://image.aladin.co.kr/product/23798/32/Spine/8965913861_d.jpg'],
+    ['rdmxgq3yggpd0', '금니아니고똥니', 'https://image.aladin.co.kr/product/24146/7/Spine/8962472201_d.jpg'],
+    ['rdmxvirf7y4pm', '지는건싫어', 'https://image.aladin.co.kr/product/33711/28/Spine/k472939449_d.jpg'],
+    ['rdmxwff5uexfv', '가만히들어주었었어', 'https://image.aladin.co.kr/product/18963/28/Spine/896635100x_d.jpg'],
+    ['rdmxwfg2kwwst', '소원팔찌소동', 'https://image.aladin.co.kr/product/32848/80/Spine/k892936815_d.jpg'],
+    ['rdmxxus3n42qe', '동전먹는고양이', 'https://image.aladin.co.kr/product/29787/78/Spine/8962682710_d.jpg'],
+    ['rdmxxvjk3lj55', '바삭바삭갈매기', 'https://image.aladin.co.kr/product/4956/1/Spine/8970947272_d.jpg'],
     ['rdmwmo54dsoo3', '못갖춘마디', 'https://image.aladin.co.kr/product/37563/88/spineflip/k302032522_d.jpg'],
     ['rdmwx7te2eyro', '요괴객주호원각', 'https://image.aladin.co.kr/product/38563/72/spineflip/8949124874_d.jpg'],
     ['rdmwx7tq8fs18', '비로와호랑할배', 'https://image.aladin.co.kr/product/36812/93/spineflip/8932044201_d.jpg'],
     ['rdmwx7ubacxgy', '미지와무지', 'https://image.aladin.co.kr/product/39127/99/spineflip/k022137453_d.jpg'],
     ['rdmwzlp76gaxr', '너의운명은', 'https://image.aladin.co.kr/product/25019/14/spineflip/k912632825_d.jpg'],
-    ['rdmwx7uuy9f7j', '뭐든지해드림!', 'https://image.aladin.co.kr/product/40033/21/spineflip/8901300532_d.jpg'],
-    ['rdmwzlunhoile', '고민뻥차요구르트', 'https://image.aladin.co.kr/product/38405/48/spineflip/k962135280_d.jpg']
+    ['rdmwx7uuy9f7j', '뭐든지해드림!', 'https://image.aladin.co.kr/product/40033/21/Spine/8901300532_d.jpg'],
+    ['rdmwzlunhoile', '고민뻥차요구르트', 'https://image.aladin.co.kr/product/38405/48/Spine/k962135280_d.jpg']
   ];
-  var SPINE_IMGS = {}, SPINE_TITLE_IMGS = {}, SPINE_IMG_FAIL = {};
-  SPINE_IMG_ROWS.forEach(function (r) { SPINE_IMGS[r[0]] = r[2]; SPINE_TITLE_IMGS[r[1]] = r[2]; });
+  var SPINE_IMGS = {}, SPINE_TITLE_IMGS = {}, SPINE_FLIP_FALLBACKS = {}, SPINE_IMG_FAIL = {};
+  SPINE_IMG_ROWS.forEach(function (r) {
+    SPINE_IMGS[r[0]] = r[2]; SPINE_TITLE_IMGS[r[1]] = r[2];
+    if (r[2].indexOf('/Spine/') >= 0) SPINE_FLIP_FALLBACKS[r[0]] = r[2].replace('/Spine/', '/spineflip/');
+  });
   /* 알라딘 표지 주소(cover500 등)를 가진 새 책은 책등 주소(spineflip)를 자동으로 만들어 시도하고, 없으면 onerror 로 CSS 책등 폴백 */
   function spineImgFromCover(cover) {
     var m = /^https?:\/\/image\.aladin\.co\.kr\/product\/(\d+)\/(\d+)\/(?:cover\d*|cover)\/([A-Za-z0-9]+?)(?:_\d+)?\.jpg/i.exec(String(cover || ''));
@@ -1097,14 +1102,16 @@
   }
   function shelfSlots(n) { return Math.max(32, Math.ceil(n / 8) * 8); }
   /* agit-v64: 선반 위 책등을 1px 틈으로 빈틈없이 밀착 — 실제 책등은 원본 비율 폭(natW/natH×높이)을
-     21~34px 로 살짝 도톰하게 보정해 얇은 그림책도 잘 보이게, 빈 하얀 책등 칸은 22px 고정폭 */
-  var SPINE_MIN_W = 21, SPINE_MAX_W = 34, SPINE_CSS_W = 26, SPINE_SLOT_W = 22, SPINE_GAP = 1;
+     21~34px 로 살짝 도톰하게 보정해 얇은 그림책도 잘 보이게, 빈 하얀 책등 칸은 22px 고정폭
+     agit-v65: 윤이(k1) 는 기존 최소 21px 그대로(1줄 13권 보존), 봄이(k2) 만 고화질 Spine 책등용 최소 25px */
+  var SPINE_MIN_W = 21, SPINE_MIN_W_K2 = 25, SPINE_MAX_W = 34, SPINE_CSS_W = 26, SPINE_SLOT_W = 22, SPINE_GAP = 1;
   var SPINE_RATIO = {};   /* data-key -> naturalWidth / naturalHeight (책등 사진 로드 후 기록) */
-  function spineWidthOf(b, hh, simg) {
+  function spineMinW(who) { return who === 'k2' ? SPINE_MIN_W_K2 : SPINE_MIN_W; }
+  function spineWidthOf(b, hh, simg, who) {
     if (!simg) return SPINE_CSS_W;
     var r = SPINE_RATIO[b.key];
-    if (!r) return SPINE_MIN_W;
-    return Math.max(SPINE_MIN_W, Math.min(SPINE_MAX_W, Math.round(r * hh)));
+    if (!r) return spineMinW(who);
+    return Math.max(spineMinW(who), Math.min(SPINE_MAX_W, Math.round(r * hh)));
   }
   function shelfItemWidth(el) {
     if (el.classList.contains('vv-slot')) return SPINE_SLOT_W;
@@ -1148,7 +1155,7 @@
     var n = books.length, total = shelfSlots(n), idx;
     var h = '<div class="vv-woodhead"><div class="vv-woodttl">2026~2027 BOOK</div>'
       + '<div class="vv-woodbadge">채운 책 <b>' + n + '</b> / ' + total + '칸</div></div>';
-    h += '<div class="vv-wood" aria-label="원목 독서 트래커 책장"><div class="vv-wgrid vv-wbind">';
+    h += '<div class="vv-wood" data-who="' + esc(kid) + '" aria-label="원목 독서 트래커 책장"><div class="vv-wgrid vv-wbind">';
     for (idx = 0; idx < total; idx++) {
       if (idx < n) {
         var b = books[idx], rv = reviewOf(kid, b.key), col = spineColorsOf(b), pal = spinePal(b);
@@ -1159,7 +1166,7 @@
         if (needSmp) SPINE_COVERS[b.key] = b.cover;
         var stVar = '--c:' + (col ? col.bg : pal[0]) + ';--tx:' + (col ? col.fg : pal[1]) + ';--sub:' + (col ? col.sub : pal[2])
           + (col ? ';--b:' + col.band + ';--bf:' + col.bandFg : '') + ';--h:' + hh + 'px'
-          + ';--w:' + spineWidthOf(b, hh, simg) + 'px';
+          + ';--w:' + spineWidthOf(b, hh, simg, kid) + 'px';
         var st = spineTitleText(b.title, tcls, bodyH), sa = spineAuthorText(b.author, bodyH);
         h += '<button type="button" class="vv-spine' + tcls + (needSmp ? ' vv-cov' : '') + (simg ? ' vv-real' : '') + '" '
           + 'style="' + stVar + '" '
@@ -1194,17 +1201,23 @@
     var btn = t.parentNode;
     if (btn && btn.classList) {
       var k = btn.getAttribute('data-key') || '';
+      var wood = btn.closest ? btn.closest('.vv-wood') : null;
+      var who = wood ? wood.getAttribute('data-who') : '';
+      /* agit-v65: 봄이 고화질 Spine 실패 → 같은 책의 spineflip 을 한 번 더 시도하고, 그것도 실패하면 CSS 책등 폴백 */
+      var cur = t.getAttribute('src') || '';
+      var fb = (k && SPINE_FLIP_FALLBACKS[k] && cur !== SPINE_FLIP_FALLBACKS[k]) ? SPINE_FLIP_FALLBACKS[k] : '';
+      if (fb) { t.setAttribute('data-hdfail', '1'); t.src = fb; return; }
       if (k) SPINE_IMG_FAIL[k] = 1;
       btn.classList.remove('vv-real');
       btn.classList.add('vv-imgfail');
-      btn.style.setProperty('--w', SPINE_CSS_W + 'px');   /* agit-v64: 사진 실패 → CSS 책등 폭(26px)으로 */
-      var wood = btn.closest ? btn.closest('.vv-wood') : null;
+      btn.style.setProperty('--w', Math.max(spineMinW(who), SPINE_CSS_W) + 'px');   /* agit-v64: 사진 실패 → CSS 책등 폭(26px)으로 */
       if (wood) layoutShelf(wood);
     }
     if (t.parentNode) t.parentNode.removeChild(t);
   }, true);
 
-  /* agit-v64: 책등 사진이 로드되면 원본 비율(natW/natH)로 도톰 폭(--w)을 계산해 바꾸고 선반을 다시 채운다 */
+  /* agit-v64: 책등 사진이 로드되면 원본 비율(natW/natH)로 도톰 폭(--w)을 계산해 바꾸고 선반을 다시 채운다
+     agit-v65: 책장의 data-who 로 최소 폭을 분기 — 윤이 21px · 봄이 25px */
   document.addEventListener('load', function (ev) {
     var t = ev.target;
     if (!t || t.tagName !== 'IMG' || !t.classList || !t.classList.contains('vv-spimg')) return;
@@ -1215,10 +1228,11 @@
     var r = t.naturalWidth / t.naturalHeight;
     if (SPINE_RATIO[k] === r) return;
     SPINE_RATIO[k] = r;
-    var hh = parseFloat(btn.style.getPropertyValue('--h')) || 250;
-    var w = Math.max(SPINE_MIN_W, Math.min(SPINE_MAX_W, Math.round(r * hh)));
-    btn.style.setProperty('--w', w + 'px');
     var wood = btn.closest ? btn.closest('.vv-wood') : null;
+    var who = wood ? wood.getAttribute('data-who') : '';
+    var hh = parseFloat(btn.style.getPropertyValue('--h')) || 250;
+    var w = Math.max(spineMinW(who), Math.min(SPINE_MAX_W, Math.round(r * hh)));
+    btn.style.setProperty('--w', w + 'px');
     if (wood) layoutShelf(wood);
   }, true);
   var _shelfRzT = null;
