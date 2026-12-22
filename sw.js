@@ -1,5 +1,5 @@
 /* 윤·봄 비밀 아지트 — service worker */
-var V = 'agit-v54';
+var V = 'agit-v55';
 var CORE = [
   './',
   'index.html',
@@ -20,7 +20,7 @@ var CORE = [
   'js/listening.js?v=2',
   'js/ebs-data.js?v=2',
   'js/ebs.js?v=3',
-  'js/vacation.js?v=1',
+  'js/vacation.js?v=2',
   'js/app.js?v=41',
   'font-pref.js',
   'manifest.json?v=yb20261221',

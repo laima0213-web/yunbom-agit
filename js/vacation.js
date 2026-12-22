@@ -992,6 +992,7 @@
       V.tab = el.getAttribute('data-t') || 'weekly';
       V._top = true;
       if (V.tab === 'cal') V.calMon = (todayStr().slice(0, 7) === '2027-01') ? 1 : 0;
+      if (V.tab === 'weekly' && V.weeklyView === 'board') V._boardJump = true;   /* 다시 열어도 오늘·첫 방학일 칸이 보이게 */
       render(); return;
     }
     if (a === 'go') { jumpToView(el.getAttribute('data-view')); return; }
@@ -1001,7 +1002,11 @@
       if (window.write) window.write('vacation/plan/' + curKid(), pv);
       render(); return;
     }
-    if (a === 'wview') { V.weeklyView = el.getAttribute('data-v') === 'days' ? 'days' : 'board'; render(); return; }
+    if (a === 'wview') {
+      V.weeklyView = el.getAttribute('data-v') === 'days' ? 'days' : 'board';
+      if (V.weeklyView === 'board') V._boardJump = true;
+      render(); return;
+    }
     if (a === 'wprev') { if (V.week > 0) { V.week--; V._boardJump = true; render(); } return; }
     if (a === 'wnext') { if (V.week < WEEKS - 1) { V.week++; V._boardJump = true; render(); } return; }
     if (a === 'filter') { V.filter = el.getAttribute('data-v') || 'all'; render(); return; }
