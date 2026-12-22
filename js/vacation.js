@@ -1075,15 +1075,16 @@
     }
   }
   function spineTitleCls(title) { var n = spineTitleKey(title).length; return n >= 13 ? ' xxlong' : (n >= 11 ? ' xlong' : (n >= 8 ? ' long' : '')); }
+  /* agit-v63: 알라딘 실제 책등 사진이 위아래 잘림 없이 100% 보이도록 선반을 길쭉하게(240~264px) — 책마다 10~20px 자연스러운 키 차이 */
   function spineHeight(b, cI) {
     var len = spineTitleKey(b.title).length, h = spineHash((b.key || '') + '|' + cI);
-    if (len >= 13) return 134;
-    if (len >= 11) return 132 + (h % 3);
-    if (len >= 8) return 128 + (h % 7);
-    return 116 + (h % 18);
+    if (len >= 13) return 264;
+    if (len >= 11) return 258 + (h % 5);
+    if (len >= 8) return 248 + (h % 9);
+    return 240 + (h % 16);
   }
   /* 책등에는 공백을 빼고 세로로 꽂는다 — 고딕 세로 조판(글자 폭 + 자간) 기준으로 칸 높이에 들어가는 글자수만큼 보여 주고 넘치면 깔끔히 … */
-  var SPINE_FONT = { '': [10.2, 0.35], ' long': [9.1, 0.3], ' xlong': [7.9, 0.2], ' xxlong': [7.4, 0.05] };
+  var SPINE_FONT = { '': [13.2, 0.4], ' long': [11.8, 0.35], ' xlong': [10.4, 0.25], ' xxlong': [9.4, 0.1] };
   function spineTitleText(title, cls, bodyH) {
     var t = spineTitleKey(title), f = SPINE_FONT[cls] || SPINE_FONT[''], adv = f[0] + f[1];
     var cap = Math.max(1, Math.floor((bodyH - 2 + f[1]) / adv));
@@ -1091,7 +1092,7 @@
   }
   function spineAuthorText(author, bodyH) {
     var t = String(author || '').replace(/\s+/g, ' ').trim();
-    var cap = Math.max(1, Math.floor((bodyH - 2 + 0.15) / 7.15));
+    var cap = Math.max(1, Math.floor((bodyH - 2 + 0.15) / 8.75));
     return t.length > cap ? (t.slice(0, Math.max(1, cap - 1)) + '…') : t;
   }
   function shelfSlots(n) { return Math.max(32, Math.ceil(n / 8) * 8); }
@@ -1124,7 +1125,7 @@
             + (sa ? '<span class="vv-spauthor">' + esc(sa) + '</span>' : '') + '</span>'
             + '<span class="vv-spband m' + mo + '">' + mo + '</span></button>';
         } else {
-          var eh = 103 + (spineHash('slot' + idx) % 19);
+          var eh = 234 + (spineHash('slot' + idx) % 24);
           h += '<button type="button" class="vv-slot" style="--h:' + eh + 'px" data-vv="emptyslot" data-idx="' + idx + '" '
             + 'aria-label="빈 책 칸 ' + (idx + 1) + ' · 윤봄패밀리 독서리스트에 책을 추가하면 채워져요"></button>';
         }
