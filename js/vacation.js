@@ -913,6 +913,53 @@
   });
   var SPINE_SAMPLED = {}, SPINE_COVERS = {}, SPINE_TRY = {};
   function spineTitleKey(title) { return String(title || '').replace(/\s+/g, ''); }
+  /* 2026-12-22 (agit-v62): 알라딘 실제 책등(옆면) 스캔 사진 — 공개 주소 https://image.aladin.co.kr/product/<p>/<q>/spineflip/<code>_d.jpg
+     (HTTP 200 image/jpeg · 1KB 초과 · 가로<세로 검증 완료, 눈으로 실제 책등 대조 완료). 2026-12 윤이 13권 + 봄이 10권 + 2026-11 7권 중 29권.
+     '플렌더스의 개'(rdmxd1b1npm1m)는 알라딘에 책등 이미지가 없어 기존 표지색 CSS 책등으로 깔끔하게 폴백한다.
+     [책 id, 정규화 제목(공백 제거), 책등 이미지 URL] */
+  var SPINE_IMG_ROWS = [
+    ['rdmx3wguudcq5', '의자게임', 'https://image.aladin.co.kr/product/39665/60/spineflip/8949136058_d.jpg'],
+    ['rdmxb8sx833w7', '셜록홈스', 'https://image.aladin.co.kr/product/26994/30/spineflip/8977955742_d.jpg'],
+    ['rdmxb98xs17ka', '책먹는여우', 'https://image.aladin.co.kr/product/30/17/spineflip/8934908068_d.jpg'],
+    ['rdmxfu4sdhabv', '셋중하나는외롭다', 'https://image.aladin.co.kr/product/27045/32/spineflip/8962472481_d.jpg'],
+    ['rdmxjzjhzgspu', '수상한이웃집시노다1', 'https://image.aladin.co.kr/product/31864/57/spineflip/k812833425_d.jpg'],
+    ['rdmxoc4v7f728', '수상한이웃집시노다3', 'https://image.aladin.co.kr/product/34031/2/spineflip/k792931163_d.jpg'],
+    ['rdmxpvl2souom', '수상한이웃집시노다6', 'https://image.aladin.co.kr/product/34918/96/spineflip/k492933358_d.jpg'],
+    ['rdmxrce8nmgte', '폭풍의언덕', 'https://image.aladin.co.kr/product/33325/43/spineflip/8965795648_d.jpg'],
+    ['rdmxrcekk07wa', '말하지않으면', 'https://image.aladin.co.kr/product/39740/70/spineflip/k292130902_d.jpg'],
+    ['rdmxtkvmd1znr', '장화홍련전', 'https://image.aladin.co.kr/product/30083/58/spineflip/k932839477_d.jpg'],
+    ['rdmxvir10h3va', '사랑은초록', 'https://image.aladin.co.kr/product/34093/57/spineflip/8936443348_d.jpg'],
+    ['rdmxyhakr5cdi', '시간고양이6', 'https://image.aladin.co.kr/product/35854/65/spineflip/k152037476_d.jpg'],
+    ['rdmxd4h0z054r', '갈라진우리나라한구전쟁', 'https://image.aladin.co.kr/product/25871/62/spineflip/896591390x_d.jpg'],
+    ['rdmxd4wjwtkfw', '별일없는수요일', 'https://image.aladin.co.kr/product/37062/8/spineflip/894647503x_d.jpg'],
+    ['rdmxduicz7m1y', '마다니만한축구선는없어', 'https://image.aladin.co.kr/product/32472/22/spineflip/k612935401_d.jpg'],
+    ['rdmxduj1s1i2y', '새로운조선을꿈꾼영조와정조', 'https://image.aladin.co.kr/product/23798/32/spineflip/8965913861_d.jpg'],
+    ['rdmxgq3yggpd0', '금니아니고똥니', 'https://image.aladin.co.kr/product/24146/7/spineflip/8962472201_d.jpg'],
+    ['rdmxvirf7y4pm', '지는건싫어', 'https://image.aladin.co.kr/product/33711/28/spineflip/k472939449_d.jpg'],
+    ['rdmxwff5uexfv', '가만히들어주었었어', 'https://image.aladin.co.kr/product/18963/28/spineflip/896635100x_d.jpg'],
+    ['rdmxwfg2kwwst', '소원팔찌소동', 'https://image.aladin.co.kr/product/32848/80/spineflip/k892936815_d.jpg'],
+    ['rdmxxus3n42qe', '동전먹는고양이', 'https://image.aladin.co.kr/product/29787/78/spineflip/8962682710_d.jpg'],
+    ['rdmxxvjk3lj55', '바삭바삭갈매기', 'https://image.aladin.co.kr/product/4956/1/spineflip/8970947272_d.jpg'],
+    ['rdmwmo54dsoo3', '못갖춘마디', 'https://image.aladin.co.kr/product/37563/88/spineflip/k302032522_d.jpg'],
+    ['rdmwx7te2eyro', '요괴객주호원각', 'https://image.aladin.co.kr/product/38563/72/spineflip/8949124874_d.jpg'],
+    ['rdmwx7tq8fs18', '비로와호랑할배', 'https://image.aladin.co.kr/product/36812/93/spineflip/8932044201_d.jpg'],
+    ['rdmwx7ubacxgy', '미지와무지', 'https://image.aladin.co.kr/product/39127/99/spineflip/k022137453_d.jpg'],
+    ['rdmwzlp76gaxr', '너의운명은', 'https://image.aladin.co.kr/product/25019/14/spineflip/k912632825_d.jpg'],
+    ['rdmwx7uuy9f7j', '뭐든지해드림!', 'https://image.aladin.co.kr/product/40033/21/spineflip/8901300532_d.jpg'],
+    ['rdmwzlunhoile', '고민뻥차요구르트', 'https://image.aladin.co.kr/product/38405/48/spineflip/k962135280_d.jpg']
+  ];
+  var SPINE_IMGS = {}, SPINE_TITLE_IMGS = {}, SPINE_IMG_FAIL = {};
+  SPINE_IMG_ROWS.forEach(function (r) { SPINE_IMGS[r[0]] = r[2]; SPINE_TITLE_IMGS[r[1]] = r[2]; });
+  /* 알라딘 표지 주소(cover500 등)를 가진 새 책은 책등 주소(spineflip)를 자동으로 만들어 시도하고, 없으면 onerror 로 CSS 책등 폴백 */
+  function spineImgFromCover(cover) {
+    var m = /^https?:\/\/image\.aladin\.co\.kr\/product\/(\d+)\/(\d+)\/(?:cover\d*|cover)\/([A-Za-z0-9]+?)(?:_\d+)?\.jpg/i.exec(String(cover || ''));
+    if (!m) return '';
+    return 'https://image.aladin.co.kr/product/' + m[1] + '/' + m[2] + '/spineflip/' + m[3].toLowerCase() + '_d.jpg';
+  }
+  function spineImgOf(b) {
+    if (!b || SPINE_IMG_FAIL[b.key]) return '';
+    return SPINE_IMGS[b.key] || SPINE_TITLE_IMGS[spineTitleKey(b.title)] || spineImgFromCover(b.cover) || '';
+  }
   function spineHash(s) {
     var t = String(s || ''), h = 7;
     for (var i = 0; i < t.length; i++) h = ((h * 31) + t.charCodeAt(i)) | 0;
@@ -1061,15 +1108,17 @@
           var b = books[idx], rv = reviewOf(kid, b.key), col = spineColorsOf(b), pal = spinePal(b);
           var mo = Number(String(b.ym || '').slice(5, 7)) || 0;
           var hh = spineHeight(b, cI), tcls = spineTitleCls(b.title), bodyH = hh - 32;
-          var needSmp = !col && !!b.cover;
+          var simg = spineImgOf(b);   /* agit-v62: 실제 책등 스캔 사진이 있으면 <img>, 없으면 표지색 CSS 책등 */
+          var needSmp = !col && !!b.cover && !simg;
           if (needSmp) SPINE_COVERS[b.key] = b.cover;
           var stVar = '--c:' + (col ? col.bg : pal[0]) + ';--tx:' + (col ? col.fg : pal[1]) + ';--sub:' + (col ? col.sub : pal[2])
             + (col ? ';--b:' + col.band + ';--bf:' + col.bandFg : '') + ';--h:' + hh + 'px';
           var st = spineTitleText(b.title, tcls, bodyH), sa = spineAuthorText(b.author, bodyH);
-          h += '<button type="button" class="vv-spine' + tcls + (needSmp ? ' vv-cov' : '') + '" '
+          h += '<button type="button" class="vv-spine' + tcls + (needSmp ? ' vv-cov' : '') + (simg ? ' vv-real' : '') + '" '
             + 'style="' + stVar + '" '
             + 'data-vv="revopen" data-key="' + esc(b.key) + '" '
             + 'aria-label="' + esc(b.title) + (b.author ? ' · ' + esc(b.author) : '') + ' · 한줄평 ' + (rv ? '수정' : '쓰기') + '" title="' + esc(b.title) + '">'
+            + (simg ? '<img class="vv-spimg" src="' + esc(simg) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '')
             + (rv ? '<span class="vv-spstar" aria-hidden="true">★</span>' : '')
             + '<span class="vv-spbody"><span class="vv-sptitle">' + esc(st) + '</span>'
             + (sa ? '<span class="vv-spauthor">' + esc(sa) + '</span>' : '') + '</span>'
@@ -1086,12 +1135,25 @@
     return h;
   }
 
-  /* 표지가 깨져도 카드가 비지 않게 이모지 폴백으로 바꾼다 (error 는 버블링되지 않아 캡처로 받는다) */
+  /* 표지가 깨져도 카드가 비지 않게 이모지 폴백으로 바꾼다 (error 는 버블링되지 않아 캡처로 받는다)
+     책등 사진(.vv-spimg)이 없거나 실패하면 그 책만 즉시 표지색 CSS 책등으로 되돌린다 */
   document.addEventListener('error', function (ev) {
     var t = ev.target;
-    if (!t || t.tagName !== 'IMG' || !t.classList || !t.classList.contains('vv-bimg')) return;
-    var box = t.parentNode;
-    if (box && box.classList) box.classList.add('imgerr');
+    if (!t || t.tagName !== 'IMG' || !t.classList) return;
+    if (t.classList.contains('vv-bimg')) {
+      var box = t.parentNode;
+      if (box && box.classList) box.classList.add('imgerr');
+      return;
+    }
+    if (!t.classList.contains('vv-spimg')) return;
+    var btn = t.parentNode;
+    if (btn && btn.classList) {
+      var k = btn.getAttribute('data-key') || '';
+      if (k) SPINE_IMG_FAIL[k] = 1;
+      btn.classList.remove('vv-real');
+      btn.classList.add('vv-imgfail');
+    }
+    if (t.parentNode) t.parentNode.removeChild(t);
   }, true);
 
   /* ---------- 행/카드 HTML ---------- */
@@ -2303,6 +2365,8 @@
           attached: SYNC.attached, acadOk: SYNC.acadOk, studyOk: SYNC.studyOk, readOk: SYNC.readOk
         }
       };
-    }
+    },
+    spineImgOf: spineImgOf, spineImgFromCover: spineImgFromCover,
+    spineImgRows: SPINE_IMG_ROWS.length
   };
 })();
