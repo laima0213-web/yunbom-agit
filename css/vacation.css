@@ -544,8 +544,7 @@
 /* agit-v64: 책등 표시 폭(--w, 21~34px)이 원본 비율보다 살짝 도톰해도 위아래 잘림 0% — 높이는 그대로, 가로만 --w 에 맞춰 꽂는다 */
 .vv-spimg{display:block;height:100%;width:100%;object-fit:fill;object-position:50% 50%;z-index:2;pointer-events:none;
   filter:drop-shadow(1.5px 0 1px rgba(20,10,0,.5)) drop-shadow(-1px 0 .5px rgba(20,10,0,.3)) drop-shadow(0 2px 2px rgba(20,10,0,.4))}
-/* agit-v65: 봄이(k2) 책장 전용 — 고화질 Spine(1000px) 책등 최소 폭 25px 보장 (윤이 k1 은 기존 21px 그대로, 폭은 JS 가 --w 로 계산) */
-.vv-wood[data-who="k2"] .vv-spine{min-width:25px}
+/* agit-v65: 봄이(k2) 책장 전용 고화질 Spine(1000px) 책등 → agit-v66: 고정 min-width:25px 제거(JS 가 원본 비율의 최대 2배 13~25px 로 --w 계산) — 윤이(k1) 21px 로직 무영향 */
 /* 한줄평 쓴 책의 금빛 ★ 원형 배지 — 사진 책등·CSS 책등 어디서나 선명하게 (agit-v62) */
 .vv-spstar{position:absolute;top:2px;left:50%;right:auto;transform:translateX(-50%);width:13px;height:13px;border-radius:50%;
   font-size:8.5px;line-height:13px;color:#5A3405;text-shadow:none;z-index:4;

@@ -1103,15 +1103,22 @@
   function shelfSlots(n) { return Math.max(32, Math.ceil(n / 8) * 8); }
   /* agit-v64: 선반 위 책등을 1px 틈으로 빈틈없이 밀착 — 실제 책등은 원본 비율 폭(natW/natH×높이)을
      21~34px 로 살짝 도톰하게 보정해 얇은 그림책도 잘 보이게, 빈 하얀 책등 칸은 22px 고정폭
-     agit-v65: 윤이(k1) 는 기존 최소 21px 그대로(1줄 13권 보존), 봄이(k2) 만 고화질 Spine 책등용 최소 25px */
-  var SPINE_MIN_W = 21, SPINE_MIN_W_K2 = 25, SPINE_MAX_W = 34, SPINE_CSS_W = 26, SPINE_SLOT_W = 22, SPINE_GAP = 1;
+     agit-v65: 윤이(k1) 는 기존 최소 21px 그대로(1줄 13권 보존), 봄이(k2) 는 고화질 Spine(1000px) 책등
+     agit-v66: 봄이(k2) 는 고정 최소 폭 25px 대신 원본 비율(natW/natH × 높이)의 '최대 2배'(13~25px)로 계산!
+     윤이(k1) 는 기존 21~34px 로직 그대로. 로드 전 초기 기본 폭은 봄이 14px · 윤이 21px */
+  var SPINE_MIN_W = 21, SPINE_MAX_W = 34, SPINE_CSS_W = 26, SPINE_SLOT_W = 22, SPINE_GAP = 1;
+  var SPINE_K2_DEFAULT_W = 14, SPINE_K2_MIN_W = 13, SPINE_K2_SCALE = 2.0;
   var SPINE_RATIO = {};   /* data-key -> naturalWidth / naturalHeight (책등 사진 로드 후 기록) */
-  function spineMinW(who) { return who === 'k2' ? SPINE_MIN_W_K2 : SPINE_MIN_W; }
+  function spineBaseW(who) { return who === 'k2' ? SPINE_K2_DEFAULT_W : SPINE_MIN_W; }
+  function spineWidthFor(who, r, hh) {
+    if (who === 'k2') return Math.max(SPINE_K2_MIN_W, Math.min(SPINE_MAX_W, Math.round(r * hh * SPINE_K2_SCALE)));
+    return Math.max(SPINE_MIN_W, Math.min(SPINE_MAX_W, Math.round(r * hh)));
+  }
   function spineWidthOf(b, hh, simg, who) {
     if (!simg) return SPINE_CSS_W;
     var r = SPINE_RATIO[b.key];
-    if (!r) return spineMinW(who);
-    return Math.max(spineMinW(who), Math.min(SPINE_MAX_W, Math.round(r * hh)));
+    if (!r) return spineBaseW(who);
+    return spineWidthFor(who, r, hh);
   }
   function shelfItemWidth(el) {
     if (el.classList.contains('vv-slot')) return SPINE_SLOT_W;
@@ -1202,7 +1209,6 @@
     if (btn && btn.classList) {
       var k = btn.getAttribute('data-key') || '';
       var wood = btn.closest ? btn.closest('.vv-wood') : null;
-      var who = wood ? wood.getAttribute('data-who') : '';
       /* agit-v65: 봄이 고화질 Spine 실패 → 같은 책의 spineflip 을 한 번 더 시도하고, 그것도 실패하면 CSS 책등 폴백 */
       var cur = t.getAttribute('src') || '';
       var fb = (k && SPINE_FLIP_FALLBACKS[k] && cur !== SPINE_FLIP_FALLBACKS[k]) ? SPINE_FLIP_FALLBACKS[k] : '';
@@ -1210,14 +1216,15 @@
       if (k) SPINE_IMG_FAIL[k] = 1;
       btn.classList.remove('vv-real');
       btn.classList.add('vv-imgfail');
-      btn.style.setProperty('--w', Math.max(spineMinW(who), SPINE_CSS_W) + 'px');   /* agit-v64: 사진 실패 → CSS 책등 폭(26px)으로 */
+      btn.style.setProperty('--w', SPINE_CSS_W + 'px');   /* agit-v64·v66: 사진 실패 → CSS 책등 폭(26px)으로 (봄이도 글씨 보호 위해 26px 유지) */
       if (wood) layoutShelf(wood);
     }
     if (t.parentNode) t.parentNode.removeChild(t);
   }, true);
 
   /* agit-v64: 책등 사진이 로드되면 원본 비율(natW/natH)로 도톰 폭(--w)을 계산해 바꾸고 선반을 다시 채운다
-     agit-v65: 책장의 data-who 로 최소 폭을 분기 — 윤이 21px · 봄이 25px */
+     agit-v65: 책장의 data-who 로 분기 — 윤이 21px~ · 봄이 25px
+     agit-v66: 봄이(k2) 는 원본 비율의 최대 2배(13~25px)로 계산 — 로드 전 14px 에서 정확한 비율로 재계산 */
   document.addEventListener('load', function (ev) {
     var t = ev.target;
     if (!t || t.tagName !== 'IMG' || !t.classList || !t.classList.contains('vv-spimg')) return;
@@ -1231,7 +1238,7 @@
     var wood = btn.closest ? btn.closest('.vv-wood') : null;
     var who = wood ? wood.getAttribute('data-who') : '';
     var hh = parseFloat(btn.style.getPropertyValue('--h')) || 250;
-    var w = Math.max(spineMinW(who), Math.min(SPINE_MAX_W, Math.round(r * hh)));
+    var w = spineWidthFor(who, r, hh);
     btn.style.setProperty('--w', w + 'px');
     if (wood) layoutShelf(wood);
   }, true);
