@@ -1,0 +1,1039 @@
+/* ===== ✨ 슬기로운 겨울방학 — 윤·봄 비밀 아지트 안 겨울방학 플래너 =====
+   · 여는 곳: 아지트 맨 위 분홍 겨울방학 배너 (❄️ 겨울방학 D-2 …)
+   · 기간: 2026.12.24(목) ~ 2027.01.27(수) · 35일 · 평일 25일 (학교 학사일정 기준)
+   · 저장(잎 경로만): homes/6013b071e038aa90/agit/yunbom_agit_v1/vacation/...
+       checks/<kid>/<YYYY-MM-DD>/<key>  = true  (루틴·학원 체크)
+       plan/<kid>                       = 'A' | 'B'
+       outings/<placeId>                = true  (다녀온 곳 · 가족 공용)
+   · 읽기만: academy/yunbom_schedule_v1 (2026 겨울방학 시간표) · state/study · state/reading
+   · 윤봄패밀리 ‘오늘 공부’ 체크는 state/study/items/<kid>/<idx>/done 잎 하나만 쓴다
+     (다른 필드·🌿 기록 보존 · 쓰기 전에 항목 id·text 를 다시 확인) */
+'use strict';
+(function () {
+  var START = Date.UTC(2026, 11, 24), END = Date.UTC(2027, 0, 27), TOTAL = 35;
+  var WEEK0 = Date.UTC(2026, 11, 21);   /* 12/24가 든 주의 월요일 */
+  var WEEKS = 6;                        /* 12/21~12/27 … 1/25~1/31 */
+  var DAYMS = 86400000;
+  var PATH_STATE = 'homes/6013b071e038aa90/state';
+  var PATH_ACAD = 'homes/6013b071e038aa90/academy/yunbom_schedule_v1';
+  var WD = ['일', '월', '화', '수', '목', '금', '토'];
+
+  /* ---------- 카테고리 (파스텔) ---------- */
+  var CATS = {
+    academy: { name: '학원', short: '학원' },
+    math: { name: '수학', short: '수학' },
+    read: { name: '독서·국어', short: '독서·국어' },
+    eng: { name: '영어', short: '영어' },
+    life: { name: '생활·휴식', short: '생활·휴식' },
+    etc: { name: '기타', short: '기타' },
+    move: { name: '이동', short: '이동' }
+  };
+  var FILTERS = ['all', 'academy', 'math', 'read', 'eng', 'life', 'etc'];
+
+  /* ---------- 주간 루틴 (A안 · 황금 루틴 / B안 · 플랜B) ----------
+     학원 일정과 겹치면 학원 끝 + 10분 뒤로 자동으로 밀어서 배치한다 */
+  var TPL = {
+    A: {
+      week: [
+        { id: 'wake', start: '08:30', end: '08:50', cat: 'life', title: '기상 · 아침 준비' },
+        { id: 'amread', start: '09:10', end: '09:30', cat: 'read', title: '아침 독서 20분' },
+        { id: 'work', start: '10:40', end: '11:10', cat: 'math', title: '문제집 2쪽 (스스로)' },
+        { id: 'lunch', start: '12:10', end: '12:50', cat: 'life', title: '점심 · 휴식' },
+        { id: 'voca', start: '16:40', end: '17:00', cat: 'eng', title: '영단어 탐험 15분' },
+        { id: 'dinner', start: '18:00', end: '18:40', cat: 'life', title: '저녁 · 자유시간' },
+        { id: 'diary', start: '20:30', end: '20:50', cat: 'life', title: '하루 정리 · 일기' }
+      ],
+      weekend: [
+        { id: 'wakeW', start: '09:00', end: '09:20', cat: 'life', title: '느긋한 아침' },
+        { id: 'readW', start: '10:00', end: '10:30', cat: 'read', title: '주말 독서 30분' },
+        { id: 'mathW', start: '10:40', end: '11:00', cat: 'math', title: '주말 수학 1쪽' },
+        { id: 'outW', start: '14:00', end: '15:30', cat: 'life', title: '가족 나들이 · 산책' },
+        { id: 'vocaW', start: '17:00', end: '17:20', cat: 'eng', title: '영단어 복습 10개' },
+        { id: 'freeW', start: '19:00', end: '20:00', cat: 'life', title: '가족 영화 · 보드게임' }
+      ]
+    },
+    B: {
+      week: [
+        { id: 'bwake', start: '09:00', end: '09:20', cat: 'life', title: '천천히 기상 · 아침' },
+        { id: 'bmath', start: '09:40', end: '10:00', cat: 'math', title: '오늘의 수학 1쪽' },
+        { id: 'bread', start: '10:20', end: '10:50', cat: 'read', title: '좋아하는 책 30분' },
+        { id: 'bplay', start: '11:00', end: '12:00', cat: 'life', title: '놀이 · 자유시간' },
+        { id: 'blunch', start: '12:30', end: '13:10', cat: 'life', title: '점심 · 휴식' },
+        { id: 'beng', start: '13:30', end: '13:50', cat: 'eng', title: '영단어 10개' },
+        { id: 'bwalk', start: '15:30', end: '16:20', cat: 'life', title: '산책 · 줄넘기' },
+        { id: 'btidy', start: '17:00', end: '17:20', cat: 'life', title: '정리 · 내일 준비' },
+        { id: 'bdinner', start: '18:00', end: '18:40', cat: 'life', title: '저녁 · 자유시간' }
+      ],
+      weekend: [
+        { id: 'bwakeW', start: '09:30', end: '09:50', cat: 'life', title: '늦잠 · 천천히 아침' },
+        { id: 'breadW', start: '10:30', end: '11:00', cat: 'read', title: '주말 독서 30분' },
+        { id: 'bmathW', start: '11:15', end: '11:35', cat: 'math', title: '수학 퀴즈 · 1쪽' },
+        { id: 'boutW', start: '14:00', end: '15:30', cat: 'life', title: '가족 나들이 · 산책' },
+        { id: 'bengW', start: '16:30', end: '16:50', cat: 'eng', title: '영단어 복습 10개' },
+        { id: 'bdinnerW', start: '18:30', end: '19:10', cat: 'life', title: '저녁 · 자유시간' }
+      ]
+    }
+  };
+
+  /* ---------- 초등 30일 식단표 (밥 · 국/찌개 · 주찬 / 채소 · 과일·간식) ---------- */
+  var MEALS = [
+    ['기장밥 · 소고기미역국 · 돼지불고기', '계란말이 · 배추김치 · 🍓 딸기 · 우유'],
+    ['크리스마스 오므라이스 · 옥수수크림수프 · 치킨너겟', '오이피클 · 방울토마토 · 🍊 귤 · 우유'],
+    ['보리밥 · 달걀파국 · 고등어순살구이', '시금치나물 · 깍두기 · 🍎 사과'],
+    ['카레라이스 · 미소장국 · 닭가슴살 커틀릿', '오이피클 · 단무지 · 🍊 요거트'],
+    ['흑미밥 · 콩나물국 · 닭갈비(순한맛)', '브로콜리 · 김치 · 🍎 사과'],
+    ['찹쌀밥 · 감자된장국 · 등심돈까스', '양배추샐러드 · 콘옥수수 · 🍐 배즙'],
+    ['유부초밥 · 어묵우동국 · 새우튀김', '단무지 · 방울토마토 · 🍌 바나나'],
+    ['잡곡밥 · 소고기뭇국 · 삼치데리야키구이', '감자조림 · 김 · 🍊 귤'],
+    ['차조밥 · 떡국 · 소불고기', '배추겉절이 · 계란찜 · 🍓 딸기'],
+    ['오므라이스 · 팽이버섯장국 · 미니함박스테이크', '그린샐러드 · 옥수수 · 🍊 귤'],
+    ['흰밥 · 김치콩나물국 · 닭볶음탕(순한맛)', '청포묵무침 · 🍎 사과'],
+    ['혼합잡곡밥 · 북엇국 · 돼지갈비찜', '숙주나물 · 배추김치 · 🍐 배'],
+    ['김치볶음밥 · 계란국 · 치즈 닭가슴살구이', '방울토마토 · 🍌 바나나 · 우유'],
+    ['보리밥 · 근대된장국 · 연두부 양념구이', '오이무침 · 김치 · 🍓 딸기'],
+    ['흑미밥 · 닭개장(순한맛) · 코다리살 강정', '콩나물무침 · 깍두기 · 🍊 귤'],
+    ['카레덮밥 · 계란파국 · 새우볼튀김', '양상추샐러드 · 🍎 사과 · 우유'],
+    ['잡곡밥 · 소고기무국 · 돈육불고기', '시금치나물 · 배추김치 · 🍐 배'],
+    ['찹쌀밥 · 만두국 · 닭강정', '오이피클 · 방울토마토 · 🍌 바나나'],
+    ['기장밥 · 바지락된장국 · 오징어 돈육볶음(순한맛)', '애호박볶음 · 김치 · 🍊 귤'],
+    ['흰밥 · 떡만둣국 · 치즈 돈까스', '양배추샐러드 · 옥수수 · 🍓 딸기'],
+    ['보리밥 · 감자수제비국 · 고기완자전', '도라지무침 · 김치 · 🍎 사과'],
+    ['잡곡밥 · 미역국 · 갈치구이', '계란찜 · 콩나물무침 · 🍊 요거트'],
+    ['김치필라프 · 맑은 콩나물국 · 닭다리살 데리야키', '그린샐러드 · 🍐 배'],
+    ['혼합잡곡밥 · 소고기국 · 제육볶음(순한맛)', '상추쌈 · 배추김치 · 🍌 바나나'],
+    ['카레라이스 · 옥수수크림수프 · 생선커틀릿', '오이피클 · 방울토마토 · 🍓 딸기'],
+    ['찹쌀밥 · 김치어묵국 · 닭살 감자조림', '브로콜리초무침 · 김 · 🍊 귤'],
+    ['흰밥 · 황태국 · 돈육두부찌개', '오이무침 · 김치 · 🍎 사과'],
+    ['보리밥 · 콩나물김칫국 · 치킨너겟샐러드', '단호박샐러드 · 🍌 바나나 · 우유'],
+    ['잡곡밥 · 미소된장국 · 고등어무조림', '숙주나물 · 깍두기 · 🍐 배'],
+    ['기장밥 · 만둣국 · 소불고기버섯전골', '배추김치 · 🍓 딸기 · 우유']
+  ];
+
+  /* ---------- 겨울방학 갈만한 곳 (양산·부산·경남 · 공식 주소만) ---------- */
+  var PLACES = [
+    { id: 'sciport', name: '국립부산과학관', area: '부산 기장', desc: '과학·박물관 · 상설전시·어린이과학관 (월 휴관)', url: 'https://www.sciport.or.kr/kor/Main.do', link: '홈' },
+    { id: 'mmk', name: '국립해양박물관', area: '부산 영도', desc: '과학·박물관 · 어린이박물관·수족관 (월 휴관)', url: 'https://www.knmm.or.kr/', link: '홈' },
+    { id: 'bschildpark', name: '부산어린이대공원', area: '부산 부산진', desc: '체험·공원 · 동물원·놀이터 (무료)', url: 'https://www.bisco.or.kr/bschildpark/', link: '홈' },
+    { id: 'citizenpark', name: '부산시민공원', area: '부산 부산진', desc: '산책·공원 · 어린이놀이시설·넓은 잔디광장', url: 'https://citizenpark.or.kr/', link: '홈' },
+    { id: 'ysmuseum', name: '양산시립박물관', area: '양산 북정', desc: '역사·박물관 · 상설전시·교육실 (무료, 월 휴관)', url: 'https://www.yangsan.go.kr/museum/main.do', link: '홈' },
+    { id: 'hwangsl', name: '황산공원 불빛정원', area: '양산 물금', desc: '야간 빛축제 · 12/11~3/1 18:00~22:00 중부광장', url: 'https://www.yangsan.go.kr/tour/contents.do?mid=0503010100', link: '홈' },
+    { id: 'yslib', name: '양산시립도서관', area: '양산 물금', desc: '독서·도서관 · 그림책·겨울방학 특강', url: 'https://lib.yangsan.go.kr', link: '홈' },
+    { id: 'tongdosa', name: '통도사', area: '양산 하북', desc: '겨울 산책 · 솔숲길·사찰 문화재', url: 'https://tongdosa.or.kr', link: '홈' },
+    { id: 'hwangryongsa', name: '경주 황룡사역사문화관', area: '경주 구황동', desc: '역사·전시 · 3D 영상·9층목탑 모형', url: 'https://gyeongju.go.kr/tour/page.do?mnu_uid=4861', link: '홈' },
+    { id: 'gimhae', name: '국립김해박물관', area: '김해 구산동', desc: '역사·박물관 · 가야 어린이박물관 (무료, 월 휴관)', url: 'https://gimhae.museum.go.kr/', link: '홈' }
+  ];
+
+  /* ---------- 화면 상태 ---------- */
+  var V = {
+    open: false, tab: 'weekly', weeklyView: 'board',
+    week: 0, weekDow: 0, day: 1, hideMove: false, filter: 'all',
+    mealWeek: 0, calMon: 0, _top: false, _boardLeft: null
+  };
+  /* 연동 상태 (읽기 전용 미러) */
+  var SYNC = {
+    attached: false,
+    acad: null, acadOk: false, acadErr: false,
+    study: null, studyOk: false, studyErr: false,
+    reading: null, readOk: false, readErr: false,
+    syncAt: 0
+  };
+
+  /* ---------- 작은 도구 ---------- */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function toast(msg) { if (window.toast) window.toast(msg); }
+  function curKid() { return (window.S && S.who && window.KIDS && KIDS[S.who]) ? S.who : 'k1'; }
+  function kidLabel(id) { return id === 'k2' ? '봄이' : '윤이'; }
+  function vacRoot() {
+    var r = window.S && S.root;
+    return (r && r.vacation && typeof r.vacation === 'object') ? r.vacation : {};
+  }
+  function toArr(v) {
+    if (!v) return [];
+    if (Array.isArray(v)) return v;
+    if (typeof v === 'object') {
+      return Object.keys(v).sort(function (a, b) {
+        var na = Number(a), nb = Number(b);
+        if (isFinite(na) && isFinite(nb) && na !== nb) return na - nb;
+        return a < b ? -1 : (a > b ? 1 : 0);
+      }).map(function (k) { return v[k]; });
+    }
+    return [];
+  }
+  function toMin(t) {
+    var p = String(t == null ? '0:00' : t).split(':');
+    return (Number(p[0]) || 0) * 60 + (Number(p[1]) || 0);
+  }
+  function toHM(m) { return pad2(Math.floor(m / 60)) + ':' + pad2(m % 60); }
+
+  /* ---------- 날짜 ---------- */
+  function msOfYmd(s) {
+    if (!s) return NaN;
+    var p = String(s).split('-');
+    return Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  }
+  function ymdOfMs(ms) {
+    var d = new Date(ms);
+    return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+  }
+  function dayNumOf(dateStr) {
+    var n = Math.round((msOfYmd(dateStr) - START) / DAYMS) + 1;
+    return (n >= 1 && n <= TOTAL) ? n : 0;
+  }
+  function dateOfDay(n) { return ymdOfMs(START + (n - 1) * DAYMS); }
+  function dowOfDate(dateStr) { return new Date(msOfYmd(dateStr)).getUTCDay(); }
+  function dowOfDay(n) { return dowOfDate(dateOfDay(n)); }
+  function todayStr() {
+    if (window.kstDay) return window.kstDay();
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function todayDay() { return dayNumOf(todayStr()); }
+  function monthDayLabel(dateStr) {
+    var d = new Date(msOfYmd(dateStr));
+    return (d.getUTCMonth() + 1) + '/' + d.getUTCDate();
+  }
+  function dateKo(dateStr) {
+    var d = new Date(msOfYmd(dateStr));
+    return (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일 (' + WD[d.getUTCDay()] + ')';
+  }
+  function weekdayCount() {
+    var n = 0;
+    for (var i = 0; i < TOTAL; i++) {
+      var wd = new Date(START + i * DAYMS).getUTCDay();
+      if (wd >= 1 && wd <= 5) n++;
+    }
+    return n;
+  }
+  /* 주(월요일 시작) */
+  function weekOfDate(dateStr) {
+    var w = Math.floor((msOfYmd(dateStr) - WEEK0) / (7 * DAYMS));
+    return Math.max(0, Math.min(WEEKS - 1, w));
+  }
+  function weekOfDay(n) { return weekOfDate(dateOfDay(n)); }
+  function weekStartMs(i) { return WEEK0 + i * 7 * DAYMS; }
+  function dateOfWeekDow(i, dw) { return ymdOfMs(weekStartMs(i) + dw * DAYMS); }   /* dw 0=월 … 6=일 */
+  function dowMonOfDate(dateStr) { var g = dowOfDate(dateStr); return (g === 0) ? 6 : g - 1; }
+  function weekRangeLabel(i) {
+    return monthDayLabel(ymdOfMs(weekStartMs(i))) + ' ~ ' + monthDayLabel(ymdOfMs(weekStartMs(i) + 6 * DAYMS));
+  }
+
+  /* ---------- 저장된 방학 기록 (잎 경로만) ---------- */
+  function planOf(kid) {
+    var p = (vacRoot().plan || {})[kid];
+    return p === 'B' ? 'B' : 'A';
+  }
+  function checkMap(kid, date) {
+    var c = ((vacRoot().checks || {})[kid] || {})[date];
+    return (c && typeof c === 'object') ? c : {};
+  }
+  function isChecked(kid, date, key) { return !!checkMap(kid, date)[key]; }
+  function outingMap() {
+    var o = vacRoot().outings;
+    return (o && typeof o === 'object') ? o : {};
+  }
+
+  /* ---------- 학원 스케줄 (읽기 전용) ---------- */
+  function acadData() {
+    var d = SYNC.acad;
+    if (!d) return null;
+    var inner = (d.data && typeof d.data === 'object') ? d.data : d;
+    if (!inner || !Array.isArray(inner.academies)) return null;
+    return inner;
+  }
+  function memoRange(memo) {
+    var m = String(memo || '').match(/(\d{4})\.(\d{1,2})\.(\d{1,2})\s*~\s*(?:(\d{4})\.)?(\d{1,2})\.(\d{1,2})/);
+    if (!m) return null;
+    var y1 = +m[1], mo1 = +m[2], d1 = +m[3], y2 = m[4] ? +m[4] : y1, mo2 = +m[5], d2 = +m[6];
+    if (!m[4] && mo2 < mo1) y2++;
+    return {
+      from: y1 + '-' + pad2(mo1) + '-' + pad2(d1),
+      to: y2 + '-' + pad2(mo2) + '-' + pad2(d2),
+      text: m[0]
+    };
+  }
+  function cleanMemo(memo) {
+    var s = String(memo || '');
+    var r = memoRange(s);
+    if (r) s = s.replace(r.text, '');
+    return s.replace(/^[\s·\-–]+|[\s·\-–]+$/g, '');
+  }
+  function winterTT(d, kid) {
+    var tts = toArr(d.timetables).filter(function (t) {
+      return t && t.kidId === kid && String(t.name || '').indexOf('겨울방학') >= 0;
+    });
+    for (var i = 0; i < tts.length; i++) if (String(tts[i].name).indexOf('2026') >= 0) return tts[i];
+    return tts[0] || null;
+  }
+  function academyEvents(kid, dateStr) {
+    var d = acadData();
+    if (!d) return [];
+    var tt = winterTT(d, kid);
+    if (!tt) return [];
+    var dow = dowOfDate(dateStr), out = [];
+    toArr(d.academies).forEach(function (a) {
+      if (!a || a.kidId !== kid || a.ttId !== tt.id) return;
+      var range = memoRange(a.memo);
+      if (range && (dateStr < range.from || dateStr > range.to)) return;
+      var clean = cleanMemo(a.memo);
+      toArr(a.days).forEach(function (day) {
+        if (!day || Number(day.d) !== dow || !day.start || !day.end) return;
+        out.push({
+          kind: 'academy', key: 'a_' + a.id + '_' + String(day.start).replace(':', ''),
+          id: a.id, title: a.name, start: day.start, end: day.end, cat: 'academy',
+          acColor: a.color || '', sub: clean
+        });
+      });
+    });
+    out.sort(function (x, y) { return toMin(x.start) - toMin(y.start); });
+    return out;
+  }
+
+  /* ---------- 하루치 일정 조립 ---------- */
+  function templatesFor(kid, dateStr) {
+    var plan = planOf(kid), dow = dowOfDate(dateStr), wk = (dow === 0 || dow === 6);
+    var T = TPL[plan] || TPL.A;
+    return wk ? T.weekend : T.week;
+  }
+  function layoutDay(kid, dateStr) {
+    var acs = academyEvents(kid, dateStr);
+    var placed = acs.map(function (e) { return { s: toMin(e.start), e: toMin(e.end) }; });
+    var routines = [];
+    templatesFor(kid, dateStr).forEach(function (b) {
+      var s = toMin(b.start), dur = Math.max(10, toMin(b.end) - s), e = s + dur, tries = 0, c;
+      function conflict() {
+        for (var i = 0; i < placed.length; i++) {
+          var p = placed[i];
+          if (s < p.e && p.s < e) return p;
+        }
+        return null;
+      }
+      while ((c = conflict()) && tries < 14) { s = c.e + 10; e = s + dur; tries++; }
+      if (e > 22 * 60 + 30) return;
+      placed.push({ s: s, e: e });
+      routines.push({
+        kind: 'routine', key: 'r_' + b.id, id: b.id, title: b.title,
+        start: toHM(s), end: toHM(e), cat: b.cat
+      });
+    });
+    var items = acs.concat(routines);
+    items.sort(function (a, b) {
+      var d = toMin(a.start) - toMin(b.start);
+      if (d) return d;
+      return (a.kind === 'academy' ? 0 : 1) - (b.kind === 'academy' ? 0 : 1);
+    });
+    return items;
+  }
+  function catForSubject(s) {
+    s = String(s || '');
+    if (s.indexOf('수학') >= 0) return 'math';
+    if (s.indexOf('국어') >= 0 || s.indexOf('독서') >= 0) return 'read';
+    if (s.indexOf('영어') >= 0) return 'eng';
+    return 'etc';
+  }
+  /* 윤봄패밀리 ‘오늘 공부’ 목록 — 오늘 날짜일 때만 체크리스트에 합쳐진다 */
+  function dashStudyItems(kid) {
+    var st = SYNC.study;
+    var arr = toArr(st && st.items ? st.items[kid] : null);
+    var out = [];
+    arr.forEach(function (it, idx) {
+      if (!it || typeof it !== 'object') return;
+      if (!String(it.text || '').trim()) return;
+      out.push({
+        kind: 'study', key: 's_' + it.id, idx: idx, id: it.id,
+        title: it.text || '', subject: it.subjectName || '',
+        cat: catForSubject(it.subjectName), start: '', end: '', done: !!it.done
+      });
+    });
+    return out;
+  }
+  function fullDayItems(kid, dateStr) {
+    var base = layoutDay(kid, dateStr).map(function (it) {
+      it.done = isChecked(kid, dateStr, it.key);
+      return it;
+    });
+    if (dateStr === todayStr()) {
+      var st = dashStudyItems(kid);
+      if (st.length) base = base.concat(st);
+    }
+    return base;
+  }
+  function dayStats(kid, dateStr) {
+    var its = fullDayItems(kid, dateStr), d = 0;
+    its.forEach(function (x) { if (x.done) d++; });
+    return {
+      total: its.length, done: d, all: its.length > 0 && d === its.length,
+      pct: its.length ? Math.round(d * 100 / its.length) : 0
+    };
+  }
+  function allClearCount(kid) {
+    var c = 0;
+    for (var n = 1; n <= TOTAL; n++) if (dayStats(kid, dateOfDay(n)).all) c++;
+    return c;
+  }
+  function movesFor(items) {
+    var timed = items.filter(function (x) { return x.kind !== 'study' && x.start; })
+      .sort(function (a, b) { return toMin(a.start) - toMin(b.start); });
+    var moves = [];
+    for (var i = 0; i < timed.length; i++) {
+      var it = timed[i];
+      if (it.kind !== 'academy') continue;
+      var prev = timed[i - 1], next = timed[i + 1];
+      var s = toMin(it.start), e = toMin(it.end);
+      /* 학원 가는 길: 바로 앞 일정이 학원이 아니고 10분 틈이 있으면 */
+      if ((!prev || prev.kind !== 'academy') && (!prev || toMin(prev.end) <= s - 10)) {
+        moves.push({ kind: 'move', key: 'm_pre_' + it.key, title: it.title + ' 가는 길', start: toHM(s - 10), end: it.start, cat: 'move', done: false, move: true });
+      }
+      /* 다음 일정이 학원이면 학원 시작 10분 전에 '다음 학원 가는 길' 한 칸만 (중복 X) */
+      if (next && next.kind === 'academy') {
+        var ns = toMin(next.start);
+        if (ns >= e + 10) {
+          moves.push({ kind: 'move', key: 'm_between_' + next.key, title: next.title + ' 가는 길', start: toHM(ns - 10), end: next.start, cat: 'move', done: false, move: true });
+        }
+      } else if (!next || toMin(next.start) >= e + 10) {
+        moves.push({ kind: 'move', key: 'm_post_' + it.key, title: '집 오는 길', start: it.end, end: toHM(e + 10), cat: 'move', done: false, move: true });
+      }
+    }
+    return moves;
+  }
+  function dayRows(kid, dateStr, opts) {
+    opts = opts || {};
+    var items = fullDayItems(kid, dateStr);
+    if (opts.withMoves) items = items.concat(movesFor(items));
+    items.sort(function (a, b) {
+      var d = toMin(a.start || '99:99') - toMin(b.start || '99:99');
+      if (d) return d;
+      return (a.kind === 'study' ? 1 : 0) - (b.kind === 'study' ? 1 : 0);
+    });
+    if (opts.filter && opts.filter !== 'all') items = items.filter(function (x) { return x.cat === opts.filter; });
+    return items;
+  }
+
+  /* ---------- 윤봄패밀리 읽기 요약 ---------- */
+  function readingCount(kid, ym) {
+    var rd = SYNC.reading || {};
+    return toArr((rd[ym] || {})[kid]).length;
+  }
+  function readingSummary(kid) {
+    return { dec: readingCount(kid, '2026-12'), jan: readingCount(kid, '2027-01') };
+  }
+  function wbList(kid) {
+    var st = SYNC.study;
+    var w = st && st.workbookProgress ? st.workbookProgress[kid] : null;
+    return toArr(w).filter(function (x) { return x && x.name; });
+  }
+  function dashToday(kid) {
+    var arr = toArr(SYNC.study && SYNC.study.items ? SYNC.study.items[kid] : null);
+    var out = [];
+    arr.forEach(function (it) {
+      if (it && String(it.text || '').trim()) out.push({ text: it.text, subject: it.subjectName || '', done: !!it.done });
+    });
+    return out;
+  }
+  function catProgress(kid) {
+    var keys = ['math', 'read', 'eng', 'academy', 'life'];
+    var tot = {}, done = {};
+    keys.forEach(function (c) { tot[c] = 0; done[c] = 0; });
+    for (var n = 1; n <= TOTAL; n++) {
+      var its = fullDayItems(kid, dateOfDay(n));
+      its.forEach(function (it) {
+        if (!Object.prototype.hasOwnProperty.call(tot, it.cat)) return;
+        tot[it.cat]++;
+        if (it.done) done[it.cat]++;
+      });
+    }
+    return { tot: tot, done: done };
+  }
+
+  /* ---------- 연동 ---------- */
+  function connect() {
+    if (SYNC.attached) return;
+    if (!window.FB || !FB.db || !FB.user || !window.firebase) return;
+    SYNC.attached = true;
+    try {
+      var db = FB.db;
+      db.ref(PATH_ACAD).on('value', function (snap) {
+        SYNC.acad = snap.val() || null; SYNC.acadOk = true; SYNC.acadErr = false; SYNC.syncAt = Date.now();
+        if (V.open) render();
+      }, function () { SYNC.acadErr = true; if (V.open) render(); });
+      db.ref(PATH_STATE + '/study').on('value', function (snap) {
+        SYNC.study = snap.val() || null; SYNC.studyOk = true; SYNC.studyErr = false; SYNC.syncAt = Date.now();
+        if (V.open) render();
+      }, function () { SYNC.studyErr = true; if (V.open) render(); });
+      db.ref(PATH_STATE + '/reading').on('value', function (snap) {
+        SYNC.reading = snap.val() || null; SYNC.readOk = true; SYNC.readErr = false; SYNC.syncAt = Date.now();
+        if (V.open) render();
+      }, function () { SYNC.readErr = true; if (V.open) render(); });
+    } catch (e) { SYNC.attached = false; }
+  }
+  function refreshDash() {
+    if (!window.FB || !FB.db || !FB.user) {
+      connect();
+      toast('가족 암호로 연결되면 최신 정보를 불러와요');
+      return;
+    }
+    var db = FB.db;
+    Promise.all([
+      db.ref(PATH_ACAD).once('value'),
+      db.ref(PATH_STATE + '/study').once('value'),
+      db.ref(PATH_STATE + '/reading').once('value')
+    ]).then(function (snaps) {
+      SYNC.acad = snaps[0].val() || null; SYNC.acadOk = true; SYNC.acadErr = false;
+      SYNC.study = snaps[1].val() || null; SYNC.studyOk = true; SYNC.studyErr = false;
+      SYNC.reading = snaps[2].val() || null; SYNC.readOk = true; SYNC.readErr = false;
+      SYNC.syncAt = Date.now();
+      toast('🔄 윤봄패밀리 최신 정보로 새로고침!');
+      render();
+    }).catch(function () { toast('지금은 불러오지 못했어요'); });
+  }
+  function syncPillHtml() {
+    var parts = [];
+    if (SYNC.acadOk) parts.push('학원 스케줄');
+    if (SYNC.studyOk) parts.push('윤봄패밀리');
+    if (parts.length === 2) return '<div class="vv-sync ok">🔄 윤봄패밀리 · 학원 스케줄 연동됨</div>';
+    if (parts.length === 1) return '<div class="vv-sync ok">🔄 ' + parts[0] + ' 연동됨 · 나머지 대기</div>';
+    if (SYNC.attached && !(SYNC.acadErr && SYNC.studyErr && SYNC.readErr)) return '<div class="vv-sync wait">🔄 윤봄패밀리 · 학원 스케줄 연결 중…</div>';
+    return '<div class="vv-sync off">🔄 오프라인 · 이 기기 기록으로 보는 중</div>';
+  }
+
+  /* ---------- 쓰기 (잎 경로만) ---------- */
+  function toggleRow(el) {
+    var kid = curKid();
+    var kind = el.getAttribute('data-kind');
+    var date = el.getAttribute('data-date');
+    if (kind === 'study') {
+      var id = el.getAttribute('data-id');
+      var arr = toArr(SYNC.study && SYNC.study.items ? SYNC.study.items[kid] : null);
+      var it = null;
+      for (var i = 0; i < arr.length; i++) if (arr[i] && arr[i].id === id) { it = arr[i]; break; }
+      if (!it) { toast('항목을 찾지 못했어요 · 새로고침 해 주세요'); return; }
+      toggleStudy(kid, it);
+      return;
+    }
+    var key = el.getAttribute('data-key');
+    if (!key || !date) return;
+    var cur = isChecked(kid, date, key);
+    if (window.write) window.write('vacation/checks/' + kid + '/' + date + '/' + key, cur ? null : true);
+    render();
+  }
+  /* 윤봄패밀리 오늘 공부: 그 아이 항목의 done 잎 하나만 쓴다 (항목 id·text 먼저 확인) */
+  function toggleStudy(kid, item) {
+    if (!window.FB || !FB.db || !FB.user || !FB.db.ref) {
+      toast('가족 암호로 연결되면 윤봄패밀리와 함께 바뀌어요');
+      return;
+    }
+    var next = !item.done;
+    var db = FB.db;
+    db.ref(PATH_STATE + '/study/items/' + kid).once('value').then(function (snap) {
+      var arr = toArr(snap.val());
+      var found = -1;
+      for (var i = 0; i < arr.length; i++) {
+        if (arr[i] && arr[i].id === item.id && String(arr[i].text || '') === String(item.text || '')) { found = i; break; }
+      }
+      if (found < 0) { toast('윤봄패밀리 항목이 바뀌었어요 · 새로고침 해 주세요'); refreshDash(); return; }
+      return db.ref(PATH_STATE + '/study/items/' + kid + '/' + found + '/done').set(next).then(function () {
+        try { arr[found].done = next; } catch (e) { }
+        /* 서버 on('value') 가 돌기 전에도 바로 보이게 미러만 살짝 맞춰 둔다 */
+        try {
+          var cur = toArr(SYNC.study && SYNC.study.items ? SYNC.study.items[kid] : null);
+          for (var j = 0; j < cur.length; j++) if (cur[j] && cur[j].id === item.id) cur[j].done = next;
+        } catch (e) { }
+        toast(next ? ('✓ ' + item.text + ' 완료!') : (item.text + ' · 체크 해제'));
+        render();
+      });
+    }).catch(function () { toast('저장하지 못했어요 · 잠시 뒤 다시 해 주세요'); });
+  }
+  function toggleOuting(id) {
+    if (!id) return;
+    var on = !!outingMap()[id];
+    if (window.write) window.write('vacation/outings/' + id, on ? null : true);
+    render();
+  }
+
+  /* ---------- 행/카드 HTML ---------- */
+  function rowHtml(it, dateStr) {
+    var cls = 'vv-rit c-' + it.cat + (it.done ? ' done' : '') + (it.move ? ' move' : '');
+    if (it.move) {
+      return '<div class="' + cls + '"><span class="vv-mdot">·</span>'
+        + '<span class="vv-rtime">' + esc(it.start + '~' + it.end) + '</span>'
+        + '<span class="vv-cpill">이동</span>'
+        + '<span class="vv-rtitle">' + esc(it.title) + '</span></div>';
+    }
+    var attrs = ' data-vv="toggle" data-date="' + esc(dateStr) + '" data-kind="' + it.kind + '" data-key="' + esc(it.key) + '"';
+    if (it.kind === 'study') attrs += ' data-id="' + esc(it.id) + '" data-idx="' + it.idx + '"';
+    var time = (it.kind === 'study') ? '오늘' : (it.start + '~' + it.end);
+    var pill = (it.kind === 'study') ? (it.subject || '공부') : (CATS[it.cat] || CATS.etc).short;
+    var title = esc(it.title);
+    if (it.kind === 'study') title += '<span class="vv-tag">윤봄 연동</span>';
+    return '<button class="' + cls + '" type="button"' + attrs + ' aria-pressed="' + (it.done ? 'true' : 'false') + '">'
+      + '<span class="vv-chk">' + (it.done ? '✓' : '') + '</span>'
+      + '<span class="vv-rtime">' + esc(time) + '</span>'
+      + '<span class="vv-cpill">' + esc(pill) + '</span>'
+      + '<span class="vv-rtitle">' + title + '</span></button>';
+  }
+  function boardCardHtml(it, dateStr) {
+    var cls = 'vv-bc c-' + it.cat + (it.done ? ' done' : '') + (it.move ? ' move' : '');
+    if (it.move) {
+      return '<div class="' + cls + '"><span class="vv-btime">' + esc(it.start) + '</span><span class="vv-bttl">' + esc(it.title) + '</span></div>';
+    }
+    var attrs = ' data-vv="toggle" data-date="' + esc(dateStr) + '" data-kind="' + it.kind + '" data-key="' + esc(it.key) + '"';
+    if (it.kind === 'study') attrs += ' data-id="' + esc(it.id) + '" data-idx="' + it.idx + '"';
+    var t = (it.kind === 'study') ? '오늘' : it.start;
+    return '<button class="' + cls + '" type="button"' + attrs + '>'
+      + '<span class="vv-btop"><span class="vv-btime">' + esc(t) + '</span><i class="vv-bchk">' + (it.done ? '✓' : '○') + '</i></span>'
+      + '<span class="vv-bttl">' + esc(it.title) + '</span></button>';
+  }
+  function filterChipsHtml() {
+    return '<div class="vv-chips">' + FILTERS.map(function (k) {
+      var nm = (k === 'all') ? '전체' : (CATS[k].short || CATS[k].name);
+      return '<button type="button" class="vv-chip c-' + k + (V.filter === k ? ' on' : '') + '" data-vv="filter" data-v="' + k + '">' + esc(nm) + '</button>';
+    }).join('') + '</div>';
+  }
+  function weekNavHtml() {
+    return '<div class="vv-boardhead"><div class="vv-weeklab"><b>🗓️ ' + (V.week + 1) + '주차</b><small>' + weekRangeLabel(V.week) + '</small></div>'
+      + '<div class="vv-wnav"><button type="button" data-vv="wprev"' + (V.week <= 0 ? ' disabled' : '') + ' aria-label="이전 주">‹</button>'
+      + '<button type="button" data-vv="wnext"' + (V.week >= WEEKS - 1 ? ' disabled' : '') + ' aria-label="다음 주">›</button></div></div>';
+  }
+  function moveToggleHtml() {
+    return '<button type="button" class="vv-movetog' + (V.hideMove ? ' on' : '') + '" data-vv="hidemove">이동 숨김 ' + (V.hideMove ? 'ON' : 'OFF') + '</button>';
+  }
+  function boardHtml(kid) {
+    var tStr = todayStr();
+    var cols = '';
+    for (var d = 0; d < 7; d++) {
+      var ds = dateOfWeekDow(V.week, d);
+      var day = dayNumOf(ds);
+      var dw = dowOfDate(ds);
+      if (!day) {
+        var before = msOfYmd(ds) < START;
+        cols += '<div class="vv-col out"><div class="vv-colhead"><b>' + WD[dw] + '</b><small>' + monthDayLabel(ds) + '</small></div>'
+          + '<div class="vv-colout">' + (before ? '방학 전' : '개학 후') + '</div></div>';
+        continue;
+      }
+      var rows = dayRows(kid, ds, { withMoves: !V.hideMove, filter: V.filter });
+      var st = dayStats(kid, ds);
+      var cls = 'vv-col' + (ds === tStr ? ' today' : '');
+      var body = rows.length ? rows.map(function (it) { return boardCardHtml(it, ds); }).join('')
+        : '<div class="vv-colout">' + (V.filter !== 'all' ? '해당 없음' : '일정 없음') + '</div>';
+      cols += '<div class="' + cls + '"><div class="vv-colhead"><b>' + WD[dw] + '</b><small>' + monthDayLabel(ds) + '</small><em>' + st.done + '/' + st.total + '</em></div>'
+        + '<div class="vv-colbody">' + body + '</div></div>';
+    }
+    return '<div class="vv-board">' + cols + '</div>';
+  }
+  function dowTabsHtml() {
+    var t = todayStr(), h = '<div class="vv-dowtabs">';
+    for (var d = 0; d < 7; d++) {
+      var ds = dateOfWeekDow(V.week, d);
+      var day = dayNumOf(ds);
+      h += '<button type="button" class="vv-dowtab' + (d === V.weekDow ? ' on' : '') + (day && ds === t ? ' today' : '') + (day ? '' : ' out') + '" data-vv="dow" data-d="' + d + '">'
+        + '<b>' + WD[dowOfDate(ds)] + '</b><small>' + monthDayLabel(ds) + '</small></button>';
+    }
+    return h + '</div>';
+  }
+  function dayBlockHtml(kid, ds, opts) {
+    opts = opts || {};
+    var day = dayNumOf(ds);
+    if (!day) {
+      var before = msOfYmd(ds) < START;
+      return '<div class="vv-empty">' + (before ? '❄️ 방학 전이에요 · 방학식은 12/24(목)' : '🎒 방학이 끝났어요 · 개학식은 1/28(목)') + '</div>';
+    }
+    var rows = dayRows(kid, ds, { withMoves: !V.hideMove });
+    var st = dayStats(kid, ds);
+    var h = '';
+    if (opts.showHead) {
+      h += '<div class="vv-daybar"><b>Day ' + day + ' · ' + dateKo(ds) + '</b>' + (ds === todayStr() ? '<span class="vv-todaypill">오늘</span>' : '') + '</div>';
+    }
+    if (!opts.hideProg) {
+      h += '<div class="vv-progline"><span>미션 <b>' + st.done + '</b> / ' + st.total + ' 완료</span><span>' + st.pct + '%</span></div>'
+        + '<div class="vv-bar' + (st.all ? ' full' : '') + '"><i style="width:' + st.pct + '%"></i></div>';
+    }
+    h += '<div class="vv-list">' + (rows.length ? rows.map(function (it) { return rowHtml(it, ds); }).join('') : '<div class="vv-empty">오늘은 체크할 일정이 없어요</div>') + '</div>';
+    return h;
+  }
+  function weeklyHtml(kid) {
+    var h = '<div class="vv-card">';
+    h += '<div class="vv-row">'
+      + '<div class="vv-seg vv-planseg">'
+      + '<button type="button" data-vv="plan" data-v="A" class="' + (planOf(kid) === 'A' ? 'on' : '') + '">A안 · 황금 루틴</button>'
+      + '<button type="button" data-vv="plan" data-v="B" class="' + (planOf(kid) === 'B' ? 'on' : '') + '">B안 · 플랜B</button></div>'
+      + '<div class="vv-seg vv-viewseg">'
+      + '<button type="button" data-vv="wview" data-v="board" class="' + (V.weeklyView === 'board' ? 'on' : '') + '">🗓️ 한눈에</button>'
+      + '<button type="button" data-vv="wview" data-v="days" class="' + (V.weeklyView === 'days' ? 'on' : '') + '">📅 요일별</button></div>'
+      + '</div>';
+    h += weekNavHtml();
+    if (V.weeklyView === 'board') {
+      h += '<div class="vv-boardctl"><span class="vv-ctltitle">월~일 주간 한눈에 보기</span>' + moveToggleHtml() + '</div>';
+      h += filterChipsHtml();
+      h += boardHtml(kid);
+    } else {
+      h += '<div class="vv-boardctl"><span class="vv-ctltitle">요일별 체크리스트</span>' + moveToggleHtml() + '</div>';
+      h += dowTabsHtml();
+      h += dayBlockHtml(kid, dateOfWeekDow(V.week, V.weekDow), { showHead: true });
+    }
+    h += '</div>';
+    return h;
+  }
+  function linkedCardHtml(kid, ds) {
+    var isToday = ds === todayStr();
+    var ready = !!(SYNC.studyOk || SYNC.readOk);
+    var h = '<div class="vv-linked' + (ready ? '' : ' wait') + '">';
+    if (!ready) {
+      return h + '<div class="vv-lhead"><b>📚 윤봄패밀리 연동 대기 중</b><button type="button" class="vv-refbtn" data-vv="refresh">🔄 새로고침</button></div>'
+        + '<div class="vv-lsub">가족 암호로 연결되면 독서·문제집 진도를 실시간으로 보여 줘요</div></div>';
+    }
+    var rs = readingSummary(kid), wbs = wbList(kid), td = dashToday(kid);
+    var tdDone = td.filter(function (x) { return x.done; }).length;
+    h += '<div class="vv-lhead"><b>📚 윤봄패밀리 연동됨</b><button type="button" class="vv-refbtn" data-vv="refresh">🔄 새로고침</button></div>';
+    h += '<div class="vv-lline">12월 독서 <b>' + rs.dec + '권</b> · 1월 독서 <b>' + rs.jan + '권</b> · 문제집 <b>' + wbs.length + '권</b>'
+      + (SYNC.studyOk ? ' · 오늘 공부 <b>' + tdDone + '/' + td.length + '</b>' : '') + '</div>';
+    if (wbs.length) {
+      h += '<div class="vv-wbs">' + wbs.map(function (w) {
+        var tot = Number(w.total) || 0, cur = Number(w.cur) || 0;
+        var pct = tot > 0 ? Math.min(100, Math.round(cur * 100 / tot)) : 0;
+        return '<div class="vv-wb"><span class="vv-wbn">' + esc(w.name || '') + '</span>'
+          + '<span class="vv-wbbar"><i style="width:' + pct + '%"></i></span>'
+          + '<span class="vv-wbv">' + (tot > 0 ? (cur + '/' + tot) : '아직') + '</span></div>';
+      }).join('') + '</div>';
+    }
+    if (SYNC.studyOk && td.length) {
+      if (isToday) {
+        h += '<div class="vv-lsub">오늘의 공부는 아래 체크리스트에서 함께 체크해요 (윤봄 연동)</div>';
+      } else {
+        h += '<div class="vv-lsub">윤봄패밀리 오늘(' + monthDayLabel(todayStr()) + ') 공부 · '
+          + td.map(function (x) { return (x.done ? '☑ ' : '☐ ') + esc(x.text); }).join(' · ') + '</div>';
+      }
+    }
+    h += '</div>';
+    return h;
+  }
+  function todayHtml(kid) {
+    var ds = dateOfDay(V.day);
+    var st = dayStats(kid, ds);
+    var isToday = ds === todayStr(), tn = todayDay();
+    var h = '<div class="vv-card">';
+    h += '<div class="vv-daynav">'
+      + '<button type="button" class="vv-navbtn" data-vv="dprev"' + (V.day <= 1 ? ' disabled' : '') + ' aria-label="이전 날">‹</button>'
+      + '<div class="vv-daycenter"><b>Day ' + V.day + ' · ' + dateKo(ds) + '</b>'
+      + '<div class="vv-daysub">' + (isToday ? '오늘 · ' : '') + '겨울방학 ' + V.day + '일차 / ' + TOTAL + '일'
+      + (tn && tn !== V.day ? ' <button type="button" class="vv-todaybtn" data-vv="dtoday">오늘로</button>' : '')
+      + '</div></div>'
+      + '<button type="button" class="vv-navbtn" data-vv="dnext"' + (V.day >= TOTAL ? ' disabled' : '') + ' aria-label="다음 날">›</button>'
+      + '</div>';
+    h += '<div class="vv-progline"><span>미션 <b>' + st.done + '</b> / ' + st.total + ' 완료</span><span>' + st.pct + '%</span></div>'
+      + '<div class="vv-bar' + (st.all ? ' full' : '') + '"><i style="width:' + st.pct + '%"></i></div>';
+    h += linkedCardHtml(kid, ds);
+    h += dayBlockHtml(kid, ds, { hideProg: true });
+    h += '</div>';
+    return h;
+  }
+  function goalsHtml(kid) {
+    var h = '<div class="vv-card">';
+    h += '<div class="vv-cardttl"><b>🎯 35일 목표</b><span class="vv-cardpill">12/24 ~ 1/27</span></div>'
+      + '<div class="vv-cardsub">Day 1부터 Day 35까지 · 날짜를 누르면 그날 체크리스트로 이동해요</div>';
+    if (SYNC.studyOk || SYNC.readOk) {
+      var wbs = wbList(kid), rs = readingSummary(kid);
+      h += '<div class="vv-goalwb"><div class="vv-gwbhead"><b>📚 윤봄패밀리 진도</b><span>12월 독서 ' + rs.dec + '권 · 1월 ' + rs.jan + '권</span></div>';
+      if (wbs.length) {
+        h += '<div class="vv-wbs">' + wbs.map(function (w) {
+          var tot = Number(w.total) || 0, cur = Number(w.cur) || 0;
+          var pct = tot > 0 ? Math.min(100, Math.round(cur * 100 / tot)) : 0;
+          return '<div class="vv-wb"><span class="vv-wbn">' + esc(w.name || '') + '</span><span class="vv-wbbar"><i style="width:' + pct + '%"></i></span><span class="vv-wbv">' + (tot > 0 ? (cur + '/' + tot) : '아직') + '</span></div>';
+        }).join('') + '</div>';
+      } else {
+        h += '<div class="vv-lsub">아직 문제집 진도가 없어요</div>';
+      }
+      h += '</div>';
+    }
+    for (var w = 0; w < WEEKS; w++) {
+      var days = [];
+      for (var n = 1; n <= TOTAL; n++) if (weekOfDay(n) === w) days.push(n);
+      if (!days.length) continue;
+      h += '<div class="vv-goalweek"><div class="vv-gwlab">' + (w + 1) + '주차 <small>' + monthDayLabel(dateOfDay(days[0])) + '~' + monthDayLabel(dateOfDay(days[days.length - 1])) + ' · ' + days.length + '일</small></div>';
+      days.forEach(function (n2) {
+        var ds = dateOfDay(n2), st = dayStats(kid, ds);
+        var cls = st.all ? ' all' : (st.done > 0 ? ' some' : ' none');
+        h += '<button type="button" class="vv-goalrow' + cls + '" data-vv="jump" data-day="' + n2 + '">'
+          + '<span class="vv-gday">D' + n2 + '</span>'
+          + '<span class="vv-gdate">' + monthDayLabel(ds) + ' (' + WD[dowOfDay(n2)] + ')</span>'
+          + '<span class="vv-gstat">' + (st.all ? '올클리어 ✓' : (st.done + '/' + st.total)) + '</span>'
+          + '<i class="vv-gdot">' + (st.all ? '✓' : (st.done > 0 ? '·' : '')) + '</i></button>';
+      });
+      h += '</div>';
+    }
+    h += '</div>';
+    return h;
+  }
+  function outingHtml() {
+    var om = outingMap();
+    var cnt = PLACES.filter(function (p) { return !!om[p.id]; }).length;
+    var h = '<div class="vv-card">';
+    h += '<div class="vv-cardttl"><b>📍 겨울방학 갈만한 곳</b><span class="vv-cardpill pink">양산·부산·경남</span></div>'
+      + '<div class="vv-cardsub big">가 본 곳은 눌러서 체크! <b>' + cnt + '</b> / ' + PLACES.length + ' 다녀옴</div>';
+    h += '<div class="vv-places">';
+    PLACES.forEach(function (p) {
+      var done = !!om[p.id];
+      h += '<div class="vv-place' + (done ? ' done' : '') + '">'
+        + '<button type="button" class="vv-pchk" data-vv="outing" data-id="' + p.id + '" aria-pressed="' + (done ? 'true' : 'false') + '" aria-label="' + esc(p.name) + ' 다녀옴">' + (done ? '✓' : '') + '</button>'
+        + '<div class="vv-pinfo"><b>' + esc(p.name) + '</b><small>' + esc(p.area) + ' · ' + esc(p.desc) + '</small></div>'
+        + '<a class="vv-plink" href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.link || '홈') + ' ›</a>'
+        + '</div>';
+    });
+    h += '</div></div>';
+    return h;
+  }
+  function mealHtml() {
+    var wk = V.mealWeek, from = 1, to = 30;
+    if (wk === 1) { from = 1; to = 7; } else if (wk === 2) { from = 8; to = 14; }
+    else if (wk === 3) { from = 15; to = 21; } else if (wk === 4) { from = 22; to = 30; }
+    var h = '<div class="vv-card vv-mealcard">';
+    h += '<div class="vv-cardttl"><b>🍱 초등 30일 식단표</b><span class="vv-cardpill orange">초등 급식 균형 참고</span></div>'
+      + '<div class="vv-cardsub">밥 · 국/찌개 · 주찬 · 채소 · 과일/간식 구성 (30일 한눈에!)</div>';
+    h += '<div class="vv-mealchips">';
+    [[0, '전체 30일'], [1, '1주차(1~7)'], [2, '2주차(8~14)'], [3, '3주차(15~21)'], [4, '4주차(22~30)']].forEach(function (f) {
+      h += '<button type="button" class="vv-mchip' + (wk === f[0] ? ' on' : '') + '" data-vv="mealweek" data-w="' + f[0] + '">' + f[1] + '</button>';
+    });
+    h += '</div><div class="vv-meals">';
+    for (var n = from; n <= to; n++) {
+      var m = MEALS[n - 1];
+      if (!m) continue;
+      var ds = dateOfDay(n), wd = dowOfDate(ds), wknd = (wd === 0 || wd === 6);
+      var parts = m[0].split(' · ');
+      var hot = parts.pop();
+      var main = parts.length ? (esc(parts.join(' · ')) + ' · <b class="vv-hot">' + esc(hot) + '</b>') : ('<b class="vv-hot">' + esc(hot) + '</b>');
+      h += '<div class="vv-meal' + (wknd ? ' wknd' : '') + '">'
+        + '<div class="vv-mday' + (wknd ? ' wknd' : '') + '"><b>' + n + '일</b><small>' + WD[wd] + '</small></div>'
+        + '<div class="vv-minfo"><div class="vv-mmain">' + main + '</div><div class="vv-msub">' + esc(m[1]) + '</div></div></div>';
+    }
+    h += '</div></div>';
+    return h;
+  }
+  function calHtml(kid) {
+    var mi = (V.calMon === 1) ? 1 : 0;
+    var spec = mi === 0 ? { y: 2026, m: 11 } : { y: 2027, m: 0 };
+    var daysInMonth = new Date(Date.UTC(spec.y, spec.m + 1, 0)).getUTCDate();
+    var startDow = new Date(Date.UTC(spec.y, spec.m, 1)).getUTCDay();
+    var tStr = todayStr(), allCnt = 0, someCnt = 0, cells = '', i;
+    for (i = 0; i < startDow; i++) cells += '<span class="vv-calblank"></span>';
+    for (var d = 1; d <= daysInMonth; d++) {
+      var ms = Date.UTC(spec.y, spec.m, d);
+      var ds = ymdOfMs(ms);
+      var n = dayNumOf(ds);
+      var wd = new Date(ms).getUTCDay();
+      if (!n) {
+        cells += '<span class="vv-cald off' + (wd === 0 ? ' sun' : (wd === 6 ? ' sat' : '')) + '">' + d + '</span>';
+        continue;
+      }
+      var st = dayStats(kid, ds);
+      if (st.all) allCnt++; else if (st.done > 0) someCnt++;
+      var cls = 'vv-cald day ' + (st.all ? 'all' : (st.done > 0 ? 'some' : 'none')) + (ds === tStr ? ' today' : '');
+      cells += '<button type="button" class="' + cls + '" data-vv="jump" data-day="' + n + '" aria-label="' + d + '일 · ' + (st.all ? '올클리어' : (st.done > 0 ? '진행 중' : '미기록')) + '">' + d + '<i>' + (st.all ? '✓' : '') + '</i></button>';
+    }
+    var h = '<div class="vv-card">';
+    h += '<div class="vv-calhead"><button type="button" class="vv-navbtn sm" data-vv="calprev"' + (mi === 0 ? ' disabled' : '') + ' aria-label="이전 달">‹</button>'
+      + '<div class="vv-calttl"><b>🗓️ ' + spec.y + '년 ' + (spec.m + 1) + '월 달성 달력</b>'
+      + '<small>이번 달 올클리어 <b>' + allCnt + '</b>일 · 진행 중 <b>' + someCnt + '</b>일</small></div>'
+      + '<button type="button" class="vv-navbtn sm" data-vv="calnext"' + (mi === 1 ? ' disabled' : '') + ' aria-label="다음 달">›</button></div>';
+    h += '<div class="vv-callegend"><span><i class="lg all"></i>올클리어</span><span><i class="lg some"></i>진행 중</span><span><i class="lg none"></i>미기록</span></div>';
+    h += '<div class="vv-calwds">' + ['일', '월', '화', '수', '목', '금', '토'].map(function (w, k) {
+      return '<span' + (k === 0 ? ' class="sun"' : (k === 6 ? ' class="sat"' : '')) + '>' + w + '</span>';
+    }).join('') + '</div>';
+    h += '<div class="vv-calgrid">' + cells + '</div>';
+    h += '<div class="vv-calhint">색이 있는 날은 방학 기간(12/24~1/27)이에요 · 날짜를 누르면 그날 일정으로 이동!</div>';
+    h += '</div>';
+    var cp = catProgress(kid), bars = '';
+    [['math', '수학'], ['read', '국어·독서'], ['eng', '영어'], ['academy', '학원·특강'], ['life', '생활·휴식']].forEach(function (c) {
+      var tot = cp.tot[c[0]] || 0, dn = cp.done[c[0]] || 0, pct = tot > 0 ? Math.round(dn * 100 / tot) : 0;
+      bars += '<div class="vv-catrow"><div class="vv-catline"><b class="c-' + c[0] + '">' + c[1] + '</b><span><b>' + dn + '</b> / ' + tot + ' (' + pct + '%)</span></div>'
+        + '<div class="vv-bar ' + c[0] + '"><i style="width:' + pct + '%"></i></div></div>';
+    });
+    h += '<div class="vv-card"><div class="vv-cardttl"><b>📊 영역별 달성 현황</b><span class="vv-cardpill">전체 35일 누적</span></div>' + bars + '</div>';
+    return h;
+  }
+
+  /* ---------- 전체 화면 ---------- */
+  function html() {
+    var kid = curKid();
+    var t = todayStr(), tms = msOfYmd(t);
+    var dd, dcls;
+    if (tms < START) { dd = '시작 D-' + Math.round((START - tms) / DAYMS); dcls = 'start'; }
+    else if (tms > END) { dd = '방학 완료'; dcls = 'done'; }
+    else { dd = (dayNumOf(t) || 1) + '일차'; dcls = 'ing'; }
+    var all = allClearCount(kid), pct = Math.round(all * 100 / TOTAL);
+    var h = '';
+    h += '<div class="vv-top"><button type="button" class="vv-back" data-vv="close">← 윤·봄 비밀 아지트</button>'
+      + '<div class="vv-kids">'
+      + '<button type="button" class="vv-kid yun' + (kid === 'k1' ? ' on' : '') + '" data-vv="who" data-kid="k1">윤이</button>'
+      + '<button type="button" class="vv-kid bom' + (kid === 'k2' ? ' on' : '') + '" data-vv="who" data-kid="k2">봄이</button>'
+      + '</div></div>';
+    h += '<section class="vv-hero d-' + dcls + '">'
+      + '<div class="vv-snow" aria-hidden="true"><i>❄</i><i>✦</i><i>❅</i><i>·</i><i>✧</i></div>'
+      + '<div class="vv-hero-top"><h2 class="vv-hero-ttl">✨ 슬기로운 겨울방학</h2><span class="vv-dday ' + dcls + '">' + dd + '</span></div>'
+      + '<div class="vv-hero-date">2026.12.24(목) ~ 2027.01.27(수) · <b>' + TOTAL + '일 · 평일 ' + weekdayCount() + '일</b></div>'
+      + '<div class="vv-hero-prog"><div class="vv-hbar"><i style="width:' + pct + '%"></i></div><div class="vv-hclear"><b>' + all + '</b> / ' + TOTAL + '일 올클리어</div></div>'
+      + '<div class="vv-shortcuts">'
+      + '<button type="button" data-vv="go" data-view="wquiz">📐 그림수학 ↗</button>'
+      + '<button type="button" data-vv="go" data-view="ebs">📺 배움방 ↗</button>'
+      + '<button type="button" data-vv="go" data-view="voca">🌿 영단어 ↗</button>'
+      + '</div></section>';
+    h += '<div class="vv-tabs" role="tablist">' + [['weekly', '🗓️', '주간 일정'], ['today', '📝', '오늘 일정'], ['goals', '🎯', '35일 목표'], ['outing', '📍', '나들이'], ['meal', '🍱', '식단표'], ['cal', '📅', '달성 달력']].map(function (tb) {
+      return '<button type="button" role="tab" aria-selected="' + (V.tab === tb[0] ? 'true' : 'false') + '" class="vv-tab t-' + tb[0] + (V.tab === tb[0] ? ' on' : '') + '" data-vv="tab" data-t="' + tb[0] + '"><span>' + tb[1] + '</span>' + tb[2] + '</button>';
+    }).join('') + '</div>';
+    h += syncPillHtml();
+    if (V.tab === 'weekly') h += weeklyHtml(kid);
+    else if (V.tab === 'today') h += todayHtml(kid);
+    else if (V.tab === 'goals') h += goalsHtml(kid);
+    else if (V.tab === 'outing') h += outingHtml();
+    else if (V.tab === 'meal') h += mealHtml();
+    else h += calHtml(kid);
+    return h;
+  }
+  function render() {
+    if (!V.open) return;
+    var box = document.getElementById('vvLearn');
+    if (!box) return;
+    var sc = document.getElementById('vvView');
+    var st = sc ? sc.scrollTop : 0;
+    var bd = box.querySelector('.vv-board');
+    var bsl = bd ? bd.scrollLeft : 0;
+    var ch = box.querySelector('.vv-chips');
+    var csl = ch ? ch.scrollLeft : 0;
+    box.innerHTML = html();
+    if (sc) sc.scrollTop = V._top ? 0 : st;
+    V._top = false;
+    var bd2 = box.querySelector('.vv-board');
+    if (bd2) {
+      if (V._boardJump) {
+        /* 이번 주 오늘(없으면 그 주 첫 방학일)이 보이게 보드를 가로로 맞춰 준다 */
+        var cols = Array.prototype.slice.call(bd2.children);
+        var idx = -1, k;
+        for (k = 0; k < cols.length; k++) if (cols[k].classList.contains('today')) { idx = k; break; }
+        if (idx < 0) for (k = 0; k < cols.length; k++) if (!cols[k].classList.contains('out')) { idx = k; break; }
+        var cw = (cols[0] && cols[0].offsetWidth) ? cols[0].offsetWidth : 128;
+        if (idx > 0) bd2.scrollLeft = Math.max(0, idx * (cw + 8) - 4);
+        else bd2.scrollLeft = 0;
+      } else {
+        bd2.scrollLeft = (V._boardLeft != null) ? V._boardLeft : bsl;
+      }
+    }
+    V._boardJump = false;
+    V._boardLeft = null;
+    var ch2 = box.querySelector('.vv-chips');
+    if (ch2) ch2.scrollLeft = csl;
+  }
+
+  /* ---------- 열고 닫기 ---------- */
+  function open() {
+    if (V.open) return;
+    if (!window.S || !S.who) return;
+    V.open = true;
+    V.tab = 'weekly';
+    V.weeklyView = 'board';
+    V.filter = 'all';
+    var tn = todayDay();
+    V.day = (tn >= 1 && tn <= TOTAL) ? tn : 1;
+    V.week = weekOfDay(V.day);
+    V.weekDow = dowMonOfDate(dateOfDay(V.day));
+    V.mealWeek = 0;
+    V.calMon = (todayStr().slice(0, 7) === '2027-01') ? 1 : 0;
+    V._top = true;
+    V._boardJump = true;
+    var el = document.getElementById('vvView');
+    if (!el) return;
+    el.classList.add('on');
+    render();
+    el.scrollTop = 0;
+    document.body.style.overflow = 'hidden';
+    if (window.histPush) histPush('vacation');
+    connect();
+  }
+  function close(noHist) {
+    if (!V.open) return;
+    V.open = false;
+    var el = document.getElementById('vvView');
+    if (el) el.classList.remove('on');
+    document.body.style.overflow = '';
+    if (!noHist && window.histDrop) histDrop();
+  }
+  function pop() {
+    if (!V.open) return false;
+    close(true);
+    return true;
+  }
+  function rootChanged() { if (V.open) render(); }
+  function switchWho(id) {
+    if (!window.KIDS || !KIDS[id] || id === curKid()) return;
+    window.S.who = id;
+    try { localStorage.setItem('agit.who.v1', id); } catch (e) { }
+    if (window.render) window.render();
+    toast(kidLabel(id) + '로 바꿨어요');
+    render();
+  }
+  /* 히어로 바로가기: 방학 화면을 닫고 아지트의 그 화면으로 (히스토리 한 층 유지) */
+  function jumpToView(view) {
+    if (!view) return;
+    close(true);
+    if (window.histTap) window.histTap('view:' + view);
+    if (window.go) window.go(view, true);
+  }
+
+  /* ---------- 클릭 ---------- */
+  document.addEventListener('click', function (ev) {
+    var el = ev.target.closest ? ev.target.closest('[data-vv]') : null;
+    if (!el) return;
+    var a = el.getAttribute('data-vv');
+    if (a === 'close') { close(); return; }
+    if (a === 'who') { switchWho(el.getAttribute('data-kid')); return; }
+    if (a === 'tab') {
+      V.tab = el.getAttribute('data-t') || 'weekly';
+      V._top = true;
+      if (V.tab === 'cal') V.calMon = (todayStr().slice(0, 7) === '2027-01') ? 1 : 0;
+      render(); return;
+    }
+    if (a === 'go') { jumpToView(el.getAttribute('data-view')); return; }
+    if (a === 'refresh') { refreshDash(); return; }
+    if (a === 'plan') {
+      var pv = el.getAttribute('data-v') === 'B' ? 'B' : 'A';
+      if (window.write) window.write('vacation/plan/' + curKid(), pv);
+      render(); return;
+    }
+    if (a === 'wview') { V.weeklyView = el.getAttribute('data-v') === 'days' ? 'days' : 'board'; render(); return; }
+    if (a === 'wprev') { if (V.week > 0) { V.week--; V._boardJump = true; render(); } return; }
+    if (a === 'wnext') { if (V.week < WEEKS - 1) { V.week++; V._boardJump = true; render(); } return; }
+    if (a === 'filter') { V.filter = el.getAttribute('data-v') || 'all'; render(); return; }
+    if (a === 'hidemove') { V.hideMove = !V.hideMove; render(); return; }
+    if (a === 'dow') { V.weekDow = Math.max(0, Math.min(6, Number(el.getAttribute('data-d')) || 0)); render(); return; }
+    if (a === 'dprev') { if (V.day > 1) { V.day--; V._top = true; render(); } return; }
+    if (a === 'dnext') { if (V.day < TOTAL) { V.day++; V._top = true; render(); } return; }
+    if (a === 'dtoday') { var tn2 = todayDay(); if (tn2) { V.day = tn2; V._top = true; render(); } return; }
+    if (a === 'jump') {
+      var n = Number(el.getAttribute('data-day')) || 1;
+      V.day = Math.max(1, Math.min(TOTAL, n));
+      V.tab = 'today'; V._top = true; render(); return;
+    }
+    if (a === 'toggle') { toggleRow(el); return; }
+    if (a === 'outing') { toggleOuting(el.getAttribute('data-id')); return; }
+    if (a === 'mealweek') { V.mealWeek = Math.max(0, Math.min(4, Number(el.getAttribute('data-w')) || 0)); render(); return; }
+    if (a === 'calprev') { if (V.calMon > 0) { V.calMon--; render(); } return; }
+    if (a === 'calnext') { if (V.calMon < 1) { V.calMon++; render(); } return; }
+  });
+
+  window.VACA = {
+    open: open, close: close, pop: pop, connect: connect, rootChanged: rootChanged,
+    refresh: refreshDash,
+    /* 테스트용 */
+    state: function () {
+      return {
+        open: V.open, tab: V.tab, weeklyView: V.weeklyView, week: V.week, weekDow: V.weekDow,
+        day: V.day, hideMove: V.hideMove, filter: V.filter, mealWeek: V.mealWeek, calMon: V.calMon,
+        kid: curKid(), sync: {
+          attached: SYNC.attached, acadOk: SYNC.acadOk, studyOk: SYNC.studyOk, readOk: SYNC.readOk
+        }
+      };
+    }
+  };
+})();

@@ -129,7 +129,8 @@ function normKid(k) {
 }
 function normRoot(r) {
   r = r || {};
-  return { k1: normKid(r.k1), k2: normKid(r.k2), coupons: r.coupons || {}, wquizImgs: r.wquizImgs || {} };
+  return { k1: normKid(r.k1), k2: normKid(r.k2), coupons: r.coupons || {}, wquizImgs: r.wquizImgs || {},
+    vacation: (r.vacation && typeof r.vacation === 'object') ? r.vacation : {} };   /* ✨ 슬기로운 겨울방학 — 새 잎 경로만 */
 }
 function K() { return S.root[S.who]; }
 function kidOf(id) { return S.root[id]; }
@@ -236,6 +237,7 @@ function connectDb() {
   FB.db.ref('.info/connected').on('value', function (s) { setOnline(!!(s && s.val())); });
   setOnline(true);
   scheduleFlush(300);
+  if (window.VACA && VACA.connect) VACA.connect();   /* ✨ 겨울방학: 학원 스케줄·윤봄패밀리 읽기 연동 */
 }
 function setOnline(v) {
   if (S.online === v) return;
@@ -251,6 +253,7 @@ function onRemote(val) {
   });
   cache();
   if (S.booted) { render(); maybeSeedCoupons(); }
+  if (window.VACA && VACA.rootChanged) VACA.rootChanged();   /* ✨ 겨울방학 체크 저장이 다른 폰에서도 바로 보이게 */
 }
 function signInFamily(pw) {
   return fbInit().then(function () {
@@ -1274,6 +1277,7 @@ window.addEventListener('popstate', function () {
   if (window.VOCA && VOCA.pop && VOCA.pop()) return;      /* 🌿 영단어 탐험 화면 한 칸 닫기 */
   if (window.HANJA && HANJA.pop && HANJA.pop()) return;   /* 📖 하루 한 어휘 화면 한 칸 닫기 */
   if (window.WQ && WQ.pop && WQ.pop()) return;            /* 📐 주말 수학 퀴즈 화면 한 칸 닫기 */
+  if (window.VACA && VACA.pop && VACA.pop()) return;      /* ✨ 슬기로운 겨울방학 화면 닫기 */
   if (window.LS && LS.pop && LS.pop()) return;            /* 🎧 영어 듣기 화면 한 칸 닫기 */
   if (LAYER.app) { closeApp(true); return; }
   if (LAYER.sheet) { closeSheet(true); return; }
@@ -1288,6 +1292,7 @@ document.addEventListener('click', function (ev) {
   var act = el.getAttribute('data-act');
   switch (act) {
     case 'go': go(el.getAttribute('data-view')); break;
+    case 'vac-open': if (window.VACA) VACA.open(); break;
     case 'family': openApp(); break;
     case 'av-back': closeApp(); break;
     case 'switch': showGate('pick'); break;
@@ -1406,6 +1411,11 @@ document.addEventListener('click', function (ev) {
   }
 });
 document.addEventListener('keydown', function (ev) {
+  if ((ev.key === 'Enter' || ev.key === ' ') && ev.target && ev.target.id === 'winterDday') {
+    ev.preventDefault();
+    if (window.VACA) VACA.open();
+    return;
+  }
   if (ev.key !== 'Enter') return;
   if (ev.target.id === 'pwInput') { var b = $('[data-act="unlock"]'); if (b) b.click(); }
   if (ev.target.id === 'pinInput') { var p = $('[data-act="pin-ok"]'); if (p) p.click(); }
@@ -1463,6 +1473,7 @@ function renderWinterDday() {
     +   '<span class="wdb-badge' + (isLong ? ' long' : '') + '">' + badge + '</span>'
     + '</div>'
     + '<div class="wdb-sub">' + sub + '</div>'
+    + '<div class="wdb-go"><span class="wdb-cue">✨ 슬기로운 방학 보기 ›</span></div>'
     + '</div>';
 }
 

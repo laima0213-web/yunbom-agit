@@ -18,6 +18,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css?v=37">
 <link rel="stylesheet" href="css/wquiz.css?v=1">
+<link rel="stylesheet" href="css/vacation.css?v=1">
 </head>
 <body>
 <div id="app">
@@ -43,8 +44,8 @@
       </div>
     </div>
 
-    <!-- 🎄 겨울방학 디데이 배너 (12-21) — 오늘 날짜 기준 자동, 2/12 지나면 숨김 · 화면 표시만 (저장 안 함) -->
-    <section class="wdb" id="winterDday" aria-label="겨울방학 디데이" hidden></section>
+    <!-- 🎄 겨울방학 디데이 배너 (12-21) — 오늘 날짜 기준 자동, 2/12 지나면 숨김 · 누르면 ✨ 슬기로운 겨울방학 열림 (12-22) -->
+    <section class="wdb" id="winterDday" role="button" tabindex="0" aria-label="겨울방학 디데이 · 슬기로운 겨울방학 열기" data-act="vac-open" hidden></section>
 
     <div class="mapcard">
       <img class="mapimg" src="agit-pink-office.webp" alt="핑크 오피스 아지트" draggable="false">
@@ -165,6 +166,11 @@
   <div id="wqLearn"></div>
 </div>
 
+<!-- ===== ✨ 슬기로운 겨울방학 (맨 위 겨울방학 배너에서 열기 · 뒤로가기로 아지트 복귀) ===== -->
+<div id="vvView" class="vv-lv">
+  <div id="vvLearn"></div>
+</div>
+
 <div id="backdrop" class="backdrop"></div>
 <div id="sheet" class="sheet"></div>
 <div id="pmodal" class="pmodal"></div>
@@ -194,7 +200,8 @@
 <script src="js/listening.js?v=2"></script><!-- 🎧 영어 듣기: 화면에서는 빼고 파일만 보존 -->
 <script src="js/ebs-data.js?v=2"></script><!-- 📺 배움방: EBS 무료 강좌 7종 + EBSMath 초3·초6 추천 실제 회차 데이터 -->
 <script src="js/ebs.js?v=3"></script>
-<script src="js/app.js?v=40"></script>
+<script src="js/vacation.js?v=1"></script>
+<script src="js/app.js?v=41"></script>
 <script src="font-pref.js?v=1"></script>
 </body>
 </html>
