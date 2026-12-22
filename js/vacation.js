@@ -112,8 +112,10 @@
   var V = {
     open: false, tab: 'weekly', weeklyView: 'board',
     week: 0, weekDow: 0, day: 1, filter: 'all',
-    mealWeek: 0, calMon: 0, readMonth: 'all', _top: false, _boardLeft: null
+    mealWeek: 0, calMon: 0, readMonth: 'all', readView: 'shelf', _top: false, _boardLeft: null
   };
+  /* 📚 독서·한줄평 보기 방식 — 기본값 '책장', 고른 모드는 폰에 기억한다 */
+  try { var RV0 = localStorage.getItem('agit.readview.v1'); if (RV0 === 'shelf' || RV0 === 'list') V.readView = RV0; } catch (e) { }
   /* 연동 상태 (읽기 전용 미러) */
   var SYNC = {
     attached: false,
@@ -860,6 +862,76 @@
       + (cover ? '<img class="vv-bimg" src="' + esc(cover) + '" alt="' + esc(alt || '') + '" loading="lazy" referrerpolicy="no-referrer">' : '')
       + '<span class="vv-bfall" aria-hidden="true">📕</span></div>';
   }
+  /* ---------- 📚 원목 독서 트래커 책장 (아이보리 배경 · 8칸 × 4줄 = 32칸부터 · 8칸(한 줄) 단위 자동 확장) ----------
+     · 채워진 칸: 세로 제목 + 작은 세로 저자 + 하단 월 띠(12 / 1) + 한줄평 쓴 책은 금빛 ★
+     · 빈 칸: 하얀 책등 자리 (#FFFFFF · 연한 우드 테두리 · 칸마다 조금씩 다른 높이) — 누르면 안내 토스트
+     · 색·높이는 책 key/제목 해시로 결정적 배정 (새로 그려도 같은 책은 같은 책등) */
+  var SPINE_PAL = [
+    ['#6B3438', '#FFF6EA'], ['#1F5F42', '#FFF6EA'], ['#EFE7D8', '#5A4632'], ['#536E88', '#FFF6EA'],
+    ['#5F7D6A', '#FFF6EA'], ['#A85440', '#FFF6EA'], ['#263B58', '#FFF6EA'], ['#B78D3D', '#FFF9EC'],
+    ['#9D6D73', '#FFF6EA'], ['#383C42', '#FFF6EA'], ['#7A5C3E', '#FFF6EA'], ['#3F6B75', '#FFF6EA']
+  ];
+  function spineHash(s) {
+    var t = String(s || ''), h = 7;
+    for (var i = 0; i < t.length; i++) h = ((h * 31) + t.charCodeAt(i)) | 0;
+    return Math.abs(h);
+  }
+  function spinePal(b) { return SPINE_PAL[spineHash((b.key || '') + '|' + (b.title || '')) % SPINE_PAL.length]; }
+  function spineTitleCls(title) { var n = String(title || '').replace(/\s+/g, '').length; return n >= 11 ? ' xlong' : (n >= 8 ? ' long' : ''); }
+  function spineHeight(b, cI) {
+    var len = String(b.title || '').replace(/\s+/g, '').length;
+    var base = 116 + (spineHash((b.key || '') + '|' + cI) % 18);
+    if (len >= 11) return Math.min(134, base + 12);
+    if (len >= 8) return Math.min(134, base + 8);
+    return base;
+  }
+  /* 책등에는 공백을 빼고 세로로 꽂는다 — 칸 높이에 들어가는 글자수만큼만 보여 주고 넘치면 깔끔히 … */
+  function spineTitleText(title, cls, bodyH) {
+    var t = String(title || '').replace(/\s+/g, '');
+    var fs = (cls === ' xlong') ? 7.7 : ((cls === ' long') ? 8.6 : 10.2);
+    var cap = Math.max(1, Math.floor((bodyH - 2) / fs));
+    return t.length > cap ? (t.slice(0, Math.max(1, cap - 1)) + '…') : t;
+  }
+  function spineAuthorText(author, bodyH) {
+    var t = String(author || '').replace(/\s+/g, ' ').trim();
+    var cap = Math.max(1, Math.floor((bodyH - 2) / 6.8));
+    return t.length > cap ? (t.slice(0, Math.max(1, cap - 1)) + '…') : t;
+  }
+  function shelfSlots(n) { return Math.max(32, Math.ceil(n / 8) * 8); }
+  function bookShelfHtml(kid, books) {
+    var n = books.length, total = shelfSlots(n);
+    var h = '<div class="vv-woodhead"><div class="vv-woodttl">2026~2027 BOOK</div>'
+      + '<div class="vv-woodbadge">채운 책 <b>' + n + '</b> / ' + total + '칸</div></div>';
+    h += '<div class="vv-wood" aria-label="원목 독서 트래커 책장">';
+    for (var r = 0; r < total / 8; r++) {
+      h += '<div class="vv-wrow"><div class="vv-wgrid">';
+      for (var cI = 0; cI < 8; cI++) {
+        var idx = r * 8 + cI;
+        if (idx < n) {
+          var b = books[idx], rv = reviewOf(kid, b.key), pal = spinePal(b);
+          var mo = Number(String(b.ym || '').slice(5, 7)) || 0;
+          var hh = spineHeight(b, cI), tcls = spineTitleCls(b.title), bodyH = hh - 32;
+          var st = spineTitleText(b.title, tcls, bodyH), sa = spineAuthorText(b.author, bodyH);
+          h += '<button type="button" class="vv-spine' + tcls + '" '
+            + 'style="--c:' + pal[0] + ';--tx:' + pal[1] + ';--h:' + hh + 'px" '
+            + 'data-vv="revopen" data-key="' + esc(b.key) + '" '
+            + 'aria-label="' + esc(b.title) + (b.author ? ' · ' + esc(b.author) : '') + ' · 한줄평 ' + (rv ? '수정' : '쓰기') + '" title="' + esc(b.title) + '">'
+            + (rv ? '<span class="vv-spstar" aria-hidden="true">★</span>' : '')
+            + '<span class="vv-spbody"><span class="vv-sptitle">' + esc(st) + '</span>'
+            + (sa ? '<span class="vv-spauthor">' + esc(sa) + '</span>' : '') + '</span>'
+            + '<span class="vv-spband m' + mo + '">' + mo + '</span></button>';
+        } else {
+          var eh = 103 + (spineHash('slot' + idx) % 19);
+          h += '<button type="button" class="vv-slot" style="--h:' + eh + 'px" data-vv="emptyslot" data-idx="' + idx + '" '
+            + 'aria-label="빈 책 칸 ' + (idx + 1) + ' · 윤봄패밀리 독서리스트에 책을 추가하면 채워져요"></button>';
+        }
+      }
+      h += '</div><div class="vv-plank" aria-hidden="true"></div></div>';
+    }
+    h += '</div><div class="vv-woodfeet" aria-hidden="true"><i></i><i></i></div>';
+    return h;
+  }
+
   /* 표지가 깨져도 카드가 비지 않게 이모지 폴백으로 바꾼다 (error 는 버블링되지 않아 캡처로 받는다) */
   document.addEventListener('error', function (ev) {
     var t = ev.target;
@@ -1124,7 +1196,8 @@
   }
   /* ---------- 📚 독서·한줄평 탭 (🍱 식단표 자리 — 화면에서만 교체, vacation/meals 데이터는 그대로) ---------- */
   function readingTabHtml(kid) {
-    var h = '<div class="vv-card vv-rdcard">';
+    var view = (V.readView === 'list') ? 'list' : 'shelf';
+    var h = '<div class="vv-card vv-rdcard' + (view === 'shelf' ? ' shelf' : '') + '">';
     h += '<div class="vv-cardttl"><b>📚 방학 독서·한줄평</b><span class="vv-cardpill green">' + esc(kidLabel(kid)) + ' · 윤봄패밀리 연동</span></div>';
     h += '<div class="vv-rdnote">📖 책 목록은 <b>윤봄패밀리</b> 독서리스트에서 그대로 불러와요! 별점·한줄평만 여기에 남겨요.</div>';
     if (!SYNC.readOk) {
@@ -1140,13 +1213,22 @@
       + (stats.avg ? '<div class="vv-rdsumi star"><small>평균 별점</small><b>⭐ ' + stats.avg.toFixed(1) + '</b></div>' : '')
       + '</div>';
     var cur = (V.readMonth !== 'all' && months.indexOf(V.readMonth) >= 0) ? V.readMonth : 'all';
-    h += '<div class="vv-rdchips" role="tablist" aria-label="월 선택">';
+    h += '<div class="vv-rdbar"><div class="vv-rdchips" role="tablist" aria-label="월 선택">';
     h += '<button type="button" role="tab" aria-selected="' + (cur === 'all' ? 'true' : 'false') + '" class="vv-rdchip' + (cur === 'all' ? ' on' : '') + '" data-vv="rmonth" data-m="all">전체</button>';
     months.forEach(function (ym) {
       h += '<button type="button" role="tab" aria-selected="' + (cur === ym ? 'true' : 'false') + '" class="vv-rdchip' + (cur === ym ? ' on' : '') + '" data-vv="rmonth" data-m="' + esc(ym) + '">' + esc(ymLabel(ym)) + '</button>';
     });
     h += '</div>';
+    h += '<div class="vv-rdseg" role="tablist" aria-label="보기 방식">'
+      + '<button type="button" role="tab" aria-selected="' + (view === 'shelf' ? 'true' : 'false') + '" class="vv-rdvbtn' + (view === 'shelf' ? ' on' : '') + '" data-vv="rview" data-v="shelf">책장</button>'
+      + '<button type="button" role="tab" aria-selected="' + (view === 'list' ? 'true' : 'false') + '" class="vv-rdvbtn' + (view === 'list' ? ' on' : '') + '" data-vv="rview" data-v="list">목록</button>'
+      + '</div></div>';
     var books = (cur === 'all') ? readAllBooks(kid) : readBooks(kid, cur);
+    if (view === 'shelf') {
+      h += bookShelfHtml(kid, books);
+      h += '</div>';
+      return h;
+    }
     if (!books.length) {
       h += '<div class="vv-empty">' + (cur === 'all'
         ? esc(kidLabel(kid)) + '의 방학 독서리스트가 아직 비어 있어요 · 윤봄패밀리 독서리스트에 책을 올리면 여기에 바로 떠요!'
@@ -1381,6 +1463,13 @@
     if (a === 'mealweek') { V.mealWeek = Math.max(0, Math.min(4, Number(el.getAttribute('data-w')) || 0)); render(); return; }
     if (a === 'outopen') { openOutingEditor(); return; }
     if (a === 'revopen') { openReviewEditor(curKid(), el.getAttribute('data-key')); return; }
+    if (a === 'emptyslot') { toast('윤봄패밀리 독서리스트에 책을 추가하면 이 칸이 채워져요!'); return; }
+    if (a === 'rview') {
+      var rv = (el.getAttribute('data-v') === 'list') ? 'list' : 'shelf';
+      V.readView = rv;
+      try { localStorage.setItem('agit.readview.v1', rv); } catch (e) { }
+      render(); return;
+    }
     if (a === 'rmonth') {
       var rm = el.getAttribute('data-m') || 'all';
       V.readMonth = (rm === 'all' || readMonths().indexOf(rm) >= 0) ? rm : 'all';
@@ -2050,7 +2139,7 @@
     state: function () {
       return {
         open: V.open, tab: V.tab, weeklyView: V.weeklyView, week: V.week, weekDow: V.weekDow,
-        day: V.day, filter: V.filter, mealWeek: V.mealWeek, calMon: V.calMon, readMonth: V.readMonth,
+        day: V.day, filter: V.filter, mealWeek: V.mealWeek, calMon: V.calMon, readMonth: V.readMonth, readView: V.readView,
         kid: curKid(), editing: ED.open, editKind: ED.kind, editKid: ED.kid, editCount: ED.list.length,
         outingCount: outingList().length, outingCustom: !!outingWrap(),
         mealCount: mealList().length, mealCustom: !!mealWrap(),

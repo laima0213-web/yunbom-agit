@@ -441,7 +441,13 @@
 .vv-rdsumi.star{background:#FFF9EC;border-color:#F3DFB8}
 .vv-rdsumi.star small{color:#9A7B31}
 .vv-rdsumi.star b{color:#B47412;font-size:15px}
+.vv-rdbar{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:7px}
 .vv-rdchips{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:5px;overflow:visible;padding:1px 2px 4px;margin-bottom:6px}
+.vv-rdbar .vv-rdchips{flex:1;min-width:0;margin-bottom:0}
+.vv-rdseg{flex:0 0 auto;display:inline-flex;background:#EFE7DA;border:1.5px solid #E2D5C1;border-radius:999px;padding:3px;gap:2px}
+.vv-rdvbtn{font-size:11.5px;font-weight:800;color:#8A7A66;border-radius:999px;padding:6px 11px 7px;line-height:1.05;white-space:nowrap;letter-spacing:-.2px}
+.vv-rdvbtn.on{background:#fff;color:#5C4630;box-shadow:0 2px 6px rgba(120,90,55,.20)}
+.vv-rdvbtn:active{transform:scale(.96)}
 .vv-rdchip{flex:0 0 auto;font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:999px;background:#fff;
   border:1.5px solid #D9EAE1;color:#6C8779;white-space:nowrap}
 .vv-rdchip.on{background:#3E9B74;border-color:#3E9B74;color:#fff;box-shadow:0 3px 8px rgba(62,155,116,.26)}
@@ -486,9 +492,81 @@
 .vv-rvtext{width:100%;box-sizing:border-box;min-height:74px;line-height:1.45;resize:none}
 .vv-rvcount{text-align:right;font-size:10.5px;color:#93A097;margin-top:2px}
 .vv-rvdel{color:#BC4E72;background:#FDECF2;border-color:#F2BDCF}
+
+/* ---------- 📚 원목 독서 트래커 책장 (아이보리 배경 · 8칸 × 4줄 32칸부터 · 8칸 단위 확장) ---------- */
+.vv-rdcard.shelf{background:#FBF8F3;border-color:#E9DFCF;box-shadow:0 3px 9px rgba(120,95,60,.08)}
+.vv-rdcard.shelf .vv-rdnote{background:#F5EFE4;border-color:#E7DAC5;color:#6E5B45}
+.vv-rdcard.shelf .vv-rdnote b{color:#7A5A33}
+.vv-rdcard.shelf .vv-rdsumi{background:#FFF9F0;border-color:#EADFCB}
+.vv-rdcard.shelf .vv-rdsumi small{color:#8A7358}
+.vv-rdcard.shelf .vv-rdsumi b{color:#5C4630}
+.vv-rdcard.shelf .vv-rdsumi b em{color:#8A7358}
+.vv-rdcard.shelf .vv-rdsumi.star{background:#FFF4DC;border-color:#F0D9AC}
+.vv-rdcard.shelf .vv-rdsumi.star small{color:#9A7B31}
+.vv-rdcard.shelf .vv-rdsumi.star b{color:#B47412}
+.vv-rdcard.shelf .vv-cardpill.green{color:#1F7A58;background:#E5F6EE;border-color:#A8DFC7}
+.vv-rdcard.shelf .vv-rdchip{background:#FFFDF8;border-color:#DED0BA;color:#7A6A56}
+.vv-rdcard.shelf .vv-rdchip.on{background:#5C4630;border-color:#5C4630;color:#FFF8EC;box-shadow:0 3px 8px rgba(92,70,48,.26)}
+.vv-woodhead{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:linear-gradient(180deg,#C59362 0%,#A87648 55%,#8F6038 100%);
+  border:1px solid #7E5330;border-radius:14px 14px 8px 8px;padding:9px 12px 10px;margin:1px 0 8px;
+  box-shadow:0 3px 8px rgba(110,75,35,.20),inset 0 1px 0 rgba(255,238,210,.45),inset 0 -2px 3px rgba(70,40,15,.22)}
+.vv-woodttl{font-family:'Jua',sans-serif;font-size:15.5px;letter-spacing:1.6px;color:#FFF8EC;
+  text-shadow:0 1px 0 rgba(90,55,25,.45);white-space:nowrap;line-height:1.1}
+.vv-woodbadge{font-size:10.5px;font-weight:700;color:#6B4A2C;background:#FFF6E6;border-radius:999px;
+  padding:4px 9px 5px;white-space:nowrap;line-height:1.1;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(70,40,15,.18)}
+.vv-woodbadge b{font-weight:800;color:#8A4E22;font-size:12px}
+.vv-wood{position:relative;padding:8px 8px 6px;border-radius:10px 10px 6px 6px;
+  background:linear-gradient(90deg,#A9774A 0%,#B98A5A 12%,#A6733F 28%,#B88856 48%,#9D6B3C 70%,#B38352 86%,#9A6738 100%);
+  box-shadow:0 6px 14px rgba(110,75,38,.24),inset 0 1px 0 rgba(255,236,205,.40),inset 0 -2px 3px rgba(80,48,20,.28)}
+.vv-wrow{position:relative;margin-bottom:7px;border-radius:4px 4px 0 0;overflow:hidden;
+  background:linear-gradient(180deg,#63401F 0%,#764E2B 55%,#855B34 100%);
+  box-shadow:inset 0 5px 9px rgba(35,18,4,.45),inset 4px 0 6px rgba(35,18,4,.22),inset -4px 0 6px rgba(35,18,4,.22)}
+.vv-wrow:last-child{margin-bottom:0}
+.vv-wgrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;align-items:end;height:140px;padding:5px 5px 0}
+.vv-plank{height:11px;background:linear-gradient(180deg,#D3A372 0%,#B98554 48%,#96663A 100%);
+  box-shadow:inset 0 1px 0 rgba(255,238,210,.55),inset 0 -2px 2px rgba(70,40,14,.30),0 3px 4px rgba(45,25,8,.30)}
+.vv-spine{position:relative;display:block;width:100%;height:var(--h,120px);padding:0;border:0;border-radius:3px 3px 1px 1px;
+  overflow:hidden;cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent;
+  background:linear-gradient(90deg,rgba(0,0,0,.26) 0%,rgba(255,255,255,.16) 9%,rgba(255,255,255,.03) 24%,rgba(255,255,255,0) 62%,rgba(0,0,0,.08) 82%,rgba(0,0,0,.30) 100%),var(--c);
+  box-shadow:0 2px 3px rgba(35,20,8,.42),inset 0 1px 0 rgba(255,255,255,.20)}
+.vv-spine:before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:rgba(255,255,255,.14);border-bottom:1px solid rgba(0,0,0,.12);z-index:2}
+.vv-spine:after{content:'';position:absolute;top:0;bottom:14px;left:4px;right:4px;border-left:1px solid rgba(255,255,255,.16);border-right:1px solid rgba(0,0,0,.16);pointer-events:none;z-index:1}
+.vv-spine:active{transform:translateY(1px)}
+.vv-spstar{position:absolute;top:3px;left:0;right:0;text-align:center;font-size:9px;line-height:1;color:#FFD76E;
+  text-shadow:0 0 4px rgba(255,196,70,.9);z-index:3}
+.vv-spbody{position:absolute;top:15px;bottom:16px;left:0;right:0;display:flex;justify-content:center;align-items:flex-start;gap:2px;
+  overflow:hidden;padding:1px 2px 0;z-index:2}
+.vv-sptitle{display:block;writing-mode:vertical-rl;text-orientation:upright;font-size:10.5px;font-weight:800;line-height:1.05;
+  letter-spacing:-.4px;color:var(--tx);white-space:nowrap;word-break:keep-all}
+.vv-spine.long .vv-sptitle{font-size:9px;letter-spacing:-.6px}
+.vv-spine.xlong .vv-sptitle{font-size:8px;letter-spacing:-.5px}
+.vv-spauthor{display:block;writing-mode:vertical-rl;text-orientation:upright;font-size:7px;font-weight:600;line-height:1.05;
+  letter-spacing:-.3px;color:var(--tx);opacity:.78;white-space:nowrap}
+.vv-spband{position:absolute;left:0;right:0;bottom:0;height:14px;display:flex;align-items:center;justify-content:center;
+  font-size:8.5px;font-weight:800;letter-spacing:.2px;line-height:1;color:#FFF9EE;z-index:3;border-top:1px solid rgba(255,255,255,.25)}
+.vv-spband.m12{background:#2F5D50}
+.vv-spband.m1{background:#A24F38}
+.vv-slot{display:block;width:100%;height:var(--h,112px);padding:0;border-radius:3px 3px 1px 1px;cursor:pointer;
+  background:linear-gradient(90deg,#FFFFFF 0%,#FFFFFF 72%,#F4EEE4 90%,#EAE2D5 100%);
+  border:1px solid #D6C7B2;border-top:2px solid #E9DFCE;
+  box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(50,30,10,.22);-webkit-tap-highlight-color:transparent}
+.vv-slot:active{transform:translateY(1px)}
+.vv-woodfeet{display:flex;justify-content:space-between;padding:0 24px;margin-top:-2px}
+.vv-woodfeet i{display:block;width:20px;height:9px;background:linear-gradient(180deg,#9E6C3E,#7C5129);
+  border-radius:0 0 4px 4px;box-shadow:0 3px 4px rgba(70,44,18,.25),inset 0 1px 0 rgba(255,232,200,.30)}
 @media (max-width:374px){
   .vv-tab.t-reading{font-size:11px;letter-spacing:-.5px}
   .vv-rdsumi b{font-size:15px}
   .vv-rvstar{width:38px;height:38px;font-size:21px}
   .vv-bcover{flex-basis:56px;width:56px;height:80px}
+  .vv-woodhead{padding:8px 10px 9px}
+  .vv-woodttl{font-size:14px;letter-spacing:1.2px}
+  .vv-woodbadge{font-size:10px;padding:4px 8px}
+  .vv-wgrid{gap:1.5px;padding:5px 4px 0}
+  .vv-sptitle{font-size:9.5px}
+  .vv-spine.long .vv-sptitle{font-size:8.5px}
+  .vv-spine.xlong .vv-sptitle{font-size:7.5px}
+  .vv-spauthor{font-size:6.5px}
+  .vv-rdvbtn{padding:6px 9px 7px}
 }
