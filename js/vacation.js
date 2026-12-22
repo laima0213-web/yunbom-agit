@@ -32,8 +32,7 @@
     read: { name: '독서·국어', short: '독서·국어' },
     eng: { name: '영어', short: '영어' },
     life: { name: '생활·휴식', short: '생활·휴식' },
-    etc: { name: '기타', short: '기타' },
-    move: { name: '이동', short: '이동' }
+    etc: { name: '기타', short: '기타' }
   };
   var FILTERS = ['all', 'academy', 'math', 'read', 'eng', 'life', 'etc'];
 
@@ -109,7 +108,7 @@
   /* ---------- 화면 상태 ---------- */
   var V = {
     open: false, tab: 'weekly', weeklyView: 'board',
-    week: 0, weekDow: 0, day: 1, hideMove: false, filter: 'all',
+    week: 0, weekDow: 0, day: 1, filter: 'all',
     mealWeek: 0, calMon: 0, _top: false, _boardLeft: null
   };
   /* 연동 상태 (읽기 전용 미러) */
@@ -612,35 +611,9 @@
     for (var n = 1; n <= TOTAL; n++) if (dayStats(kid, dateOfDay(n)).all) c++;
     return c;
   }
-  function movesFor(items) {
-    var timed = items.filter(function (x) { return x.kind !== 'study' && x.start; })
-      .sort(function (a, b) { return toMin(a.start) - toMin(b.start); });
-    var moves = [];
-    for (var i = 0; i < timed.length; i++) {
-      var it = timed[i];
-      if (it.kind !== 'academy') continue;
-      var prev = timed[i - 1], next = timed[i + 1];
-      var s = toMin(it.start), e = toMin(it.end);
-      /* 학원 가는 길: 바로 앞 일정이 학원이 아니고 10분 틈이 있으면 */
-      if ((!prev || prev.kind !== 'academy') && (!prev || toMin(prev.end) <= s - 10)) {
-        moves.push({ kind: 'move', key: 'm_pre_' + it.key, title: it.title + ' 가는 길', start: toHM(s - 10), end: it.start, cat: 'move', done: false, move: true });
-      }
-      /* 다음 일정이 학원이면 학원 시작 10분 전에 '다음 학원 가는 길' 한 칸만 (중복 X) */
-      if (next && next.kind === 'academy') {
-        var ns = toMin(next.start);
-        if (ns >= e + 10) {
-          moves.push({ kind: 'move', key: 'm_between_' + next.key, title: next.title + ' 가는 길', start: toHM(ns - 10), end: next.start, cat: 'move', done: false, move: true });
-        }
-      } else if (!next || toMin(next.start) >= e + 10) {
-        moves.push({ kind: 'move', key: 'm_post_' + it.key, title: '집 오는 길', start: it.end, end: toHM(e + 10), cat: 'move', done: false, move: true });
-      }
-    }
-    return moves;
-  }
   function dayRows(kid, dateStr, opts) {
     opts = opts || {};
     var items = fullDayItems(kid, dateStr);
-    if (opts.withMoves) items = items.concat(movesFor(items));
     items.sort(function (a, b) {
       var d = toMin(a.start || '99:99') - toMin(b.start || '99:99');
       if (d) return d;
@@ -793,13 +766,7 @@
 
   /* ---------- 행/카드 HTML ---------- */
   function rowHtml(it, dateStr) {
-    var cls = 'vv-rit c-' + it.cat + (it.done ? ' done' : '') + (it.move ? ' move' : '');
-    if (it.move) {
-      return '<div class="' + cls + '"><span class="vv-mdot">·</span>'
-        + '<span class="vv-rtime">' + esc(it.start + '~' + it.end) + '</span>'
-        + '<span class="vv-cpill">이동</span>'
-        + '<span class="vv-rtitle">' + esc(it.title) + '</span></div>';
-    }
+    var cls = 'vv-rit c-' + it.cat + (it.done ? ' done' : '');
     var attrs = ' data-vv="toggle" data-date="' + esc(dateStr) + '" data-kind="' + it.kind + '" data-key="' + esc(it.key) + '"';
     if (it.kind === 'study') attrs += ' data-id="' + esc(it.id) + '" data-idx="' + it.idx + '"';
     var time = (it.kind === 'study') ? '오늘' : (it.start + '~' + it.end);
@@ -813,10 +780,7 @@
       + '<span class="vv-rtitle">' + title + '</span></button>';
   }
   function boardCardHtml(it, dateStr) {
-    var cls = 'vv-bc c-' + it.cat + (it.done ? ' done' : '') + (it.move ? ' move' : '');
-    if (it.move) {
-      return '<div class="' + cls + '"><span class="vv-btime">' + esc(it.start) + '</span><span class="vv-bttl">' + esc(it.title) + '</span></div>';
-    }
+    var cls = 'vv-bc c-' + it.cat + (it.done ? ' done' : '');
     var attrs = ' data-vv="toggle" data-date="' + esc(dateStr) + '" data-kind="' + it.kind + '" data-key="' + esc(it.key) + '"';
     if (it.kind === 'study') attrs += ' data-id="' + esc(it.id) + '" data-idx="' + it.idx + '"';
     var t = (it.kind === 'study') ? '오늘' : it.start;
@@ -835,9 +799,6 @@
       + '<div class="vv-wnav"><button type="button" data-vv="wprev"' + (V.week <= 0 ? ' disabled' : '') + ' aria-label="이전 주">‹</button>'
       + '<button type="button" data-vv="wnext"' + (V.week >= WEEKS - 1 ? ' disabled' : '') + ' aria-label="다음 주">›</button></div></div>';
   }
-  function moveToggleHtml() {
-    return '<button type="button" class="vv-movetog' + (V.hideMove ? ' on' : '') + '" data-vv="hidemove">이동 숨김 ' + (V.hideMove ? 'ON' : 'OFF') + '</button>';
-  }
   function boardHtml(kid) {
     var tStr = todayStr();
     var cols = '';
@@ -851,7 +812,7 @@
           + '<div class="vv-colout">' + (before ? '방학 전' : '개학 후') + '</div></div>';
         continue;
       }
-      var rows = dayRows(kid, ds, { withMoves: !V.hideMove, filter: V.filter });
+      var rows = dayRows(kid, ds, { filter: V.filter });
       var st = dayStats(kid, ds);
       var cls = 'vv-col' + (ds === tStr ? ' today' : '');
       var body = rows.length ? rows.map(function (it) { return boardCardHtml(it, ds); }).join('')
@@ -878,7 +839,7 @@
       var before = msOfYmd(ds) < START;
       return '<div class="vv-empty">' + (before ? '❄️ 방학 전이에요 · 방학식은 12/24(목)' : '🎒 방학이 끝났어요 · 개학식은 1/28(목)') + '</div>';
     }
-    var rows = dayRows(kid, ds, { withMoves: !V.hideMove });
+    var rows = dayRows(kid, ds);
     var st = dayStats(kid, ds);
     var h = '';
     if (opts.showHead) {
@@ -901,11 +862,11 @@
       + '</div>';
     h += weekNavHtml();
     if (V.weeklyView === 'board') {
-      h += '<div class="vv-boardctl"><span class="vv-ctltitle">월~일 주간 한눈에 보기</span>' + moveToggleHtml() + '</div>';
+      h += '<div class="vv-boardctl"><span class="vv-ctltitle">월~일 주간 한눈에 보기</span></div>';
       h += filterChipsHtml();
       h += boardHtml(kid);
     } else {
-      h += '<div class="vv-boardctl"><span class="vv-ctltitle">요일별 체크리스트</span>' + moveToggleHtml() + '</div>';
+      h += '<div class="vv-boardctl"><span class="vv-ctltitle">요일별 체크리스트</span></div>';
       h += dowTabsHtml();
       h += dayBlockHtml(kid, dateOfWeekDow(V.week, V.weekDow), { showHead: true });
     }
@@ -1250,7 +1211,6 @@
     if (a === 'wprev') { if (V.week > 0) { V.week--; V._boardJump = true; render(); } return; }
     if (a === 'wnext') { if (V.week < WEEKS - 1) { V.week++; V._boardJump = true; render(); } return; }
     if (a === 'filter') { V.filter = el.getAttribute('data-v') || 'all'; render(); return; }
-    if (a === 'hidemove') { V.hideMove = !V.hideMove; render(); return; }
     if (a === 'dow') { V.weekDow = Math.max(0, Math.min(6, Number(el.getAttribute('data-d')) || 0)); render(); return; }
     if (a === 'dprev') { if (V.day > 1) { V.day--; V._top = true; render(); } return; }
     if (a === 'dnext') { if (V.day < TOTAL) { V.day++; V._top = true; render(); } return; }
@@ -1832,7 +1792,7 @@
     state: function () {
       return {
         open: V.open, tab: V.tab, weeklyView: V.weeklyView, week: V.week, weekDow: V.weekDow,
-        day: V.day, hideMove: V.hideMove, filter: V.filter, mealWeek: V.mealWeek, calMon: V.calMon,
+        day: V.day, filter: V.filter, mealWeek: V.mealWeek, calMon: V.calMon,
         kid: curKid(), editing: ED.open, editKind: ED.kind, editKid: ED.kid, editCount: ED.list.length,
         outingCount: outingList().length, outingCustom: !!outingWrap(),
         mealCount: mealList().length, mealCustom: !!mealWrap(),

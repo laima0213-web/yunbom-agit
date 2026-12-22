@@ -22,7 +22,6 @@
 #vvView .c-eng{--fg:#BC4E72;--bg:#FDECF2;--bd:#F2BDCF}
 #vvView .c-life{--fg:#9A6B16;--bg:#FFF5DF;--bd:#F0D79E}
 #vvView .c-etc{--fg:#4E7486;--bg:#EAF4F8;--bd:#BDD7E2}
-#vvView .c-move{--fg:#8C7D6E;--bg:#FAF7F2;--bd:#E4DACB}
 #vvView .c-all{--fg:#2F6BB8;--bg:#E4F1FD;--bd:#9EC9F2}
 
 /* ---------- 상단 바 ---------- */
@@ -119,9 +118,6 @@
 .vv-wnav button:disabled,.vv-navbtn:disabled{opacity:.35}
 .vv-boardctl{display:flex;align-items:center;gap:6px;margin-bottom:6px}
 .vv-ctltitle{font-size:12px;font-weight:700;color:#4C5A6E}
-.vv-movetog{margin-left:auto;font-size:11px;font-weight:700;color:#5C7EA8;background:#EEF5FD;
-  border:1.5px solid #C9DDF5;border-radius:999px;padding:5px 9px;white-space:nowrap}
-.vv-movetog.on{background:#E8EFF7;color:#42566F;border-color:#BFD0E3}
 .vv-chips{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:5px;overflow:visible;
   padding:2px 2px 6px;margin-bottom:2px;box-sizing:border-box}
 .vv-chip{flex:0 0 auto;font-size:11px;font-weight:700;padding:5px 9px;border-radius:999px;
@@ -154,9 +150,6 @@
 .vv-bc.done{background:#EEFAF4;border-color:#8ED3B6}
 .vv-bc.done .vv-bttl{color:#2C6B52}
 .vv-bc.done .vv-bchk{color:#2F9B72;font-weight:800}
-.vv-bc.move{border-style:dashed;background:#FAF7F2}
-.vv-bc.move .vv-btime{color:#A3947F}
-.vv-bc.move .vv-bttl{color:#8C7D6E;font-size:11px}
 
 /* 요일별 */
 .vv-dowtabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:10px}
@@ -200,11 +193,6 @@
 .vv-rtitle{flex:1;min-width:0;font-size:13px;line-height:1.3;color:#3A4759;word-break:keep-all}
 .vv-tag{display:inline-block;margin-left:4px;font-size:9.5px;font-weight:700;color:#2C7E9C;
   background:#E4F4FA;border:1px solid #B9E1EE;border-radius:999px;padding:1px 5px;vertical-align:1px;white-space:nowrap}
-.vv-rit.move{border-style:dashed;background:#FAF7F2}
-.vv-mdot{flex:0 0 25px;width:25px;text-align:center;color:#B5A796;font-size:14px;line-height:1}
-.vv-rit.move .vv-rtime{color:#A3947F}
-.vv-rit.move .vv-cpill{background:#EFE9E1;color:#8C7D6E}
-.vv-rit.move .vv-rtitle{color:#8C7D6E;font-size:12px}
 
 /* 오늘 일정 헤더 */
 .vv-daynav{display:flex;align-items:center;gap:8px;margin-bottom:8px}
