@@ -1,22 +1,25 @@
 /* ===== ✨ 슬기로운 겨울방학 — 윤·봄 비밀 아지트 안 겨울방학 플래너 =====
    · 여는 곳: 아지트 맨 위 분홍 겨울방학 배너 (❄️ 겨울방학 D-2 …)
-   · 기간: 2026.12.24(목) ~ 2027.01.27(수) · 35일 · 평일 25일 (학교 학사일정 기준)
+   · 기간: 2026.12.25(금) ~ 2027.01.27(수) · 34일 · 평일 24일 (방학식 12/24 목 · 방학은 12/25부터)
    · 저장(잎 경로만): homes/6013b071e038aa90/agit/yunbom_agit_v1/vacation/...
        checks/<kid>/<YYYY-MM-DD>/<key>  = true  (루틴·학원 체크)
-       plan/<kid>                       = 'A' | 'B'
+       routines/<kid>/A                 = { custom:true, items:{ <id>:{ id,title,start,dur,cat,days } } }
+                                          (루틴 직접 편집 — 아이당 루틴 1개 · 비번 없음 · items 빈 {} 여도 custom:true 로 유지)
        outings/<placeId>                = true  (다녀온 곳 · 가족 공용)
    · 읽기만: academy/yunbom_schedule_v1 (2026 겨울방학 시간표) · state/study · state/reading
    · 윤봄패밀리 ‘오늘 공부’ 체크는 state/study/items/<kid>/<idx>/done 잎 하나만 쓴다
      (다른 필드·🌿 기록 보존 · 쓰기 전에 항목 id·text 를 다시 확인) */
 'use strict';
 (function () {
-  var START = Date.UTC(2026, 11, 24), END = Date.UTC(2027, 0, 27), TOTAL = 35;
-  var WEEK0 = Date.UTC(2026, 11, 21);   /* 12/24가 든 주의 월요일 */
+  var START = Date.UTC(2026, 11, 25), END = Date.UTC(2027, 0, 27), TOTAL = 34;
+  var WEEK0 = Date.UTC(2026, 11, 21);   /* 12/25가 든 주의 월요일 */
   var WEEKS = 6;                        /* 12/21~12/27 … 1/25~1/31 */
   var DAYMS = 86400000;
   var PATH_STATE = 'homes/6013b071e038aa90/state';
   var PATH_ACAD = 'homes/6013b071e038aa90/academy/yunbom_schedule_v1';
   var WD = ['일', '월', '화', '수', '목', '금', '토'];
+  var RKEY = 'A';                       /* 아이당 루틴 1개 — 저장 잎 경로 vacation/routines/<kid>/A (화면에는 A/B 없음) */
+  var ALL_DAYS = '0123456', DAYS_WEEK = '12345', DAYS_WEEKEND = '06';
 
   /* ---------- 카테고리 (파스텔) ---------- */
   var CATS = {
@@ -30,50 +33,26 @@
   };
   var FILTERS = ['all', 'academy', 'math', 'read', 'eng', 'life', 'etc'];
 
-  /* ---------- 주간 루틴 (A안 · 황금 루틴 / B안 · 플랜B) ----------
-     학원 일정과 겹치면 학원 끝 + 10분 뒤로 자동으로 밀어서 배치한다 */
-  var TPL = {
-    A: {
-      week: [
-        { id: 'wake', start: '08:30', end: '08:50', cat: 'life', title: '기상 · 아침 준비' },
-        { id: 'amread', start: '09:10', end: '09:30', cat: 'read', title: '아침 독서 20분' },
-        { id: 'work', start: '10:40', end: '11:10', cat: 'math', title: '문제집 2쪽 (스스로)' },
-        { id: 'lunch', start: '12:10', end: '12:50', cat: 'life', title: '점심 · 휴식' },
-        { id: 'voca', start: '16:40', end: '17:00', cat: 'eng', title: '영단어 탐험 15분' },
-        { id: 'dinner', start: '18:00', end: '18:40', cat: 'life', title: '저녁 · 자유시간' },
-        { id: 'diary', start: '20:30', end: '20:50', cat: 'life', title: '하루 정리 · 일기' }
-      ],
-      weekend: [
-        { id: 'wakeW', start: '09:00', end: '09:20', cat: 'life', title: '느긋한 아침' },
-        { id: 'readW', start: '10:00', end: '10:30', cat: 'read', title: '주말 독서 30분' },
-        { id: 'mathW', start: '10:40', end: '11:00', cat: 'math', title: '주말 수학 1쪽' },
-        { id: 'outW', start: '14:00', end: '15:30', cat: 'life', title: '가족 나들이 · 산책' },
-        { id: 'vocaW', start: '17:00', end: '17:20', cat: 'eng', title: '영단어 복습 10개' },
-        { id: 'freeW', start: '19:00', end: '20:00', cat: 'life', title: '가족 영화 · 보드게임' }
-      ]
-    },
-    B: {
-      week: [
-        { id: 'bwake', start: '09:00', end: '09:20', cat: 'life', title: '천천히 기상 · 아침' },
-        { id: 'bmath', start: '09:40', end: '10:00', cat: 'math', title: '오늘의 수학 1쪽' },
-        { id: 'bread', start: '10:20', end: '10:50', cat: 'read', title: '좋아하는 책 30분' },
-        { id: 'bplay', start: '11:00', end: '12:00', cat: 'life', title: '놀이 · 자유시간' },
-        { id: 'blunch', start: '12:30', end: '13:10', cat: 'life', title: '점심 · 휴식' },
-        { id: 'beng', start: '13:30', end: '13:50', cat: 'eng', title: '영단어 10개' },
-        { id: 'bwalk', start: '15:30', end: '16:20', cat: 'life', title: '산책 · 줄넘기' },
-        { id: 'btidy', start: '17:00', end: '17:20', cat: 'life', title: '정리 · 내일 준비' },
-        { id: 'bdinner', start: '18:00', end: '18:40', cat: 'life', title: '저녁 · 자유시간' }
-      ],
-      weekend: [
-        { id: 'bwakeW', start: '09:30', end: '09:50', cat: 'life', title: '늦잠 · 천천히 아침' },
-        { id: 'breadW', start: '10:30', end: '11:00', cat: 'read', title: '주말 독서 30분' },
-        { id: 'bmathW', start: '11:15', end: '11:35', cat: 'math', title: '수학 퀴즈 · 1쪽' },
-        { id: 'boutW', start: '14:00', end: '15:30', cat: 'life', title: '가족 나들이 · 산책' },
-        { id: 'bengW', start: '16:30', end: '16:50', cat: 'eng', title: '영단어 복습 10개' },
-        { id: 'bdinnerW', start: '18:30', end: '19:10', cat: 'life', title: '저녁 · 자유시간' }
-      ]
-    }
-  };
+  /* ---------- 기본 루틴 (샘플 · 아이당 루틴 1개) ----------
+     학원 일정과 겹치면 학원 끝 + 10분 뒤로 자동으로 밀어서 배치한다
+     · days: 요일 문자열 (0=일 … 6=토) — '12345'=평일 · '06'=주말 · '0123456'=매일
+     · 저장된 편집본(vacation/routines/<kid>/A · custom:true)이 있으면 그 목록을 쓴다 */
+  var DEFAULT_ROUTINES = [
+    { id: 'wake', start: '08:30', dur: 20, cat: 'life', title: '기상 · 아침 준비', days: '12345' },
+    { id: 'amread', start: '09:10', dur: 20, cat: 'read', title: '아침 독서 20분', days: '12345' },
+    { id: 'work', start: '10:40', dur: 30, cat: 'math', title: '문제집 2쪽 (스스로)', days: '12345' },
+    { id: 'lunch', start: '12:10', dur: 40, cat: 'life', title: '점심 · 휴식', days: '12345' },
+    { id: 'voca', start: '16:40', dur: 20, cat: 'eng', title: '영단어 탐험 15분', days: '12345' },
+    { id: 'dinner', start: '18:00', dur: 40, cat: 'life', title: '저녁 · 자유시간', days: '12345' },
+    { id: 'diary', start: '20:30', dur: 20, cat: 'life', title: '하루 정리 · 일기', days: '12345' },
+    { id: 'wakeW', start: '09:00', dur: 20, cat: 'life', title: '느긋한 아침', days: '06' },
+    { id: 'readW', start: '10:00', dur: 30, cat: 'read', title: '주말 독서 30분', days: '06' },
+    { id: 'mathW', start: '10:40', dur: 20, cat: 'math', title: '주말 수학 1쪽', days: '06' },
+    { id: 'outW', start: '14:00', dur: 90, cat: 'life', title: '가족 나들이 · 산책', days: '06' },
+    { id: 'vocaW', start: '17:00', dur: 20, cat: 'eng', title: '영단어 복습 10개', days: '06' },
+    { id: 'freeW', start: '19:00', dur: 60, cat: 'life', title: '가족 영화 · 보드게임', days: '06' }
+  ];
+  var EDIT_CATS = ['life', 'math', 'read', 'eng', 'etc'];
 
   /* ---------- 초등 30일 식단표 (밥 · 국/찌개 · 주찬 / 채소 · 과일·간식) ---------- */
   var MEALS = [
@@ -224,10 +203,6 @@
   }
 
   /* ---------- 저장된 방학 기록 (잎 경로만) ---------- */
-  function planOf(kid) {
-    var p = (vacRoot().plan || {})[kid];
-    return p === 'B' ? 'B' : 'A';
-  }
   function checkMap(kid, date) {
     var c = ((vacRoot().checks || {})[kid] || {})[date];
     return (c && typeof c === 'object') ? c : {};
@@ -236,6 +211,96 @@
   function outingMap() {
     var o = vacRoot().outings;
     return (o && typeof o === 'object') ? o : {};
+  }
+
+  /* ---------- 루틴 (아이당 1개 · ✏️ 루틴 편집 · 비번 없음) ----------
+     저장: vacation/routines/<kid>/A = { custom:true, items:{ <id>:{ id,title,start,dur,cat,days } } }
+     items 가 비어도 custom:true 가 남아 '빈 루틴'으로 유지된다 (샘플로 되돌리지 않음) */
+  function routinePath(kid) { return 'vacation/routines/' + kid + '/' + RKEY; }
+  function validRoutineCat(c) { return (c === 'math' || c === 'read' || c === 'eng' || c === 'life' || c === 'etc') ? c : 'etc'; }
+  function normStart(t) {
+    var m = String(t == null ? '' : t).trim().match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) return null;
+    var h = Number(m[1]), mi = Number(m[2]);
+    if (!(h >= 0 && h <= 23) || !(mi >= 0 && mi <= 59)) return null;
+    return pad2(h) + ':' + pad2(mi);
+  }
+  function normDays(d) {
+    var s = '';
+    if (typeof d === 'string') s = d;
+    else if (Array.isArray(d)) s = d.join('');
+    var out = '';
+    for (var i = 0; i <= 6; i++) if (s.indexOf(String(i)) >= 0) out += i;
+    return out;
+  }
+  function daysHas(days, dow) { return String(days || '').indexOf(String(dow)) >= 0; }
+  function sanitizeRoutine(it) {
+    if (!it || typeof it !== 'object') return null;
+    var title = String(it.title == null ? '' : it.title).replace(/\s+/g, ' ').trim().slice(0, 30);
+    var start = normStart(it.start);
+    if (!title || !start) return null;
+    var dur = Math.round(Number(it.dur));
+    if (!isFinite(dur) || dur <= 0) dur = 20;
+    dur = Math.max(5, Math.min(300, dur));
+    var days = normDays(it.days) || ALL_DAYS;
+    return { id: String(it.id == null ? '' : it.id), title: title, start: start, dur: dur, cat: validRoutineCat(it.cat), days: days };
+  }
+  function routineWrap(kid) {
+    var r = (vacRoot().routines || {})[kid];
+    if (!r || typeof r !== 'object') return null;
+    var w = (r[RKEY] && typeof r[RKEY] === 'object') ? r[RKEY] : r;
+    if (w.custom !== true) return null;
+    return { custom: true, items: (w.items && typeof w.items === 'object') ? w.items : {} };
+  }
+  function routineCustomItems(kid) {
+    var w = routineWrap(kid);
+    if (!w) return null;
+    var out = [], seen = {};
+    Object.keys(w.items).forEach(function (k) {
+      var it = w.items[k];
+      if (!it || typeof it !== 'object') return;
+      var x = sanitizeRoutine(it);
+      if (!x) return;
+      if (!x.id) x.id = k;
+      if (!x.id || seen[x.id]) return;
+      seen[x.id] = 1;
+      out.push(x);
+    });
+    return out;
+  }
+  function routineSort(list) {
+    return list.slice().sort(function (a, b) {
+      var m = toMin(a.start) - toMin(b.start);
+      return m || (a.id < b.id ? -1 : (a.id > b.id ? 1 : 0));
+    });
+  }
+  function defaultRoutineList() {
+    return DEFAULT_ROUTINES.map(function (d) { return { id: d.id, title: d.title, start: d.start, dur: d.dur, cat: d.cat, days: d.days }; });
+  }
+  /* 편집기에서 보는 전체 목록 (요일 무관) */
+  function routineList(kid) {
+    var custom = routineCustomItems(kid);
+    return routineSort(custom !== null ? custom : defaultRoutineList());
+  }
+  /* 그날 요일에 맞는 루틴만 (일정 조립용) */
+  function routineDayList(kid, dateStr) {
+    var custom = routineCustomItems(kid), dow = dowOfDate(dateStr);
+    var src = custom !== null ? custom : defaultRoutineList();
+    return routineSort(src.filter(function (it) { return daysHas(it.days, dow); }));
+  }
+  function saveRoutines(kid, list) {
+    var items = {};
+    list.forEach(function (it) {
+      var x = sanitizeRoutine(it);
+      if (!x || !x.id) return;
+      items[x.id] = { id: x.id, title: x.title, start: x.start, dur: x.dur, cat: x.cat, days: x.days };
+    });
+    if (window.write) window.write(routinePath(kid), { custom: true, items: items });
+    if (V.open) render();   /* 보드·오늘 일정에 바로 반영 (온라인이면 서버 on('value') 로도 한 번 더) */
+  }
+  function restoreDefaultRoutines(kid) {
+    if (window.write) window.write(routinePath(kid), null);   /* 잎 삭제 → 샘플 루틴으로 복원 */
+    if (V.open) render();
   }
 
   /* ---------- 학원 스케줄 (읽기 전용) ---------- */
@@ -295,17 +360,12 @@
   }
 
   /* ---------- 하루치 일정 조립 ---------- */
-  function templatesFor(kid, dateStr) {
-    var plan = planOf(kid), dow = dowOfDate(dateStr), wk = (dow === 0 || dow === 6);
-    var T = TPL[plan] || TPL.A;
-    return wk ? T.weekend : T.week;
-  }
   function layoutDay(kid, dateStr) {
     var acs = academyEvents(kid, dateStr);
     var placed = acs.map(function (e) { return { s: toMin(e.start), e: toMin(e.end) }; });
     var routines = [];
-    templatesFor(kid, dateStr).forEach(function (b) {
-      var s = toMin(b.start), dur = Math.max(10, toMin(b.end) - s), e = s + dur, tries = 0, c;
+    routineDayList(kid, dateStr).forEach(function (b) {
+      var s = toMin(b.start), dur = Math.max(5, Number(b.dur) || 20), e = s + dur, tries = 0, c;
       function conflict() {
         for (var i = 0; i < placed.length; i++) {
           var p = placed[i];
@@ -336,7 +396,7 @@
     if (s.indexOf('영어') >= 0) return 'eng';
     return 'etc';
   }
-  /* 윤봄패밀리 ‘오늘 공부’ 목록 — 오늘 날짜일 때만 체크리스트에 합쳐진다 */
+  /* 윤봄패밀리 ‘오늘 공부’ 목록 — 방학 기간(12/25~1/27)의 오늘일 때만 체크리스트에 합쳐진다 */
   function dashStudyItems(kid) {
     var st = SYNC.study;
     var arr = toArr(st && st.items ? st.items[kid] : null);
@@ -357,7 +417,7 @@
       it.done = isChecked(kid, dateStr, it.key);
       return it;
     });
-    if (dateStr === todayStr()) {
+    if (dateStr === todayStr() && dayNumOf(dateStr) > 0) {
       var st = dashStudyItems(kid);
       if (st.length) base = base.concat(st);
     }
@@ -658,9 +718,7 @@
   function weeklyHtml(kid) {
     var h = '<div class="vv-card">';
     h += '<div class="vv-row">'
-      + '<div class="vv-seg vv-planseg">'
-      + '<button type="button" data-vv="plan" data-v="A" class="' + (planOf(kid) === 'A' ? 'on' : '') + '">A안 · 황금 루틴</button>'
-      + '<button type="button" data-vv="plan" data-v="B" class="' + (planOf(kid) === 'B' ? 'on' : '') + '">B안 · 플랜B</button></div>'
+      + '<button type="button" class="vv-editbtn" data-vv="redopen">✏️ 루틴 편집</button>'
       + '<div class="vv-seg vv-viewseg">'
       + '<button type="button" data-vv="wview" data-v="board" class="' + (V.weeklyView === 'board' ? 'on' : '') + '">🗓️ 한눈에</button>'
       + '<button type="button" data-vv="wview" data-v="days" class="' + (V.weeklyView === 'days' ? 'on' : '') + '">📅 요일별</button></div>'
@@ -726,6 +784,8 @@
       + '</div>';
     h += '<div class="vv-progline"><span>미션 <b>' + st.done + '</b> / ' + st.total + ' 완료</span><span>' + st.pct + '%</span></div>'
       + '<div class="vv-bar' + (st.all ? ' full' : '') + '"><i style="width:' + st.pct + '%"></i></div>';
+    h += '<div class="vv-editrow"><span class="vv-editnote">🧸 ' + kidLabel(kid) + ' 루틴을 직접 추가·수정·삭제할 수 있어요 (비번 없이)</span>'
+      + '<button type="button" class="vv-editbtn sm" data-vv="redopen">✏️ 루틴 편집</button></div>';
     h += linkedCardHtml(kid, ds);
     h += dayBlockHtml(kid, ds, { hideProg: true });
     h += '</div>';
@@ -733,8 +793,8 @@
   }
   function goalsHtml(kid) {
     var h = '<div class="vv-card">';
-    h += '<div class="vv-cardttl"><b>🎯 35일 목표</b><span class="vv-cardpill">12/24 ~ 1/27</span></div>'
-      + '<div class="vv-cardsub">Day 1부터 Day 35까지 · 날짜를 누르면 그날 체크리스트로 이동해요</div>';
+    h += '<div class="vv-cardttl"><b>🎯 34일 목표</b><span class="vv-cardpill">12/25 ~ 1/27</span></div>'
+      + '<div class="vv-cardsub">Day 1부터 Day 34까지 · 날짜를 누르면 그날 체크리스트로 이동해요</div>';
     if (SYNC.studyOk || SYNC.readOk) {
       var wbs = wbList(kid), rs = readingSummary(kid);
       h += '<div class="vv-goalwb"><div class="vv-gwbhead"><b>📚 윤봄패밀리 진도</b><span>12월 독서 ' + rs.dec + '권 · 1월 ' + rs.jan + '권</span></div>';
@@ -843,7 +903,7 @@
       return '<span' + (k === 0 ? ' class="sun"' : (k === 6 ? ' class="sat"' : '')) + '>' + w + '</span>';
     }).join('') + '</div>';
     h += '<div class="vv-calgrid">' + cells + '</div>';
-    h += '<div class="vv-calhint">색이 있는 날은 방학 기간(12/24~1/27)이에요 · 날짜를 누르면 그날 일정으로 이동!</div>';
+    h += '<div class="vv-calhint">색이 있는 날은 방학 기간(12/25~1/27)이에요 · 날짜를 누르면 그날 일정으로 이동!</div>';
     h += '</div>';
     var cp = catProgress(kid), bars = '';
     [['math', '수학'], ['read', '국어·독서'], ['eng', '영어'], ['academy', '학원·특강'], ['life', '생활·휴식']].forEach(function (c) {
@@ -851,7 +911,7 @@
       bars += '<div class="vv-catrow"><div class="vv-catline"><b class="c-' + c[0] + '">' + c[1] + '</b><span><b>' + dn + '</b> / ' + tot + ' (' + pct + '%)</span></div>'
         + '<div class="vv-bar ' + c[0] + '"><i style="width:' + pct + '%"></i></div></div>';
     });
-    h += '<div class="vv-card"><div class="vv-cardttl"><b>📊 영역별 달성 현황</b><span class="vv-cardpill">전체 35일 누적</span></div>' + bars + '</div>';
+    h += '<div class="vv-card"><div class="vv-cardttl"><b>📊 영역별 달성 현황</b><span class="vv-cardpill">전체 34일 누적</span></div>' + bars + '</div>';
     return h;
   }
 
@@ -873,14 +933,14 @@
     h += '<section class="vv-hero d-' + dcls + '">'
       + '<div class="vv-snow" aria-hidden="true"><i>❄</i><i>✦</i><i>❅</i><i>·</i><i>✧</i></div>'
       + '<div class="vv-hero-top"><h2 class="vv-hero-ttl">✨ 슬기로운 겨울방학</h2><span class="vv-dday ' + dcls + '">' + dd + '</span></div>'
-      + '<div class="vv-hero-date">2026.12.24(목) ~ 2027.01.27(수) · <b>' + TOTAL + '일 · 평일 ' + weekdayCount() + '일</b></div>'
+      + '<div class="vv-hero-date">2026.12.25(금) ~ 2027.01.27(수) · <b>' + TOTAL + '일 · 평일 ' + weekdayCount() + '일</b></div>'
       + '<div class="vv-hero-prog"><div class="vv-hbar"><i style="width:' + pct + '%"></i></div><div class="vv-hclear"><b>' + all + '</b> / ' + TOTAL + '일 올클리어</div></div>'
       + '<div class="vv-shortcuts">'
       + '<button type="button" data-vv="go" data-view="wquiz">📐 그림수학 ↗</button>'
       + '<button type="button" data-vv="go" data-view="ebs">📺 배움방 ↗</button>'
       + '<button type="button" data-vv="go" data-view="voca">🌿 영단어 ↗</button>'
       + '</div></section>';
-    h += '<div class="vv-tabs" role="tablist">' + [['weekly', '🗓️', '주간 일정'], ['today', '📝', '오늘 일정'], ['goals', '🎯', '35일 목표'], ['outing', '📍', '나들이'], ['meal', '🍱', '식단표'], ['cal', '📅', '달성 달력']].map(function (tb) {
+    h += '<div class="vv-tabs" role="tablist">' + [['weekly', '🗓️', '주간 일정'], ['today', '📝', '오늘 일정'], ['goals', '🎯', '34일 목표'], ['outing', '📍', '나들이'], ['meal', '🍱', '식단표'], ['cal', '📅', '달성 달력']].map(function (tb) {
       return '<button type="button" role="tab" aria-selected="' + (V.tab === tb[0] ? 'true' : 'false') + '" class="vv-tab t-' + tb[0] + (V.tab === tb[0] ? ' on' : '') + '" data-vv="tab" data-t="' + tb[0] + '"><span>' + tb[1] + '</span>' + tb[2] + '</button>';
     }).join('') + '</div>';
     h += syncPillHtml();
@@ -900,8 +960,6 @@
     var st = sc ? sc.scrollTop : 0;
     var bd = box.querySelector('.vv-board');
     var bsl = bd ? bd.scrollLeft : 0;
-    var ch = box.querySelector('.vv-chips');
-    var csl = ch ? ch.scrollLeft : 0;
     box.innerHTML = html();
     if (sc) sc.scrollTop = V._top ? 0 : st;
     V._top = false;
@@ -923,7 +981,7 @@
     V._boardJump = false;
     V._boardLeft = null;
     var ch2 = box.querySelector('.vv-chips');
-    if (ch2) ch2.scrollLeft = csl;
+    if (ch2) ch2.scrollLeft = 0;   /* 필터 칩은 줄바꿈(flex-wrap)으로 보여 왼쪽이 잘리지 않게 항상 0 */
   }
 
   /* ---------- 열고 닫기 ---------- */
@@ -953,6 +1011,7 @@
   }
   function close(noHist) {
     if (!V.open) return;
+    if (ED.open) closeEditor();
     V.open = false;
     var el = document.getElementById('vvView');
     if (el) el.classList.remove('on');
@@ -960,6 +1019,7 @@
     if (!noHist && window.histDrop) histDrop();
   }
   function pop() {
+    if (ED.open) { closeEditor(); return true; }
     if (!V.open) return false;
     close(true);
     return true;
@@ -997,11 +1057,6 @@
     }
     if (a === 'go') { jumpToView(el.getAttribute('data-view')); return; }
     if (a === 'refresh') { refreshDash(); return; }
-    if (a === 'plan') {
-      var pv = el.getAttribute('data-v') === 'B' ? 'B' : 'A';
-      if (window.write) window.write('vacation/plan/' + curKid(), pv);
-      render(); return;
-    }
     if (a === 'wview') {
       V.weeklyView = el.getAttribute('data-v') === 'days' ? 'days' : 'board';
       if (V.weeklyView === 'board') V._boardJump = true;
@@ -1025,6 +1080,240 @@
     if (a === 'mealweek') { V.mealWeek = Math.max(0, Math.min(4, Number(el.getAttribute('data-w')) || 0)); render(); return; }
     if (a === 'calprev') { if (V.calMon > 0) { V.calMon--; render(); } return; }
     if (a === 'calnext') { if (V.calMon < 1) { V.calMon++; render(); } return; }
+    if (a.indexOf('red') === 0) { editorAction(a, el); return; }
+  });
+
+  /* ========== ✏️ 루틴 편집 시트 (비번 없음 · 아이당 루틴 1개 · 현재 아이) ========== */
+  var ED = { open: false, kid: null, list: [], form: null, confirmDel: null, confirmReset: false };
+  function edEl() {
+    var el = document.getElementById('vvEditLv');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'vvEditLv';
+      el.className = 'vve-lv';
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+  function cloneRoutines(list) {
+    return list.map(function (it) { return { id: it.id, title: it.title, start: it.start, dur: it.dur, cat: it.cat, days: it.days }; });
+  }
+  function newRoutineId() { return 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function routineEnd(it) { return toHM(toMin(it.start) + (Number(it.dur) || 0)); }
+  function daysLabel(days) {
+    var d = normDays(days);
+    if (d === ALL_DAYS) return '매일';
+    if (d === DAYS_WEEK) return '평일 (월~금)';
+    if (d === DAYS_WEEKEND) return '주말 (토·일)';
+    var out = [];
+    [1, 2, 3, 4, 5, 6, 0].forEach(function (w) { if (daysHas(d, w)) out.push(WD[w]); });
+    return out.join(' · ') || '요일 없음';
+  }
+  function openEditor() {
+    if (!V.open || !window.S || !S.who) return;
+    ED.kid = curKid();
+    ED.list = cloneRoutines(routineList(ED.kid));
+    ED.form = null; ED.confirmDel = null; ED.confirmReset = false;
+    ED.open = true;
+    edEl().classList.add('on');
+    renderEditor();
+    document.body.style.overflow = 'hidden';
+  }
+  function closeEditor() {
+    if (!ED.open) return;
+    ED.open = false; ED.form = null; ED.confirmDel = null; ED.confirmReset = false;
+    var el = document.getElementById('vvEditLv');
+    if (el) { el.classList.remove('on'); el.innerHTML = ''; }
+    document.body.style.overflow = V.open ? 'hidden' : '';
+  }
+  function edItemHtml(it) {
+    var confirming = ED.confirmDel === it.id;
+    var acts = confirming
+      ? '<span class="vve-cfm">지울까요? <button type="button" class="vve-yes" data-vv="red-del-yes" data-id="' + esc(it.id) + '">지우기</button>'
+        + '<button type="button" class="vve-no" data-vv="red-del-no">취소</button></span>'
+      : '<button type="button" class="vve-act" data-vv="red-edit" data-id="' + esc(it.id) + '">수정</button>'
+        + '<button type="button" class="vve-act del" data-vv="red-del" data-id="' + esc(it.id) + '" aria-label="' + esc(it.title) + ' 지우기">삭제</button>';
+    return '<div class="vve-item c-' + it.cat + '">'
+      + '<div class="vve-imain">'
+      + '<div class="vve-itop"><span class="vve-itime">' + esc(it.start + '~' + routineEnd(it)) + '</span>'
+      + '<span class="vve-icat">' + esc(CATS[it.cat].short) + '</span></div>'
+      + '<div class="vve-ittl">' + esc(it.title) + '</div>'
+      + '<div class="vve-idays">' + esc(daysLabel(it.days)) + '</div>'
+      + '</div>'
+      + '<div class="vve-iacts">' + acts + '</div>'
+      + '</div>';
+  }
+  function edFormHtml() {
+    var f = ED.form;
+    if (!f) return '';
+    var start = normStart(f.start) || '10:00';
+    var dur = Math.max(5, Math.min(300, Math.round(Number(f.dur)) || 20));
+    var cats = EDIT_CATS.map(function (c) {
+      return '<button type="button" class="vve-chip c-' + c + (f.cat === c ? ' on' : '') + '" data-vv="red-cat" data-c="' + c + '">' + esc(CATS[c].name) + '</button>';
+    }).join('');
+    var qs = [['all', '매일', ALL_DAYS], ['wd', '평일', DAYS_WEEK], ['we', '주말', DAYS_WEEKEND]].map(function (q) {
+      return '<button type="button" class="vve-chip q' + (normDays(f.days) === q[2] ? ' on' : '') + '" data-vv="red-dq" data-q="' + q[0] + '">' + q[1] + '</button>';
+    }).join('');
+    var dchips = [1, 2, 3, 4, 5, 6, 0].map(function (w) {
+      return '<button type="button" class="vve-dchip' + (daysHas(f.days, w) ? ' on' : '') + (w === 0 ? ' sun' : (w === 6 ? ' sat' : '')) + '" data-vv="red-day" data-d="' + w + '" aria-pressed="' + (daysHas(f.days, w) ? 'true' : 'false') + '">' + WD[w] + '</button>';
+    }).join('');
+    return '<div class="vve-form" id="vveForm">'
+      + '<div class="vve-fttl">' + (f.mode === 'edit' ? '✏️ 루틴 고치기' : '➕ 새 루틴 추가') + '</div>'
+      + '<label class="vve-lab" for="vveTitle">루틴 이름</label>'
+      + '<input class="vve-inp" id="vveTitle" type="text" maxlength="30" autocomplete="off" placeholder="예: 저녁 스트레칭 10분" value="' + esc(f.title) + '">'
+      + '<div class="vve-frow">'
+      + '<div class="vve-fcol"><label class="vve-lab" for="vveStart">시작 시간</label>'
+      + '<input class="vve-inp" id="vveStart" type="time" value="' + esc(start) + '"></div>'
+      + '<div class="vve-fcol"><label class="vve-lab" for="vveDur">길이 (분)</label>'
+      + '<input class="vve-inp" id="vveDur" type="number" min="5" max="300" step="5" inputmode="numeric" value="' + dur + '">'
+      + '<div class="vve-hint" id="vveEndHint">→ ' + toHM(toMin(start) + dur) + '에 끝나요</div></div>'
+      + '</div>'
+      + '<div class="vve-lab">분류</div><div class="vve-chips" id="vveCat">' + cats + '</div>'
+      + '<div class="vve-lab">요일</div><div class="vve-chips" id="vveDaysQ">' + qs + '</div>'
+      + '<div class="vve-days" id="vveDays">' + dchips + '</div>'
+      + '<div class="vve-ferr" id="vveErr">' + esc(f.err || '') + '</div>'
+      + '<div class="vve-fbtns"><button type="button" class="vve-save" data-vv="red-save">저장</button>'
+      + '<button type="button" class="vve-cancel" data-vv="red-cancel">취소</button></div>'
+      + '</div>';
+  }
+  function editorHtml() {
+    var kid = ED.kid || curKid();
+    var list = ED.list || [];
+    var rows = list.length ? list.map(edItemHtml).join('')
+      : '<div class="vve-empty">루틴이 하나도 없어요 · <b>＋ 새 루틴 추가</b>로 만들어 보세요</div>';
+    var resetArea = ED.confirmReset
+      ? '<span class="vve-cfm">샘플 루틴으로 되돌릴까요? <button type="button" class="vve-yes" data-vv="red-reset-yes">복원</button><button type="button" class="vve-no" data-vv="red-reset-no">취소</button></span>'
+      : '<button type="button" class="vve-reset" data-vv="red-reset">↩️ 기본 루틴 복원</button>';
+    return '<div class="vve-bg" data-vv="redclose" aria-hidden="true"></div>'
+      + '<div class="vve-sheet" role="dialog" aria-modal="true" aria-label="루틴 편집">'
+      + '<div class="vve-grab" aria-hidden="true"></div>'
+      + '<div class="vve-head"><div class="vve-ttl"><b>✏️ 루틴 편집</b><small>' + kidLabel(kid) + ' · 비번 없이 바로 저장돼요</small></div>'
+      + '<button type="button" class="vve-x" data-vv="redclose" aria-label="닫기">✕</button></div>'
+      + '<div class="vve-body">'
+      + '<div class="vve-note">🧸 학원 일정은 <b>학원 스케줄 앱</b>에서 고쳐 주세요 · 여기서는 루틴만 추가·수정·삭제해요.</div>'
+      + edFormHtml()
+      + '<div class="vve-list">' + rows + '</div>'
+      + (ED.form ? '' : '<button type="button" class="vve-add" data-vv="red-add">＋ 새 루틴 추가</button>')
+      + '<div class="vve-foot">' + resetArea + '</div>'
+      + '</div></div>';
+  }
+  function renderEditor() {
+    if (!ED.open) return;
+    var el = edEl();
+    var prev = el.querySelector('.vve-body');
+    var st = prev ? prev.scrollTop : 0;
+    el.innerHTML = editorHtml();
+    var b = el.querySelector('.vve-body');
+    if (b) b.scrollTop = ED._top ? 0 : st;
+    ED._top = false;
+  }
+  function saveEdForm() {
+    var f = ED.form;
+    if (!f) return;
+    var title = String(f.title == null ? '' : f.title).replace(/\s+/g, ' ').trim().slice(0, 30);
+    var start = normStart(f.start);
+    var dur = Math.round(Number(f.dur));
+    var days = normDays(f.days);
+    var err = '';
+    if (!title) err = '루틴 이름을 적어 주세요';
+    else if (!start) err = '시작 시간을 HH:MM으로 맞춰 주세요 (예: 10:00)';
+    else if (!isFinite(dur) || dur < 5 || dur > 300) err = '길이는 5분~300분 사이로 적어 주세요';
+    else if (toMin(start) + dur > 22 * 60 + 30) err = '밤 10시 30분 전에 끝나야 일정 보드에 나와요';
+    else if (!days) err = '요일을 하나 이상 골라 주세요';
+    if (err) { f.err = err; renderEditor(); return; }
+    var isEdit = f.mode === 'edit' && f.id;
+    var it = { id: isEdit ? f.id : newRoutineId(), title: title, start: start, dur: dur, cat: validRoutineCat(f.cat), days: days };
+    var list = ED.list.slice();
+    if (isEdit) {
+      var found = -1;
+      for (var i = 0; i < list.length; i++) if (list[i].id === it.id) { found = i; break; }
+      if (found >= 0) list[found] = it; else list.push(it);
+    } else list.push(it);
+    ED.list = routineSort(list);
+    ED.form = null; ED.confirmDel = null; ED._top = true;
+    saveRoutines(ED.kid, ED.list);
+    renderEditor();
+    toast(isEdit ? '✏️ 루틴을 고쳤어요!' : '➕ 새 루틴을 추가했어요!');
+  }
+  function deleteRoutine(id) {
+    ED.list = ED.list.filter(function (it) { return it.id !== id; });
+    ED.confirmDel = null;
+    if (ED.form && ED.form.mode === 'edit' && ED.form.id === id) ED.form = null;
+    saveRoutines(ED.kid, ED.list);
+    renderEditor();
+    toast('🗑️ 루틴을 지웠어요');
+  }
+  function editorAction(a, el) {
+    if (a === 'redopen') { openEditor(); return; }
+    if (a === 'redclose') { closeEditor(); return; }
+    if (a === 'red-add') {
+      ED.form = { mode: 'add', id: null, title: '', start: '10:00', dur: 20, cat: 'life', days: DAYS_WEEK, err: '' };
+      ED.confirmDel = null; ED.confirmReset = false; ED._top = true; renderEditor(); return;
+    }
+    if (a === 'red-edit') {
+      var eid = el.getAttribute('data-id'), hit = null;
+      for (var i = 0; i < ED.list.length; i++) if (ED.list[i].id === eid) { hit = ED.list[i]; break; }
+      if (!hit) return;
+      ED.form = { mode: 'edit', id: hit.id, title: hit.title, start: hit.start, dur: hit.dur, cat: hit.cat, days: hit.days, err: '' };
+      ED.confirmDel = null; ED.confirmReset = false; ED._top = true; renderEditor(); return;
+    }
+    if (a === 'red-cat') {
+      if (ED.form) { ED.form.cat = validRoutineCat(el.getAttribute('data-c')); ED.form.err = ''; renderEditor(); }
+      return;
+    }
+    if (a === 'red-dq') {
+      if (ED.form) {
+        var q = el.getAttribute('data-q');
+        ED.form.days = q === 'all' ? ALL_DAYS : (q === 'we' ? DAYS_WEEKEND : DAYS_WEEK);
+        ED.form.err = ''; renderEditor();
+      }
+      return;
+    }
+    if (a === 'red-day') {
+      if (ED.form) {
+        var dw = el.getAttribute('data-d'), cur = normDays(ED.form.days);
+        if (cur.indexOf(dw) >= 0) cur = cur.replace(dw, ''); else cur = normDays(cur + dw);
+        ED.form.days = cur; ED.form.err = ''; renderEditor();
+      }
+      return;
+    }
+    if (a === 'red-save') { saveEdForm(); return; }
+    if (a === 'red-cancel') { ED.form = null; renderEditor(); return; }
+    if (a === 'red-del') { ED.confirmDel = el.getAttribute('data-id'); ED.confirmReset = false; renderEditor(); return; }
+    if (a === 'red-del-yes') { deleteRoutine(el.getAttribute('data-id')); return; }
+    if (a === 'red-del-no') { ED.confirmDel = null; renderEditor(); return; }
+    if (a === 'red-reset') { ED.confirmReset = true; ED.confirmDel = null; renderEditor(); return; }
+    if (a === 'red-reset-yes') {
+      ED.form = null; ED.confirmDel = null; ED.confirmReset = false; ED._top = true;
+      restoreDefaultRoutines(ED.kid);
+      ED.list = cloneRoutines(routineList(ED.kid));
+      renderEditor();
+      toast('↩️ 기본 루틴으로 되돌렸어요');
+      return;
+    }
+    if (a === 'red-reset-no') { ED.confirmReset = false; renderEditor(); return; }
+  }
+  function updateEndHint() {
+    var f = ED.form;
+    if (!f) return;
+    var h = document.getElementById('vveEndHint');
+    if (!h) return;
+    var s = normStart(f.start), d = Math.round(Number(f.dur));
+    h.textContent = (s && isFinite(d) && d > 0) ? ('→ ' + toHM(toMin(s) + d) + '에 끝나요') : '';
+  }
+  document.addEventListener('input', function (ev) {
+    if (!ED.open || !ED.form) return;
+    var t = ev.target;
+    if (!t || !t.id) return;
+    if (t.id === 'vveTitle') ED.form.title = t.value;
+    else if (t.id === 'vveStart') { ED.form.start = t.value; updateEndHint(); }
+    else if (t.id === 'vveDur') { ED.form.dur = t.value; updateEndHint(); }
+    else return;
+    if (ED.form.err) {
+      ED.form.err = '';
+      var e = document.getElementById('vveErr');
+      if (e) e.textContent = '';
+    }
   });
 
   window.VACA = {
@@ -1035,7 +1324,8 @@
       return {
         open: V.open, tab: V.tab, weeklyView: V.weeklyView, week: V.week, weekDow: V.weekDow,
         day: V.day, hideMove: V.hideMove, filter: V.filter, mealWeek: V.mealWeek, calMon: V.calMon,
-        kid: curKid(), sync: {
+        kid: curKid(), editing: ED.open, editKid: ED.kid, editCount: ED.list.length,
+        sync: {
           attached: SYNC.attached, acadOk: SYNC.acadOk, studyOk: SYNC.studyOk, readOk: SYNC.readOk
         }
       };

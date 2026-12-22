@@ -108,7 +108,6 @@
 .vv-seg{display:inline-flex;background:#F0F4FA;border-radius:999px;padding:3px;gap:2px}
 .vv-seg button{font-size:12px;font-weight:700;color:#7E8CA1;border-radius:999px;padding:6px 10px;
   white-space:nowrap;letter-spacing:-.3px}
-.vv-planseg button.on{background:#2B3A67;color:#fff;box-shadow:0 2px 6px rgba(43,58,103,.25)}
 .vv-viewseg button.on{background:#fff;color:#2F6BB8;box-shadow:0 2px 6px rgba(100,130,180,.18)}
 .vv-boardhead{display:flex;align-items:center;gap:8px;margin:2px 0 8px}
 .vv-weeklab{display:flex;align-items:baseline;gap:5px;min-width:0}
@@ -123,9 +122,8 @@
 .vv-movetog{margin-left:auto;font-size:11px;font-weight:700;color:#5C7EA8;background:#EEF5FD;
   border:1.5px solid #C9DDF5;border-radius:999px;padding:5px 9px;white-space:nowrap}
 .vv-movetog.on{background:#E8EFF7;color:#42566F;border-color:#BFD0E3}
-.vv-chips{display:flex;gap:5px;overflow-x:auto;padding:1px 1px 6px;margin-bottom:2px;
-  -ms-overflow-style:none;scrollbar-width:none}
-.vv-chips::-webkit-scrollbar{display:none}
+.vv-chips{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:5px;overflow:visible;
+  padding:2px 2px 6px;margin-bottom:2px;box-sizing:border-box}
 .vv-chip{flex:0 0 auto;font-size:11px;font-weight:700;padding:5px 9px;border-radius:999px;
   background:#fff;border:1.5px solid #E3EAF3;color:#7C8A9C;white-space:nowrap}
 .vv-chip.on{background:var(--bg);border-color:var(--bd);color:var(--fg)}
@@ -345,3 +343,89 @@
   .vv-gdate{flex-basis:74px}
   .vv-col{flex-basis:120px}
 }
+
+/* ---------- ✏️ 루틴 편집 버튼 (주간 일정·오늘 일정 · 비번 없음) ---------- */
+.vv-editbtn{display:inline-flex;align-items:center;gap:3px;font-size:12.5px;font-weight:800;color:#BC4E72;
+  background:#FDECF2;border:1.5px solid #F2BDCF;border-radius:999px;padding:7px 11px 8px;
+  white-space:nowrap;letter-spacing:-.3px;box-shadow:0 3px 8px rgba(196,72,111,.14);flex:0 0 auto}
+.vv-editbtn:active{transform:scale(.96)}
+.vv-editbtn.sm{font-size:11.5px;padding:6px 10px 7px}
+.vv-editrow{display:flex;align-items:center;gap:7px;margin:0 0 9px}
+.vv-editnote{flex:1;min-width:0;font-size:10.5px;color:#8B98AB;line-height:1.35;word-break:keep-all}
+
+/* ---------- ✏️ 루틴 편집 시트 ---------- */
+.vve-lv{position:fixed;inset:0;z-index:72;display:none}
+.vve-lv.on{display:block}
+.vve-bg{position:absolute;inset:0;background:rgba(40,52,84,.42);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.vve-sheet{position:absolute;left:0;right:0;bottom:0;max-width:470px;margin:0 auto;max-height:90vh;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,#FFF7FA 0px,#FDF9F2 130px);border-radius:24px 24px 0 0;
+  box-shadow:0 -12px 34px rgba(40,50,90,.24);padding:8px 0 0;animation:vveUp .2s ease-out}
+@keyframes vveUp{from{transform:translateY(22px);opacity:.4}to{transform:translateY(0);opacity:1}}
+.vve-grab{width:38px;height:4px;border-radius:999px;background:#E8D5DD;margin:0 auto 6px;flex:0 0 auto}
+.vve-head{display:flex;align-items:flex-start;gap:8px;padding:0 16px 8px;flex:0 0 auto}
+.vve-ttl{flex:1;min-width:0}
+.vve-ttl b{display:block;font-family:'Jua',sans-serif;font-size:19px;font-weight:400;color:#3B3450;letter-spacing:-.3px;line-height:1.2}
+.vve-ttl small{display:block;margin-top:2px;font-size:11px;color:#8B7F95}
+.vve-x{flex:0 0 32px;width:32px;height:32px;border-radius:50%;background:#fff;border:1.5px solid #EEDFE6;color:#8A7A86;font-size:14px;line-height:1;display:grid;place-items:center}
+.vve-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  padding:0 14px calc(18px + env(safe-area-inset-bottom))}
+.vve-note{font-size:11px;color:#6E7F96;background:#EAF4FC;border:1.5px solid #C9E0F4;border-radius:13px;
+  padding:8px 10px;line-height:1.45;margin-bottom:9px;word-break:keep-all}
+.vve-note b{color:#2C6E9C}
+.vve-list{display:flex;flex-direction:column;gap:6px}
+.vve-empty{padding:14px 8px;text-align:center;font-size:12px;color:#8E96A8;background:#fff;
+  border:1.5px dashed #DED6E4;border-radius:14px;line-height:1.5}
+.vve-lv .c-math{--fg:#2F6BB8;--bg:#E8F2FD;--bd:#B7D3F6}
+.vve-lv .c-read{--fg:#238B68;--bg:#E5F6EE;--bd:#A8DFC7}
+.vve-lv .c-eng{--fg:#BC4E72;--bg:#FDECF2;--bd:#F2BDCF}
+.vve-lv .c-life{--fg:#9A6B16;--bg:#FFF5DF;--bd:#F0D79E}
+.vve-lv .c-etc{--fg:#4E7486;--bg:#EAF4F8;--bd:#BDD7E2}
+.vve-item{display:flex;align-items:center;gap:7px;background:#fff;border:1.5px solid var(--bd,#E3EAF3);
+  border-radius:15px;padding:8px 9px 9px 10px;box-shadow:0 2px 7px rgba(110,130,170,.07)}
+.vve-imain{flex:1;min-width:0}
+.vve-itop{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.vve-itime{font-size:11px;font-weight:800;color:var(--fg,#5A6B82);font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.vve-icat{font-size:10px;font-weight:700;color:var(--fg,#5A6B82);background:var(--bg,#EEF3FA);border-radius:999px;padding:2px 6px 3px}
+.vve-ittl{margin-top:2px;font-size:13px;font-weight:700;color:#37445A;line-height:1.3;word-break:keep-all}
+.vve-idays{margin-top:2px;font-size:10.5px;color:#8B95A8}
+.vve-iacts{flex:0 0 auto;display:flex;align-items:center;gap:4px}
+.vve-act{font-size:11px;font-weight:700;color:#4E79B3;background:#EEF5FD;border:1.5px solid #C9DDF5;
+  border-radius:999px;padding:5px 8px;white-space:nowrap}
+.vve-act.del{color:#BC4E72;background:#FDECF2;border-color:#F2BDCF}
+.vve-act:active,.vve-add:active,.vve-save:active,.vve-cancel:active,.vve-yes:active,.vve-no:active,.vve-reset:active{opacity:.82}
+.vve-cfm{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:10.5px;font-weight:700;color:#9A6B66}
+.vve-yes{font-size:11px;font-weight:800;color:#fff;background:#E0698B;border-radius:999px;padding:5px 8px;white-space:nowrap}
+.vve-no{font-size:11px;font-weight:700;color:#7B8A9D;background:#F2F5F9;border:1.5px solid #DFE7F0;
+  border-radius:999px;padding:4px 8px;white-space:nowrap}
+.vve-add{width:100%;margin-top:8px;font-size:13px;font-weight:800;color:#2F6BB8;background:#fff;
+  border:1.5px dashed #A9CCF3;border-radius:14px;padding:10px 8px}
+.vve-form{margin-top:8px;background:#fff;border:1.5px solid #E7D6E8;border-radius:17px;padding:11px 11px 12px;
+  box-shadow:0 4px 14px rgba(120,100,150,.10)}
+.vve-fttl{font-size:13.5px;font-weight:800;color:#5A3D63;margin-bottom:2px}
+.vve-lab{display:block;font-size:11px;font-weight:800;color:#6E647C;margin:8px 0 4px}
+.vve-inp{width:100%;box-sizing:border-box;font-size:14px;font-weight:600;color:#33404F;
+  background:#FCFAFD;border:1.5px solid #E2D9E8;border-radius:11px;padding:9px 10px;line-height:1.2}
+.vve-inp:focus{outline:none;border-color:#C99AD9;background:#fff}
+.vve-frow{display:flex;gap:8px}
+.vve-fcol{flex:1;min-width:0}
+.vve-hint{margin-top:3px;font-size:10.5px;color:#8B7F95}
+.vve-chips{display:flex;flex-wrap:wrap;gap:5px}
+.vve-chip{font-size:11.5px;font-weight:700;padding:6px 9px;border-radius:999px;background:#fff;
+  border:1.5px solid #E3DCE9;color:#7C7488;white-space:nowrap}
+.vve-chip.on{background:var(--bg,#FDECF2);border-color:var(--bd,#F2BDCF);color:var(--fg,#BC4E72)}
+.vve-chip.q.on{background:#E9F3FD;border-color:#B7D3F6;color:#2F6BB8}
+.vve-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:5px}
+.vve-dchip{height:36px;border-radius:11px;border:1.5px solid #E3DCE9;background:#fff;font-size:12.5px;
+  font-weight:800;color:#8A8398}
+.vve-dchip.on{background:#4E9BE8;border-color:#4E9BE8;color:#fff;box-shadow:0 3px 8px rgba(78,155,232,.26)}
+.vve-dchip.sun.on{background:#E0698B;border-color:#E0698B;box-shadow:0 3px 8px rgba(224,105,139,.26)}
+.vve-ferr{margin-top:8px;font-size:11px;font-weight:700;color:#C4486F;line-height:1.35}
+.vve-ferr:not(:empty){background:#FDECF2;border:1.5px solid #F2BDCF;border-radius:10px;padding:6px 8px}
+.vve-fbtns{display:flex;gap:6px;margin-top:9px}
+.vve-save{flex:1;font-size:13.5px;font-weight:800;color:#fff;background:#E0698B;border-radius:999px;
+  padding:11px 8px;box-shadow:0 4px 11px rgba(224,105,139,.30)}
+.vve-cancel{flex:0 0 82px;font-size:13px;font-weight:700;color:#7B8A9D;background:#F2F5F9;
+  border:1.5px solid #DFE7F0;border-radius:999px;padding:10px 8px}
+.vve-foot{margin-top:10px;padding-top:9px;border-top:1.5px dashed #E9E1EE;display:flex;justify-content:center}
+.vve-reset{font-size:11.5px;font-weight:700;color:#8B7FA0;background:#F6F2FA;border:1.5px solid #E6DDF0;
+  border-radius:999px;padding:7px 12px}

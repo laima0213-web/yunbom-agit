@@ -1422,15 +1422,16 @@ document.addEventListener('keydown', function (ev) {
 });
 
 /* ---------- 🎄 겨울방학 디데이 배너 (12-21) — 오늘 날짜 기준 자동
-   · 방학식 2026-12-24(목) · 개학식 2027-01-28(목) · 종업식 2027-02-12(금)
+   · 방학식 2026-12-24(목) · 방학 기간 2026-12-25(금)~2027-01-27(수) 34일·평일 24일 · 개학식 2027-01-28(목) · 종업식 2027-02-12(금)
    · 순수 화면 표시만 — 저장·전송 없음 (agit/yunbom_agit_v1 건드리지 않음) */
 function renderWinterDday() {
   var el = $('#winterDday'); if (!el) return;
   function dnum(y, m, d) { return Math.round(Date.UTC(y, m - 1, d) / 86400000); }
   var START = dnum(2026, 12, 24), BACK = dnum(2027, 1, 28), END = dnum(2027, 2, 12);
-  var TOTAL = BACK - START, WEEKDAYS = 0, i;
-  for (i = 0; i < TOTAL; i++) {
-    var wd = new Date((START + i) * 86400000).getUTCDay();
+  var VSTART = dnum(2026, 12, 25), VEND = dnum(2027, 1, 27);   /* 방학은 12/25(금)부터 1/27(수)까지 */
+  var TOTAL = BACK - START, VTOTAL = VEND - VSTART + 1, WEEKDAYS = 0, i;
+  for (i = 0; i < VTOTAL; i++) {
+    var wd = new Date((VSTART + i) * 86400000).getUTCDay();
     if (wd >= 1 && wd <= 5) WEEKDAYS++;
   }
   var tn = new Date();
@@ -1466,7 +1467,7 @@ function renderWinterDday() {
   }).join('<i>·</i>');
   el.hidden = false;
   el.innerHTML = '<div class="wdb-in">'
-    + '<div class="wdb-period">방학기간: <b>2026.12.24(목)</b> - <b>2027.01.27(수)</b> · 방학 ' + TOTAL + '일 · 평일 ' + WEEKDAYS + '일</div>'
+    + '<div class="wdb-period">방학기간: <b>2026.12.25(금)</b> - <b>2027.01.27(수)</b> · 방학 ' + VTOTAL + '일 · 평일 ' + WEEKDAYS + '일</div>'
     + '<div class="wdb-main">'
     +   '<span class="wdb-ico" aria-hidden="true">' + icon + '</span>'
     +   '<div class="wdb-title">' + title + '</div>'
