@@ -1017,6 +1017,19 @@ async function checkPin() {
   S.mom = true;
   openMomMenu();
 }
+/* ⭐ 별(스티커) 개수 조정 행 — 엄마 메뉴 안에서만 쓴다 (잎 경로 k1|k2/stickers 숫자만 갱신) */
+function starEditRow(kidId, n) {
+  var kd = KIDS[kidId];
+  var nm = kd.name;
+  return '<div class="card" data-star-row="' + kidId + '" style="margin:6px 0;padding:8px 10px;display:flex;align-items:center;gap:6px">' +
+    '<img src="' + kd.av + '" alt="' + nm + '" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex:0 0 auto">' +
+    '<b style="font-size:13.5px;flex:0 0 auto;min-width:14px">' + nm + '</b>' +
+    '<button class="btn sm ghost" data-act="star-minus" data-kid="' + kidId + '" aria-label="' + nm + ' 별 1개 빼기" style="padding:6px 7px;font-size:12.5px;flex:0 0 auto">－1</button>' +
+    '<input class="ipt" id="starInput-' + kidId + '" data-star-input="' + kidId + '" type="number" min="0" step="1" inputmode="numeric" value="' + n + '" aria-label="' + nm + ' 별 개수" style="flex:1 1 0;min-width:0;width:0;padding:7px 4px;text-align:center;font-size:14px">' +
+    '<button class="btn sm ghost" data-act="star-plus" data-kid="' + kidId + '" aria-label="' + nm + ' 별 1개 더하기" style="padding:6px 7px;font-size:12.5px;flex:0 0 auto">＋1</button>' +
+    '<button class="btn sm pri" data-act="star-save" data-kid="' + kidId + '" style="padding:6px 9px;font-size:12.5px;flex:0 0 auto">저장</button>' +
+    '</div>';
+}
 function openMomMenu() {
   var list = couponList();
   var yun = kidOf('k1'), bom = kidOf('k2');
@@ -1024,10 +1037,13 @@ function openMomMenu() {
     '<h3>👩 엄마 메뉴</h3>' +
     '<p class="hint">소원 쿠폰을 만들고 · 고치고 · 지울 수 있어요</p>' +
     '<div class="card" style="margin:8px 0 4px;display:flex;gap:10px;align-items:center;font-size:12.5px">' +
-      '<img src="av-yun.jpg" style="width:30px;height:30px;border-radius:50%;object-fit:cover"><b>윤</b> ⭐' + yun.stickers + ' · ⚡Lv.' + loadInfo(yun).lv +
+      '<img src="av-yun.jpg" style="width:30px;height:30px;border-radius:50%;object-fit:cover"><b>윤</b> ⭐<span id="momStar-k1">' + yun.stickers + '</span> · ⚡Lv.' + loadInfo(yun).lv +
       '<span style="color:#DCD2C4">|</span>' +
-      '<img src="av-bom.jpg" style="width:30px;height:30px;border-radius:50%;object-fit:cover"><b>봄</b> ⭐' + bom.stickers + ' · ⚡Lv.' + loadInfo(bom).lv +
-    '</div>';
+      '<img src="av-bom.jpg" style="width:30px;height:30px;border-radius:50%;object-fit:cover"><b>봄</b> ⭐<span id="momStar-k2">' + bom.stickers + '</span> · ⚡Lv.' + loadInfo(bom).lv +
+    '</div>' +
+    '<div class="sec-title">⭐ 별(스티커) 개수 조정 <small>엄마만</small></div>' +
+    starEditRow('k1', yun.stickers) + starEditRow('k2', bom.stickers) +
+    '<p class="hint" style="font-size:11.5px;margin:8px 0 0">그 아이의 별(스티커) 개수만 바꿔요 · 용돈·퀴즈·사자성어 등 다른 기록은 그대로!</p>';
 
   html += '<label class="fl">새 쿠폰 이름</label>' +
     '<input class="ipt" id="cName" placeholder="예) 아이스크림 먹기">' +
@@ -1122,6 +1138,53 @@ function doHanjaReset(kidId) {
   if (window.HANJA && HANJA.refreshHome) HANJA.refreshHome();
   renderMap();
   toast(nm + ' 하루 한 어휘 기록을 초기화했어요');
+}
+/* ⭐ 별(스티커) 개수 바꾸기 — 그 아이의 k1|k2/stickers 잎만 숫자로 갱신한다 (다른 기록은 그대로) */
+function syncStarUI(kidId) {
+  var k = kidOf(kidId);
+  var n = k ? k.stickers : 0;
+  var st = $('#momStar-' + kidId);
+  if (st) st.textContent = n;
+  var inp = $('#starInput-' + kidId);
+  if (inp) inp.value = n;
+  var ms = $('#mapStar');
+  if (ms && S.who) ms.textContent = K().stickers;
+  if (S.who) renderMap();
+}
+function setKidStickers(kidId, n) {
+  if (!KIDS[kidId]) return false;
+  n = Math.floor(Number(n));
+  if (!isFinite(n) || n < 0) { toast('0 이상의 정수를 넣어 주세요'); return false; }
+  if (n === 0) n = 0;
+  var k = kidOf(kidId);
+  if (!k) return false;
+  var nm = KIDS[kidId].name;
+  if (k.stickers !== n) {
+    var upd = {};
+    upd[kidId + '/stickers'] = n;     /* 잎 경로만 — 다른 기록은 절대 건드리지 않는다 */
+    writeMany(upd);
+  }
+  syncStarUI(kidId);
+  toast(nm + '이 별 ' + n + '개로 바꿨어요!');
+  return true;
+}
+function stepStickers(kidId, delta) {
+  var k = kidOf(kidId);
+  if (!k) return;
+  var cur = Number(k.stickers) || 0;
+  var next = cur + delta;
+  if (next < 0) { toast('별은 0개보다 적어질 수 없어요'); syncStarUI(kidId); return; }
+  setKidStickers(kidId, next);
+}
+function saveStickerInput(kidId) {
+  var inp = $('#starInput-' + kidId);
+  var raw = inp ? String(inp.value == null ? '' : inp.value).trim() : '';
+  var n = Number(raw);
+  if (raw === '' || !isFinite(n) || Math.floor(n) !== n || n < 0) {
+    toast('0 이상의 정수를 넣어 주세요');
+    return;
+  }
+  setKidStickers(kidId, n);
 }
 function addCoupon() {
   var name = ($('#cName') && $('#cName').value || '').trim();
@@ -1390,6 +1453,9 @@ document.addEventListener('click', function (ev) {
     case 'mom-edit': openCouponEdit(el.getAttribute('data-id')); break;
     case 'mom-edit-save': saveCouponEdit(el.getAttribute('data-id')); break;
     case 'mom-back': openMomMenu(); break;
+    case 'star-minus': stepStickers(el.getAttribute('data-kid'), -1); break;
+    case 'star-plus': stepStickers(el.getAttribute('data-kid'), 1); break;
+    case 'star-save': saveStickerInput(el.getAttribute('data-kid')); break;
     case 'mom-ia-reset': askIdiomReset(el.getAttribute('data-kid')); break;
     case 'mom-ia-reset-yes': doIdiomReset(el.getAttribute('data-kid')); break;
     case 'mom-vc-reset': askVocaReset(el.getAttribute('data-kid')); break;
@@ -1417,6 +1483,11 @@ document.addEventListener('keydown', function (ev) {
     return;
   }
   if (ev.key !== 'Enter') return;
+  if (ev.target.getAttribute && ev.target.getAttribute('data-star-input')) {
+    ev.preventDefault();
+    saveStickerInput(ev.target.getAttribute('data-star-input'));
+    return;
+  }
   if (ev.target.id === 'pwInput') { var b = $('[data-act="unlock"]'); if (b) b.click(); }
   if (ev.target.id === 'pinInput') { var p = $('[data-act="pin-ok"]'); if (p) p.click(); }
 });
