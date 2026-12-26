@@ -158,6 +158,26 @@
   }
   function toHM(m) { return pad2(Math.floor(m / 60)) + ':' + pad2(m % 60); }
 
+  /* ⏰ 지금! 배지 — 오늘 날짜(dateStr === todayStr())의 현재 시각이 시작~끝 구간 안일 때만
+     · 끝 시간이 없는 항목은 시작 + 60분 기본 구간으로 본다
+     · study(윤봄 연동) 항목은 시간이 없어 대상에서 뺀다 */
+  function nowMin() { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+  function slotEndMin(it) {
+    var s = toMin(it.start), e = it.end ? toMin(it.end) : NaN;
+    if (!(e > s)) e = s + 60;
+    return e;
+  }
+  function isNowSlot(it, dateStr) {
+    if (!it || it.kind === 'study' || !it.start) return false;
+    if (dateStr !== todayStr()) return false;   /* 다른 날짜를 볼 때는 절대 뜨지 않는다 */
+    var n = nowMin();
+    return n >= toMin(it.start) && n < slotEndMin(it);
+  }
+  function nowKey() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
   /* ---------- 날짜 ---------- */
   function msOfYmd(s) {
     if (!s) return NaN;
@@ -1253,13 +1273,15 @@
 
   /* ---------- 행/카드 HTML ---------- */
   function rowHtml(it, dateStr) {
-    var cls = 'vv-rit c-' + it.cat + (it.done ? ' done' : '');
+    var now = isNowSlot(it, dateStr);
+    var cls = 'vv-rit c-' + it.cat + (it.done ? ' done' : '') + (now ? ' now' : '');
     var attrs = ' data-vv="toggle" data-date="' + esc(dateStr) + '" data-kind="' + it.kind + '" data-key="' + esc(it.key) + '"';
     if (it.kind === 'study') attrs += ' data-id="' + esc(it.id) + '" data-idx="' + it.idx + '"';
     var time = (it.kind === 'study') ? '오늘' : (it.start + '~' + it.end);
     var pill = (it.kind === 'study') ? (it.subject || '공부') : (CATS[it.cat] || CATS.etc).short;
     var title = esc(it.title);
     if (it.kind === 'study') title += '<span class="vv-tag">윤봄 연동</span>';
+    if (now) title += '<span class="vv-nowbadge">지금!</span>';
     return '<button class="' + cls + '" type="button"' + attrs + ' aria-pressed="' + (it.done ? 'true' : 'false') + '">'
       + '<span class="vv-chk">' + (it.done ? '✓' : '') + '</span>'
       + '<span class="vv-rtime">' + esc(time) + '</span>'
@@ -1267,12 +1289,13 @@
       + '<span class="vv-rtitle">' + title + '</span></button>';
   }
   function boardCardHtml(it, dateStr) {
-    var cls = 'vv-bc c-' + it.cat + (it.done ? ' done' : '');
+    var now = isNowSlot(it, dateStr);
+    var cls = 'vv-bc c-' + it.cat + (it.done ? ' done' : '') + (now ? ' now' : '');
     var attrs = ' data-vv="toggle" data-date="' + esc(dateStr) + '" data-kind="' + it.kind + '" data-key="' + esc(it.key) + '"';
     if (it.kind === 'study') attrs += ' data-id="' + esc(it.id) + '" data-idx="' + it.idx + '"';
     var t = (it.kind === 'study') ? '오늘' : it.start;
     return '<button class="' + cls + '" type="button"' + attrs + '>'
-      + '<span class="vv-btop"><span class="vv-btime">' + esc(t) + '</span><i class="vv-bchk">' + (it.done ? '✓' : '○') + '</i></span>'
+      + '<span class="vv-btop"><span class="vv-btime">' + esc(t) + '</span>' + (now ? '<span class="vv-bbadge">지금!</span>' : '') + '<i class="vv-bchk">' + (it.done ? '✓' : '○') + '</i></span>'
       + '<span class="vv-bttl">' + esc(it.title) + '</span></button>';
   }
   function filterChipsHtml() {
@@ -1680,6 +1703,23 @@
     if (ch2) ch2.scrollLeft = 0;   /* 필터 칩은 줄바꿈(flex-wrap)으로 보여 왼쪽이 잘리지 않게 항상 0 */
   }
 
+  /* ---------- ⏰ 지금! 배지 1분 자동 갱신 (방학 화면이 열려 있을 때만 · 타이머 중복 방지) ---------- */
+  var NOW_TIMER = null, NOW_KEY = '';
+  function nowTick(force) {
+    if (!V.open) return;
+    var k = nowKey();
+    if (!force && k === NOW_KEY) return;
+    NOW_KEY = k;
+    if (V.tab === 'today' || V.tab === 'weekly') render();
+  }
+  function startNowTimer() {
+    stopNowTimer();
+    NOW_KEY = nowKey();
+    NOW_TIMER = setInterval(function () { nowTick(false); }, 60000);
+  }
+  function stopNowTimer() { if (NOW_TIMER) { clearInterval(NOW_TIMER); NOW_TIMER = null; } }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) nowTick(false); });
+
   /* ---------- 열고 닫기 ---------- */
   function open() {
     if (V.open) return;
@@ -1701,6 +1741,7 @@
     if (!el) return;
     el.classList.add('on');
     render();
+    startNowTimer();
     el.scrollTop = 0;
     document.body.style.overflow = 'hidden';
     if (window.histPush) histPush('vacation');
@@ -1710,6 +1751,7 @@
     if (!V.open) return;
     if (ED.open) closeEditor();
     V.open = false;
+    stopNowTimer();
     var el = document.getElementById('vvView');
     if (el) el.classList.remove('on');
     document.body.style.overflow = '';
