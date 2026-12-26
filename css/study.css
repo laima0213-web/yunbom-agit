@@ -1,0 +1,129 @@
+/* ============================================================
+   📚 윤·봄 비밀 아지트 — 공부방 허브 + 메인 맵 5말풍선 + 하단 5탭 (2026-12-26 · agit-v72)
+   - app.css · wquiz.css · vacation.css · theme.css · speaking.css 뒤에 마지막으로 불러온다.
+   - ① 아지트 메인 맵: 말풍선 9개 → 5개 (글씨 15~25% 확대 · 겹침 0)
+        ① 🏠 윤봄패밀리 → 핑크 토끼(오른쪽 위)   ② 📚 공부방 → 왼쪽 끝 유리 방 노란 곰돌이
+        ③ 📺 배움방 → 갈색 곰(가운데 오른쪽 책상)   ④ 🎙️ 영어 스피킹 → 보라 곰(꼬리 위로)
+        ⑤ 🎁 소원쿠폰 → 소파 오리·강아지(꼬리 위로)
+   - ② 새 화면 #view-study: 유리 방 배경(../img/study-glass-room.webp) + 반투명 프로스트 글래스 카드 5장
+   - ③ 공부방 안 5개 코너의 ‹ 공부방 뒤로가기 칩
+   - ④ 하단 탭 5칸: 아지트 · 배움방 · 공부방 · 스피킹 · 쿠폰
+   - 색은 theme.css 의 아이별 토큰(--kid-*)만 쓴다 → 윤(민트 #1F8E73) / 봄(코랄피치 #D86544) 자동 전환
+   - 저장·DB 경로 없음 (화면만)
+   ============================================================ */
+
+/* ---------- ① 아지트 메인 맵 — 5개 말풍선 (글씨 15~25% 확대 · 패딩 넉넉하게) ---------- */
+.mapcard .bub{padding:8px 12px 9px;border-radius:15px}
+.mapcard .bub b{font-size:16px;line-height:1.16;letter-spacing:-.3px}
+.mapcard .bub i{font-size:12.5px;line-height:1.12;letter-spacing:-.2px}
+.mapcard .bub .tail{width:10px;height:10px;margin-left:-5px;bottom:-6.5px}
+
+/* 1) 🏠 윤봄패밀리 → 오른쪽 위 핑크 토끼 (꼬리 아래) */
+.mapcard .b-family{left:74%;top:12.5%;padding:9px 16px 10px;border-radius:18px}
+.mapcard .b-family b{font-size:19.5px;line-height:1.14}
+.mapcard .b-family i{font-size:14px;line-height:1.1}
+.mapcard .b-family .tail{width:12px;height:12px;margin-left:-6px;bottom:-7.5px;left:42%}
+
+/* 2) 📚 공부방 → 왼쪽 끝 유리 방 안 노란 곰돌이 (꼬리 아래) */
+.mapcard .b-study{left:24%;top:9.4%;--bc:#63A88E}
+.mapcard .b-study .tail{left:44%}
+
+/* 3) 📺 배움방 → 가운데 오른쪽 책상 갈색 곰 (꼬리 아래) */
+.mapcard .b-ebs{left:63%;top:39.5%;--bc:#5E9E86}
+.mapcard .b-ebs .tail{left:40%}
+
+/* 4) 🎙️ 영어 스피킹 → 가운데 왼쪽 책상 보라 곰 (꼬리 위로) */
+.mapcard .b-speak{left:44%;top:76.5%;--bc:#5E93DB}
+.mapcard .b-speak .tail{top:-6.5px;bottom:auto;left:62%;border-right:0;border-bottom:0;
+  border-left:2px solid var(--bc);border-top:2px solid var(--bc)}
+
+/* 5) 🎁 소원쿠폰 → 오른쪽 아래 소파 오리·강아지 (꼬리 위로) */
+.mapcard .b-coupon{left:76%;top:88%;--bc:#8E7BD1}
+.mapcard .b-coupon .tail{top:-6.5px;bottom:auto;left:50%;border-right:0;border-bottom:0;
+  border-left:2px solid var(--bc);border-top:2px solid var(--bc)}
+
+@media (max-width:360px){
+  .mapcard .bub{padding:7px 10px 8px;border-radius:14px}
+  .mapcard .bub b{font-size:14.5px}
+  .mapcard .bub i{font-size:11.5px}
+  .mapcard .b-family{padding:8px 12px 9px}
+  .mapcard .b-family b{font-size:17.5px}
+  .mapcard .b-family i{font-size:13px}
+}
+
+/* ---------- ② 📚 공부방 허브 화면 (#view-study) ---------- */
+.screen.study{--st-bg-rgb:253,249,242;position:relative;padding:0;min-height:100vh;overflow:hidden;background:var(--kid-bg,#FBF4EE)}
+html[data-kid="k1"] .screen.study{--st-bg-rgb:239,249,246}
+html[data-kid="k2"] .screen.study{--st-bg-rgb:255,243,238}
+
+/* 유리 방 배경 — 위~가운데에 시원하게 (가로 꽉 차게 · 아래는 아이별 배경색으로 부드럽게) */
+.st-bg{position:absolute;inset:0;background-color:var(--kid-bg,#FBF4EE);
+  background-image:url('../img/study-glass-room.webp');background-repeat:no-repeat;
+  background-position:center top;background-size:100% auto}
+.st-bg::before{content:'';position:absolute;left:0;right:0;top:0;height:140px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(var(--st-bg-rgb),.92) 0%,rgba(var(--st-bg-rgb),.58) 52%,rgba(var(--st-bg-rgb),0) 100%)}
+.st-bg::after{content:'';position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(var(--st-bg-rgb),0) 0,rgba(var(--st-bg-rgb),0) 340px,rgba(var(--st-bg-rgb),.5) 396px,rgba(var(--st-bg-rgb),.93) 456px,rgb(var(--st-bg-rgb)) 512px)}
+
+.st-wrap{position:relative;z-index:2;max-width:470px;margin:0 auto;padding:10px 14px calc(84px + env(safe-area-inset-bottom))}
+
+/* 상단: ‹ 아지트로 + 윤이 / 봄이 전환 칩 */
+.st-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.st-back{display:inline-flex;align-items:center;gap:3px;height:36px;padding:0 13px 0 10px;border-radius:999px;
+  background:var(--kid-surface,#FFFDF9);border:1.5px solid var(--kid-line-soft,#EFE4D6);box-shadow:var(--kid-shadow-sm);
+  font-size:14.5px;color:var(--kid-ink2,#8C6A56);white-space:nowrap}
+.st-back i{font-style:normal;font-size:19px;line-height:1;margin-top:-2px}
+.st-back:active{transform:scale(.97)}
+.st-who{display:inline-flex;align-items:center;gap:2px;background:var(--kid-chip,#F3EAE3);
+  border:1.5px solid var(--kid-line-soft,#EFE4D6);border-radius:999px;padding:3px}
+.st-wbt{height:32px;min-width:56px;padding:0 15px;border-radius:999px;font-size:14.5px;line-height:1;
+  color:var(--kid-ink3,#B39B88);transition:background .15s,color .15s}
+.st-wbt.on{background:var(--kid-accent,#1F8E73);color:#fff;box-shadow:0 2px 6px var(--kid-glow)}
+.st-wbt:active{transform:scale(.97)}
+
+/* 타이틀 */
+.st-head{margin-top:8px}
+.st-title{font-size:26px;line-height:1.15;letter-spacing:-.4px;color:var(--kid-ink,#1D4A40);font-weight:400}
+.st-sub{margin:3px 0 0 2px;font-size:12.5px;line-height:1.3;color:var(--kid-ink2,#476E63);letter-spacing:-.1px}
+
+/* 반투명 프로스트 글래스 카드 5장 — 유리 방 그림 아래쪽에서 살짝 떠 보이게 */
+.st-cards{display:flex;flex-direction:column;gap:8px;margin-top:322px}
+.st-card{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:11px 12px 11px 14px;
+  background:rgba(255,255,255,.88);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,.92);
+  box-shadow:0 6px 18px rgba(40,60,55,.08);
+  border-radius:18px;
+  text-align:left;transition:transform .12s ease}
+.st-card:active{transform:scale(.98);background:rgba(255,255,255,.95)}
+.st-ic{flex:0 0 26px;width:26px;text-align:center;font-size:22px;line-height:1}
+.st-t{flex:1;min-width:0;font-size:17.5px;font-weight:700;line-height:1.2;letter-spacing:-.3px;
+  color:var(--kid-ink,#33403C);white-space:nowrap}
+.st-pill{flex:0 0 auto;font-size:13px;font-weight:700;line-height:1.1;letter-spacing:-.2px;white-space:nowrap;
+  color:var(--kid-accent-d,#2E7F68);background:var(--kid-accent-l,#E6F4EC);
+  border:1px solid var(--kid-line-soft,#CFEDE4);border-radius:999px;padding:6px 10px}
+.st-go{flex:0 0 auto;margin-left:-3px;font-size:21px;line-height:1;font-weight:400;color:var(--kid-ink3,#A8A39B)}
+
+@media (max-width:360px){
+  .st-title{font-size:23px}
+  .st-cards{margin-top:286px;gap:7px}
+  .st-card{min-height:54px;padding:10px 10px 10px 12px;border-radius:17px}
+  .st-t{font-size:16px}
+  .st-pill{font-size:12px;padding:5px 9px}
+  .st-ic{font-size:20px;flex-basis:24px;width:24px}
+}
+
+/* ---------- ③ 공부방 안 5개 코너의 ‹ 공부방 뒤로가기 칩 ---------- */
+.corner-back{display:flex;margin:0 0 9px}
+.corner-back button{display:inline-flex;align-items:center;gap:3px;height:34px;padding:0 13px 0 10px;border-radius:999px;
+  background:var(--kid-surface,#FFFDF9);border:1.5px solid var(--kid-line-soft,#EFE4D6);box-shadow:var(--kid-shadow-sm);
+  font-size:13.5px;color:var(--kid-ink2,#8C6A56);white-space:nowrap}
+.corner-back button:active{transform:scale(.97)}
+
+/* ---------- ④ 하단 탭 5칸 — 같은 폭 · 시원하게 ---------- */
+.tabbar button{font-size:11px}
+.tabbar button .ti{font-size:20px}
+@media (max-width:360px){
+  .tabbar button{font-size:10px}
+  .tabbar button .ti{font-size:18px}
+}

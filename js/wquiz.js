@@ -123,7 +123,7 @@
     /* ⭐ 3개로 통일하면서 예전 쿠폰함(사용 -1) 카드는 홈에서 뗐다.
        k1/k2 wquiz.coupons 값은 지우지 않고 저장된 기록으로만 둔다. */
     box.innerHTML =
-      '<div class="wq-lbar"><button class="wq-bk" data-wq="tomap" aria-label="아지트로">←</button>' +
+      '<div class="wq-lbar"><button class="wq-bk" data-wq="tomap" aria-label="공부방으로">←</button>' +
         '<div><div class="wq-lt">📐 주말 수학 퀴즈</div><div class="wq-ls">' +
         (weekend ? '주말이에요 · 하루 ⭐ 3개!' : '평일은 연습 모드') + '</div></div>' +
       '</div>' +
@@ -428,7 +428,8 @@
     if (!el) return;
     var a = el.getAttribute('data-wq');
     if (a === 'tomap') {
-      if (window.go) go('map');
+      /* 📚 2026-12-26 agit-v72 — 주말 수학 퀴즈는 공부방 안으로 → 뒤로가기는 공부방 허브로 */
+      if (window.go) go('study');
     } else if (a === 'start') {
       openPlay(el.getAttribute('data-g'));
     } else if (a === 'tab') {

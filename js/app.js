@@ -354,7 +354,8 @@ function render() {
   syncTheme();
   $$('#tabbar button').forEach(function (b) {
     var v = b.getAttribute('data-view');
-    b.classList.toggle('on', v === S.view || (S.view === 'quizpick' && v === 'quiz'));
+    /* 📚 하단 탭 5칸(아지트·배움방·공부방·스피킹·쿠폰) — 공부방 탭은 허브와 그 안의 5개 코너에서 켜진다 */
+    b.classList.toggle('on', v === S.view || (v === 'study' && STUDY_SUBS.indexOf(S.view) >= 0));
   });
   if (!S.root || !S.who) return;
   renderMap();
@@ -368,6 +369,7 @@ function render() {
   if (S.view === 'wquiz') renderWquiz();
   if (S.view === 'ebs') renderEbs();
   if (S.view === 'speak') renderSpeak();
+  if (S.view === 'study') renderStudy();
   if (S.view === 'coupons') renderCoupons();
 }
 function renderIdiom() {
@@ -1364,7 +1366,11 @@ window.addEventListener('popstate', function () {
   if (LAYER.app) { closeApp(true); return; }
   if (LAYER.sheet) { closeSheet(true); return; }
   if (LAYER.gate) { hideGate(true); return; }
-  if (LAYER.view) { go('map', true); return; }
+  /* 📚 공부방 안 5개 코너에서 뒤로가기 → 공부방 허브로(층 하나 유지), 그 다음 뒤로가기 → 아지트(맵) */
+  if (LAYER.view) {
+    if (STUDY_SUBS.indexOf(S.view) >= 0) { go('study', true); histPush('view:study'); return; }
+    go('map', true); return;
+  }
 });
 
 /* ---------- 이벤트 ---------- */
@@ -1385,7 +1391,9 @@ document.addEventListener('click', function (ev) {
       syncTheme();   /* 아이 전환 즉시 화면 전체 테마 전환 */
       S.quiz.set = null; S.quiz.i = 0; S.quiz.right = 0; S.quiz.picked = -1; S.quiz.last = null;   /* 아이가 바뀌면 풀던 문제를 비운다(난이도 세트가 다르므로) */
       try { localStorage.setItem(WHO_KEY, S.who); } catch (e) { }
-      if (S.view === 'map') { renderMap(); } else { go('map'); }
+      if (S.view === 'map') { renderMap(); }
+      else if (S.view === 'study') { render(); }   /* 📚 공부방: 화면에 머문 채로 아이 테마·진행도만 바꾼다 */
+      else { go('map'); }
       toast(KIDS[wid].name + '이 아지트로 바꿨어요');
       break;
     }
@@ -1567,6 +1575,64 @@ function renderWinterDday() {
     + '<div class="wdb-sub">' + sub + '</div>'
     + '<div class="wdb-go"><span class="wdb-cue">✨ 슬기로운 방학 보기 ›</span></div>'
     + '</div>';
+}
+
+/* ---------- 📚 공부방 허브 (2026-12-26 · agit-v72) ---------- */
+/* 예전 메인 맵의 5개 말풍선(주말 수학 퀴즈·하루 한 어휘·사자성어·한국·세계·과학·영단어 탐험)이
+   공부방 하나로 모였다 — 각 코너 화면은 그대로이고 뒤로가기만 공부방으로 돌아온다.
+   진행도는 renderMap 과 똑같은 규칙으로 읽기만 한다 (저장 없음). */
+var STUDY_SUBS = ['wquiz', 'vocab', 'idiom', 'quizpick', 'voca', 'quiz'];
+function studyInfo() {
+  var k = K() || {}, tday = today();
+  var vocabDone = 0, vb = k.vocab || {};
+  Object.keys(vb).forEach(function (key) { if (/^n\d+$/.test(key) && vb[key]) vocabDone++; });
+  var vocabTotal = (window.HANJA_DATA || []).length || 30;
+  var idiomDays = 0, idm = (k.idiom && k.idiom.days) || {};
+  Object.keys(idm).forEach(function (d) { if (idm[d] && idm[d].learn) idiomDays++; });
+  var quizToday = 0, qlog = (k.quiz && k.quiz.log) || {};
+  Object.keys(qlog).forEach(function (key) { if (key.indexOf(tday + '|') === 0 && qlog[key]) quizToday++; });
+  var vstars = 0, vs = (k.voca && k.voca.stars) || {};
+  Object.keys(vs).forEach(function (x) { if (vs[x]) vstars++; });
+  return {
+    vocab: vocabDone + '/' + vocabTotal,
+    idiom: idiomDays + '/30일',
+    quiz: quizToday + '/3',
+    voca: nf(vstars) + '개 · 게임'
+  };
+}
+function renderStudy() {
+  var box = $('#studyBody');
+  if (!box || !S.root || !S.who) return;
+  var id = S.who, inf = studyInfo();
+  var cards = [
+    { v: 'wquiz', ic: '📐', t: '주말 수학 퀴즈', pill: '★ 3개' },
+    { v: 'vocab', ic: '📖', t: '하루 한 어휘', pill: inf.vocab },
+    { v: 'idiom', ic: '📜', t: '사자성어·속담', pill: inf.idiom },
+    { v: 'quizpick', ic: '🏛️', t: '한국·세계·과학', pill: inf.quiz },
+    { v: 'voca', ic: '🌿', t: '영단어 탐험', pill: inf.voca }
+  ];
+  box.innerHTML =
+    '<div class="st-bg" aria-hidden="true"></div>' +
+    '<div class="st-wrap">' +
+      '<div class="st-top">' +
+        '<button class="st-back" data-act="go" data-view="map" aria-label="아지트로"><i>‹</i> 아지트로</button>' +
+        '<div class="st-who" role="tablist" aria-label="아이 선택">' +
+          '<button class="st-wbt' + (id === 'k1' ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (id === 'k1') + '" data-act="who" data-who="k1">윤이</button>' +
+          '<button class="st-wbt' + (id === 'k2' ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (id === 'k2') + '" data-act="who" data-who="k2">봄이</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="st-head">' +
+        '<h1 class="st-title">📚 공부방</h1>' +
+        '<p class="st-sub">' + esc(KIDS[id].name) + '이의 공부 코너 5개 · 누르면 바로 열려요</p>' +
+      '</div>' +
+      '<div class="st-cards">' + cards.map(function (c) {
+        return '<button class="st-card" data-act="go" data-view="' + c.v + '">' +
+          '<span class="st-ic" aria-hidden="true">' + c.ic + '</span>' +
+          '<span class="st-t">' + esc(c.t) + '</span>' +
+          '<span class="st-pill">' + esc(c.pill) + '</span>' +
+          '<span class="st-go" aria-hidden="true">›</span></button>';
+      }).join('') + '</div>' +
+    '</div>';
 }
 
 /* ---------- 시작 ---------- */

@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="css/vacation.css?v=13">
 <link rel="stylesheet" href="css/theme.css?v=2"><!-- 🎨 윤(민트)·봄(코랄피치) 아이별 파스텔 테마 + 🎮 영단어 게임 모드 -->
 <link rel="stylesheet" href="css/speaking.css?v=1"><!-- 🎙️ 윤·봄 영어 스피킹 (아지트 전용 코너 · 10회 도장판) -->
+<link rel="stylesheet" href="css/study.css?v=1"><!-- 📚 공부방 허브(유리 방 · 반투명 카드 5장) + 아지트 5말풍선 + 5칸 하단 탭 -->
 </head>
 <body>
 <div id="app">
@@ -51,36 +52,23 @@
 
     <div class="mapcard">
       <img class="mapimg" src="agit-pink-office.webp" alt="핑크 오피스 아지트" draggable="false">
-      <button class="bub b-wquiz" data-act="go" data-view="wquiz">
-        <b>📐 주말 수학 퀴즈</b><i>4문제 맞추면 ⭐ 3개!</i><span class="tail"></span>
-      </button>
+      <!-- 5개 말풍선 (2026-12-26 · agit-v72) — 공부방이 왼쪽 끝 유리 방(노란 곰돌이)으로!
+           ① 윤봄패밀리→핑크 토끼 ② 공부방→유리 방 노란 곰 ③ 배움방→갈색 곰 ④ 영어 스피킹→보라 곰(꼬리 위) ⑤ 소원쿠폰→소파 오리·강아지(꼬리 위) -->
       <button class="bub b-family" data-act="family">
         <b>🏠 윤봄패밀리</b><i>포인트·집으로!</i><span class="tail"></span>
       </button>
-      <button class="bub b-word" data-act="go" data-view="vocab">
-        <b>📖 하루 한 어휘</b><i>무너뜨리다→붕괴!</i><span class="tail"></span>
+      <button class="bub b-study" data-act="go" data-view="study">
+        <b>📚 공부방</b><i>수학·어휘·퀴즈·영단어</i><span class="tail"></span>
       </button>
-      <button class="bub b-idiom" data-act="go" data-view="idiom">
-        <b>📜 사자성어·속담</b><i>1Day ★ 3개!</i><span class="tail"></span>
+      <button class="bub b-ebs" data-act="go" data-view="ebs">
+        <b>📺 배움방</b><i>EBS 무료 강좌!</i><span class="tail"></span>
       </button>
-      <button class="bub b-hist" data-act="go" data-view="quizpick">
-        <b>🏛️ 한국·세계·과학</b><i>탐험 퀴즈 3종!</i><span class="tail"></span>
-      </button>
-      <button class="bub b-eng" data-act="go" data-view="voca">
-        <b>🌿 영단어 탐험</b><i>800단어 도전!</i><span class="tail"></span>
-      </button>
-      <!-- 🎙️ 영어 스피킹 — 왼쪽 아래 빈 바닥(입구·화분 아래). 기존 8개 말풍선·캐릭터와 겹침 0 -->
       <button class="bub b-speak" data-act="go" data-view="speak">
         <b>🎙️ 영어 스피킹</b><i>10회 도장 도전!</i><span class="tail"></span>
       </button>
-      <div class="bub2wrap">
-        <button class="bub2 ebs" data-act="go" data-view="ebs">
-          <b>📺 배움방</b><i>EBS 무료 강좌!</i>
-        </button>
-        <button class="bub2 coupon" data-act="go" data-view="coupons">
-          <b>🎁 소원쿠폰</b><i>모은 ⭐ 교환!</i>
-        </button>
-      </div>
+      <button class="bub b-coupon" data-act="go" data-view="coupons">
+        <b>🎁 소원쿠폰</b><i>모은 ★ 교환!</i><span class="tail"></span>
+      </button>
     </div>
 
     <div class="mapfoot">
@@ -98,6 +86,7 @@
 
   <!-- ===== 🏛️ 한국·세계·과학 선택 ===== -->
   <section id="view-quizpick" class="screen qpick">
+    <div class="corner-back"><button data-act="go" data-view="study">‹ 공부방</button></div>
     <div class="qp-head">
       <h2>🏛️ 한국·세계·과학</h2>
       <p>탐험 퀴즈 3종 · 5문제 중 3개 이상 맞히면 ⭐ 1개!</p>
@@ -108,21 +97,25 @@
 
   <!-- ===== 퀴즈 ===== -->
   <section id="view-quiz" class="screen">
+    <div class="corner-back"><button data-act="go" data-view="study">‹ 공부방</button></div>
     <div id="quizBody"></div>
   </section>
 
   <!-- ===== 📚 사자성어·속담 30일 마스터 ===== -->
   <section id="view-idiom" class="screen idiom">
+    <div class="corner-back"><button data-act="go" data-view="study">‹ 공부방</button></div>
     <div id="idiomBody"></div>
   </section>
 
   <!-- ===== 📖 하루 한 어휘 ===== -->
   <section id="view-vocab" class="screen vocab">
+    <div class="corner-back"><button data-act="go" data-view="study">‹ 공부방</button></div>
     <div id="hjBody"></div>
   </section>
 
   <!-- ===== 🌿 영단어 탐험 ===== -->
   <section id="view-voca" class="screen voca">
+    <div class="corner-back"><button data-act="go" data-view="study">‹ 공부방</button></div>
     <div id="vocaBody"></div>
   </section>
 
@@ -141,6 +134,11 @@
     <div id="spkBody"></div>
   </section>
 
+  <!-- ===== 📚 공부방 허브 (2026-12-26) — 유리 방 배경 + 반투명 카드 5장 (수학 퀴즈·하루 한 어휘·사자성어·한국·세계·과학·영단어) ===== -->
+  <section id="view-study" class="screen study">
+    <div id="studyBody"></div>
+  </section>
+
   <!-- ===== 소원 쿠폰 ===== -->
   <section id="view-coupons" class="screen">
     <div id="couponBody"></div>
@@ -149,10 +147,8 @@
   <nav class="tabbar" id="tabbar">
     <button data-act="go" data-view="map"><span class="ti">🏠</span>아지트</button>
     <button data-act="go" data-view="ebs"><span class="ti">📺</span>배움방</button>
-    <button data-act="go" data-view="quiz"><span class="ti">🏛️</span>퀴즈</button>
-    <button data-act="go" data-view="idiom"><span class="ti">📚</span>사자성어</button>
-    <button data-act="go" data-view="vocab"><span class="ti">📖</span>어휘</button>
-    <button data-act="go" data-view="voca"><span class="ti">🌿</span>영단어</button>
+    <button data-act="go" data-view="study"><span class="ti">📚</span>공부방</button>
+    <button data-act="go" data-view="speak"><span class="ti">🎙️</span>스피킹</button>
     <button data-act="go" data-view="coupons"><span class="ti">🎟️</span>쿠폰</button>
   </nav>
 </div>
@@ -213,13 +209,13 @@
 <script src="js/voca.js?v=7"></script>
 <script src="js/vocab-game.js?v=1"></script><!-- 🎮 영단어 800 게임 모드 (기록은 vocabGame 잎 경로 + localStorage에만 저장) -->
 <script src="js/wquiz-data.js?v=30"></script>
-<script src="js/wquiz.js?v=33"></script>
+<script src="js/wquiz.js?v=34"></script>
 <script src="js/listening.js?v=2"></script><!-- 🎧 영어 듣기: 화면에서는 빼고 파일만 보존 -->
 <script src="js/ebs-data.js?v=2"></script><!-- 📺 배움방: EBS 무료 강좌 7종 + EBSMath 초3·초6 추천 실제 회차 데이터 -->
 <script src="js/ebs.js?v=3"></script>
 <script src="js/vacation.js?v=14"></script>
 <script src="js/speaking.js?v=1"></script><!-- 🎙️ 윤·봄 영어 스피킹 (englishSpeaking/{k1|k2} 읽기 전용) -->
-<script src="js/app.js?v=45"></script>
+<script src="js/app.js?v=46"></script>
 <script src="font-pref.js?v=1"></script>
 </body>
 </html>
