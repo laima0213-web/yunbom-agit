@@ -416,7 +416,8 @@ html[data-kid] :where(.wq2-rk,.wq2-rsm,.wq2-link){color:var(--kid-ink2)}
 html[data-kid] :where(.wq2-backrow){margin-top:8px}
 
 /* ============================================================
-   ✨ 슬기로운 겨울방학 (vv-*) — '지금!' 노란 배지·민트 테두리는 건드리지 않는다
+   ✨ 슬기로운 겨울방학 (vv-*) — '지금!' 노란 배지는 건드리지 않는다
+   (진행 중 민트 테두리·배경은 윤이(k1) 그대로, 봄이(k2)만 아래에서 코랄피치로 덮는다)
    ============================================================ */
 html[data-kid] :where(.vv-back){background:var(--kid-surface);border-color:var(--kid-line-soft);color:var(--kid-ink2);box-shadow:var(--kid-shadow-sm)}
 html[data-kid] :where(.vv-kids){background:var(--kid-chip);border-color:var(--kid-line-soft)}
@@ -457,6 +458,16 @@ html[data-kid] .vv-rit.done:not(.now) .vv-chk{background:var(--kid-accent);borde
 html[data-kid] :where(.vv-rtitle){color:var(--kid-ink)}
 html[data-kid] :where(.vv-rtime){color:var(--kid-ink2)}
 html[data-kid] :where(.vv-chk){border-color:var(--kid-border-strong)}
+/* ⏰ '지금!' 진행 중 강조 — 봄이(k2) 코랄피치 테두리·배경·체크 원 (노란 '지금!' 배지 색은 그대로) */
+html[data-kid="k2"] .vv-rit.now{border-color:#D86544;background:#FFF1EB;box-shadow:0 0 0 1.5px rgba(216,101,68,.28),0 2px 10px rgba(216,101,68,.14)}
+html[data-kid="k2"] .vv-rit.now .vv-chk{border-color:#D86544}
+html[data-kid="k2"] .vv-rit.done.now{background:#FBEAE3;border-color:#D86544}
+html[data-kid="k2"] .vv-rit.done.now .vv-rtitle{color:#BA4E30}
+html[data-kid="k2"] .vv-rit.done.now .vv-chk{background:#D86544;border-color:#D86544}
+html[data-kid="k2"] .vv-bc.now{border-color:#D86544;background:#FFF1EB;box-shadow:0 0 0 1.5px rgba(216,101,68,.28),0 2px 8px rgba(216,101,68,.14)}
+html[data-kid="k2"] .vv-bc.now .vv-bchk{color:#D86544}
+html[data-kid="k2"] .vv-bc.done.now .vv-bttl{color:#BA4E30}
+html[data-kid="k2"] .vv-bc.done.now .vv-bchk{color:#D86544}
 html[data-kid] :where(.vv-linked){background:var(--kid-accent-soft);border-color:var(--kid-line)}
 html[data-kid] :where(.vv-lhead b,.vv-lline b){color:var(--kid-accent-d)}
 html[data-kid] :where(.vv-lline){color:var(--kid-ink2)}
