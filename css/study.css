@@ -1,5 +1,7 @@
 /* ============================================================
-   📚 윤·봄 비밀 아지트 — 공부방 허브 + 메인 맵 5말풍선 + 하단 5탭 (2026-12-26 · agit-v72)
+   📚 윤·봄 비밀 아지트 — 공부방 허브 + 메인 맵 5말풍선 + 하단 5탭 (2026-12-26 · agit-v73)
+   - v73: 유리 방 배경에 열공 너구리 + 앞 책상 크림 곰·하얀 토끼(study-glass-room.webp?v=2) ·
+          짧은 폰(390×780·360×740)에서도 5번째 카드까지 한 화면 — 위쪽 여백·유리 방 노출 높이·카드 gap/min-height만 살짝 조임 (글씨 크기는 그대로)
    - app.css · wquiz.css · vacation.css · theme.css · speaking.css 뒤에 마지막으로 불러온다.
    - ① 아지트 메인 맵: 말풍선 9개 → 5개 (글씨 15~25% 확대 · 겹침 0)
         ① 🏠 윤봄패밀리 → 핑크 토끼(오른쪽 위)   ② 📚 공부방 → 왼쪽 끝 유리 방 노란 곰돌이
@@ -58,14 +60,14 @@ html[data-kid="k2"] .screen.study{--st-bg-rgb:255,243,238}
 
 /* 유리 방 배경 — 위~가운데에 시원하게 (가로 꽉 차게 · 아래는 아이별 배경색으로 부드럽게) */
 .st-bg{position:absolute;inset:0;background-color:var(--kid-bg,#FBF4EE);
-  background-image:url('../img/study-glass-room.webp');background-repeat:no-repeat;
+  background-image:url('../img/study-glass-room.webp?v=2');background-repeat:no-repeat;
   background-position:center top;background-size:100% auto}
 .st-bg::before{content:'';position:absolute;left:0;right:0;top:0;height:140px;pointer-events:none;
   background:linear-gradient(180deg,rgba(var(--st-bg-rgb),.92) 0%,rgba(var(--st-bg-rgb),.58) 52%,rgba(var(--st-bg-rgb),0) 100%)}
 .st-bg::after{content:'';position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;
-  background:linear-gradient(180deg,rgba(var(--st-bg-rgb),0) 0,rgba(var(--st-bg-rgb),0) 340px,rgba(var(--st-bg-rgb),.5) 396px,rgba(var(--st-bg-rgb),.93) 456px,rgb(var(--st-bg-rgb)) 512px)}
+  background:linear-gradient(180deg,rgba(var(--st-bg-rgb),0) 0,rgba(var(--st-bg-rgb),0) 380px,rgba(var(--st-bg-rgb),.5) 422px,rgba(var(--st-bg-rgb),.93) 462px,rgb(var(--st-bg-rgb)) 512px)}
 
-.st-wrap{position:relative;z-index:2;max-width:470px;margin:0 auto;padding:10px 14px calc(84px + env(safe-area-inset-bottom))}
+.st-wrap{position:relative;z-index:2;max-width:470px;margin:0 auto;padding:8px 14px calc(84px + env(safe-area-inset-bottom))}
 
 /* 상단: ‹ 아지트로 + 윤이 / 봄이 전환 칩 */
 .st-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -82,13 +84,13 @@ html[data-kid="k2"] .screen.study{--st-bg-rgb:255,243,238}
 .st-wbt:active{transform:scale(.97)}
 
 /* 타이틀 */
-.st-head{margin-top:8px}
+.st-head{margin-top:6px}
 .st-title{font-size:26px;line-height:1.15;letter-spacing:-.4px;color:var(--kid-ink,#1D4A40);font-weight:400}
 .st-sub{margin:3px 0 0 2px;font-size:12.5px;line-height:1.3;color:var(--kid-ink2,#476E63);letter-spacing:-.1px}
 
-/* 반투명 프로스트 글래스 카드 5장 — 유리 방 그림 아래쪽에서 살짝 떠 보이게 */
-.st-cards{display:flex;flex-direction:column;gap:8px;margin-top:322px}
-.st-card{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:11px 12px 11px 14px;
+/* 반투명 프로스트 글래스 카드 5장 — 유리 방 그림 아래쪽에서 살짝 떠 보이게 (v73: 짧은 폰에서도 5장이 탭바 위에 다 들어오게 살짝 조임) */
+.st-cards{display:flex;flex-direction:column;gap:6px;margin-top:283px}
+.st-card{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:11px 12px 11px 14px;
   background:rgba(255,255,255,.88);
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
   border:1px solid rgba(255,255,255,.92);
@@ -106,8 +108,8 @@ html[data-kid="k2"] .screen.study{--st-bg-rgb:255,243,238}
 
 @media (max-width:360px){
   .st-title{font-size:23px}
-  .st-cards{margin-top:286px;gap:7px}
-  .st-card{min-height:54px;padding:10px 10px 10px 12px;border-radius:17px}
+  .st-cards{margin-top:270px;gap:6px}
+  .st-card{min-height:52px;padding:10px 10px 10px 12px;border-radius:17px}
   .st-t{font-size:16px}
   .st-pill{font-size:12px;padding:5px 9px}
   .st-ic{font-size:20px;flex-basis:24px;width:24px}
