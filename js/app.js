@@ -130,7 +130,8 @@ function normKid(k) {
 function normRoot(r) {
   r = r || {};
   return { k1: normKid(r.k1), k2: normKid(r.k2), coupons: r.coupons || {}, wquizImgs: r.wquizImgs || {},
-    vacation: (r.vacation && typeof r.vacation === 'object') ? r.vacation : {} };   /* ✨ 슬기로운 겨울방학 — 새 잎 경로만 */
+    vacation: (r.vacation && typeof r.vacation === 'object') ? r.vacation : {},   /* ✨ 슬기로운 겨울방학 — 새 잎 경로만 */
+    vocabGame: (r.vocabGame && typeof r.vocabGame === 'object') ? r.vocabGame : {} };   /* 🎮 영단어 게임 기록 — 새 잎 경로만 (기존 학습·별 기록은 그대로) */
 }
 function K() { return S.root[S.who]; }
 function kidOf(id) { return S.root[id]; }
@@ -336,8 +337,20 @@ function go(view, noHist) {
   }
 }
 
+/* 🎨 아이별 파스텔 테마 — html[data-kid] 로 CSS 변수만 바꾼다 (윤 k1 민트 / 봄 k2 코랄피치) */
+function syncTheme() {
+  var w = (S && (S.who === 'k1' || S.who === 'k2')) ? S.who : '';
+  var root = document.documentElement;
+  if (w) {
+    if (root.getAttribute('data-kid') !== w) root.setAttribute('data-kid', w);
+  } else if (root.hasAttribute('data-kid')) {
+    root.removeAttribute('data-kid');
+  }
+}
+
 function render() {
   if (!S.booted) return;
+  syncTheme();
   $$('#tabbar button').forEach(function (b) {
     var v = b.getAttribute('data-view');
     b.classList.toggle('on', v === S.view || (S.view === 'quizpick' && v === 'quiz'));
@@ -1337,6 +1350,7 @@ window.addEventListener('popstate', function () {
   if (HIST.silent > 0) { HIST.silent--; return; }   /* 우리가 스스로 닫은 것 — 화면 정리는 이미 끝 */
   if (HIST.n > 0) HIST.n--;
   if (window.IDIOM && IDIOM.pop && IDIOM.pop()) return;   /* 📚 사자성어 학습 화면 한 칸 닫기 */
+  if (window.VG && VG.pop && VG.pop()) return;            /* 🎮 영단어 게임 화면 한 칸 닫기 */
   if (window.VOCA && VOCA.pop && VOCA.pop()) return;      /* 🌿 영단어 탐험 화면 한 칸 닫기 */
   if (window.HANJA && HANJA.pop && HANJA.pop()) return;   /* 📖 하루 한 어휘 화면 한 칸 닫기 */
   if (window.WQ && WQ.pop && WQ.pop()) return;            /* 📐 주말 수학 퀴즈 화면 한 칸 닫기 */
@@ -1363,6 +1377,7 @@ document.addEventListener('click', function (ev) {
       var wid = el.getAttribute('data-who');
       if (!KIDS[wid] || wid === S.who) break;
       S.who = wid;
+      syncTheme();   /* 아이 전환 즉시 화면 전체 테마 전환 */
       S.quiz.set = null; S.quiz.i = 0; S.quiz.right = 0; S.quiz.picked = -1; S.quiz.last = null;   /* 아이가 바뀌면 풀던 문제를 비운다(난이도 세트가 다르므로) */
       try { localStorage.setItem(WHO_KEY, S.who); } catch (e) { }
       if (S.view === 'map') { renderMap(); } else { go('map'); }
@@ -1555,6 +1570,7 @@ function boot() {
   S.who = null;
   try { S.who = localStorage.getItem(WHO_KEY) || null; } catch (e) { }
   if (S.who && !KIDS[S.who]) S.who = null;
+  syncTheme();   /* 저장된 아이가 있으면 첫 화면부터 그 아이 테마로 */
   S.root = loadCache() || normRoot({});
   S.booted = true;
   $('#backdrop').addEventListener('click', function () { closeSheet(); });
@@ -1585,6 +1601,9 @@ function boot() {
 
   setTimeout(maybeSeedCoupons, 1500);
 }
+
+/* ebs.js·vacation.js 처럼 화면마다 따로 아이를 전환하는 버튼도 클릭 직후 테마를 맞춘다 */
+document.addEventListener('click', function () { setTimeout(syncTheme, 0); });
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {

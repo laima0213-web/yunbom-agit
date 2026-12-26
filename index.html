@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="css/app.css?v=37">
 <link rel="stylesheet" href="css/wquiz.css?v=1">
 <link rel="stylesheet" href="css/vacation.css?v=13">
+<link rel="stylesheet" href="css/theme.css?v=1"><!-- 🎨 윤(민트)·봄(코랄피치) 아이별 파스텔 테마 + 🎮 영단어 게임 모드 -->
 </head>
 <body>
 <div id="app">
@@ -161,6 +162,11 @@
   <div id="vcLearn"></div>
 </div>
 
+<!-- ===== 🎮 영단어 800 게임 모드 (60초 타임어택 · 하트 3개 서바이벌 · 스피드 짝 맞추기 · 뒤로가기로 한 칸 닫기) ===== -->
+<div id="vgView" class="vg-lv">
+  <div id="vgLearn"></div>
+</div>
+
 <!-- ===== 📐 주말 수학 퀴즈 놀이 화면 (뒤로가기로 한 칸씩 닫기) ===== -->
 <div id="wqView" class="wq-lv">
   <div id="wqLearn"></div>
@@ -194,14 +200,15 @@
 <script src="js/hanja-data.js?v=26"></script>
 <script src="js/hanja.js?v=27"></script>
 <script src="js/voca-data.js?v=2"></script>
-<script src="js/voca.js?v=6"></script>
+<script src="js/voca.js?v=7"></script>
+<script src="js/vocab-game.js?v=1"></script><!-- 🎮 영단어 800 게임 모드 (기록은 vocabGame 잎 경로 + localStorage에만 저장) -->
 <script src="js/wquiz-data.js?v=30"></script>
 <script src="js/wquiz.js?v=33"></script>
 <script src="js/listening.js?v=2"></script><!-- 🎧 영어 듣기: 화면에서는 빼고 파일만 보존 -->
 <script src="js/ebs-data.js?v=2"></script><!-- 📺 배움방: EBS 무료 강좌 7종 + EBSMath 초3·초6 추천 실제 회차 데이터 -->
 <script src="js/ebs.js?v=3"></script>
 <script src="js/vacation.js?v=14"></script>
-<script src="js/app.js?v=43"></script>
+<script src="js/app.js?v=44"></script>
 <script src="font-pref.js?v=1"></script>
 </body>
 </html>

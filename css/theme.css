@@ -1,0 +1,598 @@
+/* ===== 🎨 윤(민트)·봄(코랄피치) 아이별 파스텔 테마 + 🎮 영단어 게임 모드 =====
+   - app.css · wquiz.css · vacation.css 뒤에 불러온다 (마지막에 로드).
+   - html[data-kid="k1"] = 윤이 민트 파스텔 / html[data-kid="k2"] = 봄이 코랄피치 파스텔.
+   - 색 전환은 모두 아래 CSS 변수로만 한다. 기존 기능·레이아웃·'지금!' 노란 배지는 건드리지 않는다.
+   - 영단어 게임 기록은 새 잎 경로 vocabGame/<k1|k2>/... + localStorage 에만 저장한다. */
+
+/* ---------- 기본(아이 선택 전) 토큰 ---------- */
+:root{
+  --kid-bg:#FDF9F2;
+  --kid-bg-grad:#F8F0E6;
+  --kid-sheet:#FDF9F2;
+  --kid-surface:#FFFDF9;
+  --kid-surface-2:#FBF5EC;
+  --kid-hero-1:#FFF9ED;
+  --kid-hero-2:#FDEFE0;
+  --kid-hero-ink:#5A4032;
+  --kid-line:#EFE4D6;
+  --kid-line-soft:#F3E9DC;
+  --kid-border-strong:#E4D4C2;
+  --kid-accent:#5E9E86;
+  --kid-accent-d:#3F7A65;
+  --kid-accent-l:#E6F4EC;
+  --kid-accent-soft:#F1FAF5;
+  --kid-chip:#F3EAE3;
+  --kid-tabbar:rgba(255,253,249,.96);
+  --kid-ink:#6B4B3A;
+  --kid-ink2:#8C6A56;
+  --kid-ink3:#B39B88;
+  --kid-shadow:0 8px 22px rgba(120,88,58,.10);
+  --kid-shadow-sm:0 3px 10px rgba(120,88,58,.08);
+  --kid-glow:rgba(120,88,58,.12);
+}
+
+/* ---------- 윤이 (k1) — 연한 민트 파스텔 ---------- */
+html[data-kid="k1"]{
+  --kid-bg:#EFF9F6;
+  --kid-bg-grad:#E1F4EE;
+  --kid-sheet:#F3FBF8;
+  --kid-surface:#FBFFFD;
+  --kid-surface-2:#F0FAF6;
+  --kid-hero-1:#F5FCFA;
+  --kid-hero-2:#D8F1E9;
+  --kid-hero-ink:#174A3C;
+  --kid-line:#A8DFD0;
+  --kid-line-soft:#CFEDE4;
+  --kid-border-strong:#8FD4C1;
+  --kid-accent:#1F8E73;
+  --kid-accent-d:#16745E;
+  --kid-accent-l:#D8F1E8;
+  --kid-accent-soft:#EBF8F4;
+  --kid-chip:#DEF3EC;
+  --kid-tabbar:rgba(243,251,248,.97);
+  --kid-ink:#1D4A40;
+  --kid-ink2:#476E63;
+  --kid-ink3:#7C9E93;
+  --kid-shadow:0 8px 22px rgba(31,142,115,.10);
+  --kid-shadow-sm:0 3px 10px rgba(31,142,115,.08);
+  --kid-glow:rgba(31,142,115,.16);
+
+  /* 기존 컴포넌트가 이미 변수로 쓰던 색들도 민트 계열로 맞춘다 */
+  --cream:#EFF9F6; --card:#FBFFFD;
+  --mint:#A8DFD0; --mint-d:#1F8E73; --mint-l:#D8F1E8;
+  --lav:#BFE6DB; --lav-d:#1B7D67; --lav-l:#E7F7F2;
+  --sky:#BFE4DD; --sky-d:#2A7D70; --sky-l:#E9F7F4;
+  --pink:#A8DFD0; --pink-d:#1F8E73; --pink-l:#E3F5EF;
+  --brown:#1D4A40; --brown-2:#476E63; --brown-3:#7C9E93;
+  --line:#C5E7DC;
+  --ok:#1F8E73; --no:#D0705F;
+  --shadow:0 10px 24px rgba(31,142,115,.10);
+  --shadow-s:0 4px 12px rgba(31,142,115,.09);
+}
+
+/* ---------- 봄이 (k2) — 연한 코랄·피치 파스텔 ---------- */
+html[data-kid="k2"]{
+  --kid-bg:#FFF3EE;
+  --kid-bg-grad:#FCE6DC;
+  --kid-sheet:#FFF8F4;
+  --kid-surface:#FFFCFA;
+  --kid-surface-2:#FFF4EE;
+  --kid-hero-1:#FFFAF7;
+  --kid-hero-2:#FBE2D6;
+  --kid-hero-ink:#5C2F21;
+  --kid-line:#F8C5B4;
+  --kid-line-soft:#FBDDD2;
+  --kid-border-strong:#F0A991;
+  --kid-accent:#D86544;
+  --kid-accent-d:#BA4E30;
+  --kid-accent-l:#FBE0D4;
+  --kid-accent-soft:#FDF0E9;
+  --kid-chip:#FBE2D8;
+  --kid-tabbar:rgba(255,248,244,.97);
+  --kid-ink:#5A3325;
+  --kid-ink2:#865F50;
+  --kid-ink3:#B18D7F;
+  --kid-shadow:0 8px 22px rgba(216,101,68,.10);
+  --kid-shadow-sm:0 3px 10px rgba(216,101,68,.08);
+  --kid-glow:rgba(216,101,68,.16);
+
+  --cream:#FFF3EE; --card:#FFFCFA;
+  --mint:#F8C5B4; --mint-d:#D86544; --mint-l:#FBE0D4;
+  --lav:#F5CDBB; --lav-d:#C05738; --lav-l:#FCEDE5;
+  --sky:#F3D2C3; --sky-d:#B36F58; --sky-l:#FDF1EB;
+  --pink:#F8C5B4; --pink-d:#BA4E30; --pink-l:#FCEAE2;
+  --brown:#5A3325; --brown-2:#865F50; --brown-3:#B18D7F;
+  --line:#F7D4C7;
+  --ok:#3F9D74; --no:#D0705F;
+  --shadow:0 10px 24px rgba(216,101,68,.10);
+  --shadow-s:0 4px 12px rgba(216,101,68,.09);
+}
+
+/* ============================================================
+   공통 — 배경 · 카드 · 헤더 · 버튼 · 탭바
+   ============================================================ */
+html[data-kid] :where(body){background:var(--kid-bg);color:var(--kid-ink)}
+html[data-kid] :where(#app){background:var(--kid-bg)}
+html[data-kid] :where(.screen){background:var(--kid-bg)}
+html[data-kid] .screen.map,
+html[data-kid] .screen.voca,
+html[data-kid] .screen.vocab,
+html[data-kid] .screen.ebs,
+html[data-kid] .screen.idiom,
+html[data-kid] .screen.wq,
+html[data-kid] .screen.qpick,
+html[data-kid] .screen.quiz,
+html[data-kid] .screen.money,
+html[data-kid] .screen.coupons,
+html[data-kid] .screen.dex,
+html[data-kid] .screen.listening{
+  background:linear-gradient(180deg,var(--kid-bg-grad) 0,var(--kid-bg) 260px);
+  min-height:100vh;
+}
+html[data-kid] :where(.gate,.sheet,.appview){background:var(--kid-sheet)}
+html[data-kid] :where(.vc-lv,.hj-lv,.ia-lv,.wq-lv,.vv-lv){background:linear-gradient(180deg,var(--kid-bg-grad) 0,var(--kid-bg) 230px)}
+html[data-kid] :where(.card){background:var(--kid-surface);border:1.5px solid var(--kid-line-soft)}
+html[data-kid] :where(.card){box-shadow:var(--kid-shadow)}
+html[data-kid] :where(.phead h2,.sec-title){color:var(--kid-ink)}
+html[data-kid] :where(.phead .sub,.sec-title small){color:var(--kid-ink2)}
+html[data-kid] :where(.empty,.maphint){color:var(--kid-ink3)}
+html[data-kid] :where(.btn.ghost){background:var(--kid-surface);color:var(--kid-ink2);border:1.5px solid var(--kid-line-soft)}
+html[data-kid] .btn.warn{background:#FDECEA;color:#B8574A}
+html[data-kid] :where(.sheet .grab){background:var(--kid-line)}
+html[data-kid] :where(input.ipt,select.ipt,textarea.ipt){background:var(--kid-surface);border-color:var(--kid-line-soft)}
+html[data-kid] :where(.seg){background:var(--kid-chip)}
+html[data-kid] :where(.seg button.on){background:#fff;color:var(--kid-accent-d)}
+html[data-kid] :where(.pillrow button){background:var(--kid-accent-soft);color:var(--kid-ink2)}
+html[data-kid] :where(.teaser){background:var(--kid-surface);border-color:var(--kid-line-soft)}
+html[data-kid] :where(.teaser .tn){color:var(--kid-ink)}
+html[data-kid] :where(.teaser .ts){color:var(--kid-accent-d)}
+html[data-kid] :where(.teaser .tc){color:var(--kid-ink3)}
+html[data-kid] :where(.teaser .tgo){background:var(--kid-accent);box-shadow:var(--kid-shadow-sm)}
+html[data-kid] :where(.warnbar){border:1.5px solid var(--kid-line-soft)}
+
+/* 탭바 */
+html[data-kid] :where(.tabbar){background:var(--kid-tabbar);border-top:1px solid var(--kid-line-soft);box-shadow:0 -6px 20px var(--kid-shadow)}
+html[data-kid] :where(.tabbar button){color:var(--kid-ink3)}
+html[data-kid] :where(.tabbar button.on){color:var(--kid-accent-d)}
+
+/* ============================================================
+   🏠 아지트(맵) · 겨울방학 배너
+   ============================================================ */
+html[data-kid] :where(.brand2){color:var(--kid-ink)}
+html[data-kid] :where(.whochips){background:var(--kid-chip)}
+html[data-kid] :where(.whochip){color:var(--kid-ink3)}
+html[data-kid] .whochip.on{background:#fff;color:var(--kid-accent-d);box-shadow:var(--kid-shadow-sm)}
+html[data-kid] .whochip.yun.on,html[data-kid] .whochip.bom.on{color:var(--kid-accent-d)}
+html[data-kid] :where(.chip,.iconbtn){background:var(--kid-surface);border:1.5px solid var(--kid-line-soft);color:var(--kid-ink)}
+html[data-kid] :where(.mapcard){border-color:var(--kid-line);box-shadow:var(--kid-shadow)}
+html[data-kid] :where(.bub,.bub2){background:var(--kid-surface)}
+html[data-kid] :where(.bub b,.bub2 b){color:var(--kid-ink)}
+html[data-kid] :where(.bub i,.bub2 i){color:var(--kid-ink2)}
+html[data-kid] :where(.sumcard){background:var(--kid-surface);border:1.5px solid var(--kid-line-soft)}
+html[data-kid] :where(.sumtop b){color:var(--kid-ink)}
+html[data-kid] :where(.sumtop span){color:var(--kid-ink3)}
+html[data-kid] :where(.sumgrid button){background:var(--kid-accent-soft);border:1px solid var(--kid-line-soft)}
+html[data-kid] .sumgrid button:active{background:var(--kid-accent-l)}
+html[data-kid] :where(.sumgrid .sn){color:var(--kid-ink3)}
+html[data-kid] :where(.sumgrid .sv){color:var(--kid-ink)}
+html[data-kid] :where(.sumcoupon){background:var(--kid-accent-soft);border-color:var(--kid-line);box-shadow:var(--kid-shadow-sm)}
+html[data-kid] :where(.sumcoupon .sc-t,.sumcoupon .sc-n){color:var(--kid-accent-d)}
+html[data-kid] :where(.sumcoupon .sc-b,.sumcoupon .sc-go){color:var(--kid-ink2)}
+html[data-kid] :where(.sumcoupon .sc-ic){box-shadow:var(--kid-shadow-sm)}
+html[data-kid] .sumgrid button.ebs-cell .sv{color:var(--kid-ink)}
+html[data-kid] :where(.wdb){background:linear-gradient(125deg,var(--kid-surface) 0,var(--kid-accent-soft) 55%,var(--kid-accent-l) 100%);border-color:var(--kid-line);box-shadow:var(--kid-shadow-sm)}
+html[data-kid] :where(.wdb-title){color:var(--kid-ink)}
+html[data-kid] :where(.wdb-sub,.wdb-period){color:var(--kid-ink2)}
+html[data-kid] :where(.wdb-period b,.wdb-sub b){color:var(--kid-accent-d)}
+html[data-kid] :where(.wdb-badge){background:linear-gradient(150deg,var(--kid-accent),var(--kid-accent-d));box-shadow:0 3px 9px var(--kid-glow)}
+html[data-kid] :where(.wdb-cue){background:var(--kid-accent);box-shadow:0 3px 8px var(--kid-glow)}
+
+/* ============================================================
+   🏛️ 퀴즈 · 한국·세계·과학 선택
+   ============================================================ */
+html[data-kid] :where(.qcard){background:var(--kid-surface);border:1.5px solid var(--kid-line-soft);box-shadow:var(--kid-shadow)}
+html[data-kid] :where(.subj){background:var(--kid-surface);border-color:var(--kid-line-soft)}
+html[data-kid] :where(.qtop .qn){background:var(--kid-chip);color:var(--kid-ink2)}
+html[data-kid] :where(.progress){background:var(--kid-chip)}
+html[data-kid] :where(.progress i){background:linear-gradient(90deg,var(--kid-border-strong),var(--kid-accent))}
+html[data-kid] :where(.opt){background:var(--kid-surface-2);border-color:var(--kid-line-soft)}
+html[data-kid] :where(.exp){background:var(--kid-accent-soft);color:var(--kid-ink2)}
+html[data-kid] :where(.exp b){color:var(--kid-accent-d)}
+html[data-kid] :where(.qp-head h2){color:var(--kid-ink)}
+html[data-kid] :where(.qp-head p,.qp-foot){color:var(--kid-ink2)}
+html[data-kid] :where(.qpcard){background:var(--kid-surface);border-color:var(--kid-line-soft);box-shadow:var(--kid-shadow-sm)}
+html[data-kid] :where(.qpcard .qn){color:var(--kid-ink)}
+html[data-kid] :where(.qpcard .qs){color:var(--kid-ink2)}
+html[data-kid] :where(.qpcard .qgo){color:var(--kid-ink3)}
+
+/* ============================================================
+   🎟️ 소원 쿠폰 · 용돈
+   ============================================================ */
+html[data-kid] :where(.stickerbig){background:linear-gradient(150deg,var(--kid-hero-1),var(--kid-hero-2));border:1.5px solid var(--kid-line)}
+html[data-kid] :where(.stickerbig .st,.stickerbig .sr){color:var(--kid-ink2)}
+html[data-kid] :where(.stickerbig .sv){color:var(--kid-ink)}
+html[data-kid] :where(.cp){background:var(--kid-surface)}
+html[data-kid] :where(.cp .cn){color:var(--kid-ink)}
+html[data-kid] :where(.cp .cc){color:var(--kid-ink2)}
+html[data-kid] :where(.cp .ce){background:var(--kid-accent-soft)}
+html[data-kid] .cp:before{background:var(--kid-bg)}
+html[data-kid] :where(.ticket){background:linear-gradient(150deg,var(--kid-surface),var(--kid-accent-soft));border-color:var(--kid-line)}
+html[data-kid] :where(.ticket .tn){color:var(--kid-ink)}
+html[data-kid] :where(.ticket .td){color:var(--kid-ink3)}
+html[data-kid] :where(.tx){background:var(--kid-surface)}
+html[data-kid] :where(.dayhead){color:var(--kid-ink2)}
+html[data-kid] :where(.balcard){background:linear-gradient(160deg,var(--kid-surface),var(--kid-accent-soft));border:1.5px solid var(--kid-line-soft)}
+
+/* ============================================================
+   🌿 영단어 탐험 (학습 탭 + 모드 전환 알약)
+   ============================================================ */
+.vc-modes{display:flex;gap:4px;background:var(--kid-chip);border:1.5px solid var(--kid-line-soft);border-radius:999px;padding:4px;margin:0 0 12px}
+.vc-modes button{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;border:1.5px solid transparent;border-radius:999px;padding:8px 4px 9px;font-size:13px;font-weight:700;line-height:1.1;color:var(--kid-ink2);white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s}
+.vc-modes button.on{background:var(--kid-surface);border-color:var(--kid-line);color:var(--kid-accent-d);box-shadow:var(--kid-shadow-sm)}
+.vc-modes button:active{transform:scale(.985)}
+.vc-modes .vc-mode-ic{font-size:14px;line-height:1}
+
+html[data-kid] :where(.vc-pill){background:var(--kid-surface);border-color:var(--kid-line-soft);color:var(--kid-accent-d);box-shadow:var(--kid-shadow-sm)}
+html[data-kid] :where(.vc-pill b){color:var(--kid-accent-d)}
+html[data-kid] :where(.vc-pill.star){color:#9A7420;background:#FFF8E4;border-color:#F6E3AF}
+html[data-kid] :where(.vc-pill.star b){color:#C08A11}
+html[data-kid] :where(.vc-snd){background:var(--kid-surface);border-color:var(--kid-line-soft);color:var(--kid-ink2);box-shadow:var(--kid-shadow-sm)}
+html[data-kid] .vc-snd.on{color:var(--kid-accent-d);background:var(--kid-accent-soft);border-color:var(--kid-line)}
+html[data-kid] :where(.vc-tracks button){background:var(--kid-surface);border-color:var(--kid-line-soft);color:var(--kid-ink2)}
+html[data-kid] .vc-tracks button.on{background:var(--kid-accent);border-color:var(--kid-accent);color:#fff;box-shadow:0 6px 16px var(--kid-glow)}
+html[data-kid] :where(.vc-hero){background:linear-gradient(135deg,var(--kid-hero-1) 0%,var(--kid-hero-2) 60%,var(--kid-hero-1) 100%);border-color:var(--kid-line);box-shadow:var(--kid-shadow)}
+html[data-kid] :where(.vc-kick){color:var(--kid-accent-d);background:var(--kid-surface)}
+html[data-kid] :where(.vc-hero h3){color:var(--kid-hero-ink)}
+html[data-kid] :where(.vc-b1){background:var(--kid-accent);box-shadow:0 7px 16px var(--kid-glow)}
+html[data-kid] :where(.vc-b2){background:var(--kid-surface);color:var(--kid-accent-d);border-color:var(--kid-line)}
+html[data-kid] :where(.vc-sec h4){color:var(--kid-ink)}
+html[data-kid] :where(.vc-sec span){color:var(--kid-ink3)}
+html[data-kid] :where(.vc-world){background:var(--kid-surface);border-color:var(--kid-line-soft);box-shadow:var(--kid-shadow-sm)}
+html[data-kid] .vc-world.cur{border-color:var(--kid-border-strong);background:linear-gradient(180deg,var(--kid-surface),var(--kid-accent-soft));box-shadow:var(--kid-shadow)}
+html[data-kid] :where(.vc-wtag){color:var(--kid-accent-d);background:var(--kid-accent-soft)}
+html[data-kid] :where(.vc-wh b){color:var(--kid-ink)}
+html[data-kid] :where(.vc-wn){color:var(--kid-ink3)}
+html[data-kid] :where(.vc-day){background:var(--kid-surface-2);border-color:var(--kid-line-soft)}
+html[data-kid] :where(.vc-dn){color:var(--kid-ink2)}
+html[data-kid] :where(.vc-ds){color:var(--kid-ink3)}
+html[data-kid] .vc-day.done{background:var(--kid-accent-l);border-color:var(--kid-line)}
+html[data-kid] .vc-day.done .vc-dn{color:var(--kid-accent-d)}
+html[data-kid] .vc-day.done .vc-ds{color:var(--kid-accent)}
+html[data-kid] .vc-day.now{background:var(--kid-accent);border-color:var(--kid-accent);box-shadow:0 5px 12px var(--kid-glow)}
+html[data-kid] :where(.vc-mini){background:var(--kid-surface);border-color:var(--kid-line-soft);box-shadow:var(--kid-shadow-sm)}
+html[data-kid] :where(.vc-mtag.mint){color:var(--kid-accent-d);background:var(--kid-accent-soft)}
+html[data-kid] :where(.vc-mtag.lav){color:var(--kid-accent-d);background:var(--kid-accent-l)}
+html[data-kid] :where(.vc-mini b){color:var(--kid-ink)}
+html[data-kid] :where(.vc-mini p){color:var(--kid-ink2)}
+html[data-kid] :where(.vc-mb){background:var(--kid-accent);box-shadow:0 4px 10px var(--kid-glow)}
+html[data-kid] :where(.vc-mb.gho){background:var(--kid-accent-soft);color:var(--kid-accent-d)}
+html[data-kid] :where(.vc-empty){color:var(--kid-ink3)}
+/* 학습 전체 화면 */
+html[data-kid] :where(.vc-bk){background:var(--kid-surface);color:var(--kid-accent-d);box-shadow:var(--kid-shadow-sm)}
+html[data-kid] :where(.vc-lt){color:var(--kid-ink)}
+html[data-kid] :where(.vc-lc){color:var(--kid-ink3)}
+html[data-kid] :where(.vc-face){background:var(--kid-surface);border-color:var(--kid-line-soft);box-shadow:var(--kid-shadow)}
+html[data-kid] :where(.vc-tag,.vc-back .vc-tag){color:var(--kid-accent-d);background:var(--kid-accent-soft)}
+html[data-kid] :where(.vc-word,.vc-mean){color:var(--kid-hero-ink)}
+html[data-kid] :where(.vc-pron,.vc-tapz,.vc-mlbl,.vc-exm){color:var(--kid-ink3)}
+html[data-kid] :where(.vc-say){background:var(--kid-accent-soft);color:var(--kid-accent-d)}
+html[data-kid] :where(.vc-ex){background:var(--kid-accent-soft);border-left-color:var(--kid-border-strong);color:var(--kid-ink2)}
+html[data-kid] :where(.vc-ex b){color:var(--kid-accent-d)}
+html[data-kid] :where(.vc-ctrl .ok){background:var(--kid-accent);box-shadow:0 8px 18px var(--kid-glow)}
+html[data-kid] :where(.vc-qprog){background:var(--kid-accent-l)}
+html[data-kid] :where(.vc-qprog i){background:linear-gradient(90deg,var(--kid-border-strong),var(--kid-accent))}
+html[data-kid] :where(.vc-qcard){background:var(--kid-surface);border-color:var(--kid-line-soft);box-shadow:var(--kid-shadow)}
+html[data-kid] :where(.vc-qtype){color:var(--kid-accent-d);background:var(--kid-accent-soft)}
+html[data-kid] :where(.vc-qword){color:var(--kid-hero-ink)}
+html[data-kid] :where(.vc-qword small){color:var(--kid-ink3)}
+html[data-kid] :where(.vc-qs){background:var(--kid-accent-soft);color:var(--kid-accent-d);border-color:var(--kid-line)}
+html[data-kid] :where(.vc-opt){background:var(--kid-surface-2);color:var(--kid-ink)}
+html[data-kid] .vc-opt:active{background:var(--kid-accent-l)}
+html[data-kid] :where(.vc-next){background:var(--kid-accent);box-shadow:0 8px 18px var(--kid-glow)}
+html[data-kid] :where(.vc-tolink,.vc-mfoot,.vc-mhead span){color:var(--kid-ink3)}
+html[data-kid] :where(.vc-result){background:var(--kid-surface);border-color:var(--kid-line-soft);box-shadow:var(--kid-shadow)}
+html[data-kid] :where(.vc-result h3){color:var(--kid-ink)}
+html[data-kid] :where(.vc-result .vc-rp){color:var(--kid-ink2)}
+html[data-kid] :where(.vc-result .vc-rp b){color:var(--kid-accent-d)}
+html[data-kid] :where(.vc-score){color:var(--kid-accent-d)}
+html[data-kid] :where(.vc-score small){color:var(--kid-ink3)}
+html[data-kid] :where(.vc-pbar){background:var(--kid-accent-l)}
+html[data-kid] :where(.vc-pbar i){background:linear-gradient(90deg,var(--kid-border-strong),var(--kid-accent-d))}
+html[data-kid] :where(.vc-rbtns .pri){background:var(--kid-accent);box-shadow:0 8px 18px var(--kid-glow)}
+html[data-kid] :where(.vc-rbtns .gho){background:var(--kid-accent-soft);color:var(--kid-accent-d)}
+html[data-kid] :where(.vc-mhead b){color:var(--kid-ink)}
+html[data-kid] :where(.vc-tile){background:var(--kid-surface);border-color:var(--kid-line-soft);color:var(--kid-ink)}
+html[data-kid] :where(.vc-nitem){background:var(--kid-surface)}
+html[data-kid] :where(.vc-nday){color:var(--kid-accent-d);background:var(--kid-accent-soft)}
+html[data-kid] :where(.vc-nword){color:var(--kid-ink)}
+html[data-kid] :where(.vc-npron,.vc-nmean){color:var(--kid-ink2)}
+html[data-kid] :where(.vc-nok){background:var(--kid-accent-soft);color:var(--kid-accent-d)}
+
+/* ============================================================
+   📚 사자성어·속담 30일
+   ============================================================ */
+html[data-kid] :where(.ia-head h2){color:var(--kid-ink)}
+html[data-kid] :where(.ia-head .ia-sub){color:var(--kid-ink2)}
+html[data-kid] :where(.ia-note){background:var(--kid-surface);color:var(--kid-accent-d);box-shadow:var(--kid-shadow-sm)}
+html[data-kid] .ia-prog{background:linear-gradient(135deg,var(--kid-accent-d) 0%,var(--kid-accent) 58%,var(--kid-border-strong) 100%);box-shadow:0 14px 30px var(--kid-glow)}
+html[data-kid] .ia-cum{background:linear-gradient(135deg,var(--kid-accent) 0%,var(--kid-accent-d) 100%);box-shadow:0 12px 26px var(--kid-glow)}
+html[data-kid] .ia-start{color:var(--kid-accent-d)}
+html[data-kid] .ia-cumgo{color:var(--kid-accent-d)}
+html[data-kid] :where(.ia-sec h3){color:var(--kid-ink)}
+html[data-kid] :where(.ia-sec span){color:var(--kid-ink3)}
+html[data-kid] :where(.ia-day){background:var(--kid-surface);border-color:var(--kid-line-soft);box-shadow:var(--kid-shadow-sm)}
+html[data-kid] :where(.ia-dnum){color:var(--kid-accent)}
+html[data-kid] :where(.ia-dname){color:var(--kid-ink)}
+html[data-kid] :where(.ia-dname i,.ia-dsub){color:var(--kid-ink3)}
+html[data-kid] .ia-day.done{border-color:var(--kid-border-strong);background:linear-gradient(180deg,var(--kid-surface),var(--kid-accent-soft))}
+html[data-kid] .ia-day.now{border-color:var(--kid-accent);background:linear-gradient(180deg,var(--kid-surface),var(--kid-accent-l));box-shadow:var(--kid-shadow)}
+html[data-kid] .ia-day.now .ia-dnum{color:var(--kid-accent-d)}
+html[data-kid] :where(.ia-tagz){color:var(--kid-accent-d);background:var(--kid-accent-soft)}
+html[data-kid] :where(.ia-dbadge){color:var(--kid-accent-d);background:var(--kid-accent-soft)}
+html[data-kid] :where(.ia-lbar .bk){background:var(--kid-surface);color:var(--kid-accent-d);box-shadow:var(--kid-shadow-sm)}
+html[data-kid] :where(.ia-ltitle){color:var(--kid-ink)}
+
+/* ============================================================
+   📖 하루 한 어휘
+   ============================================================ */
+html[data-kid] :where(.hj-head h2){color:var(--kid-ink)}
+html[data-kid] :where(.hj-sub){color:var(--kid-ink2)}
+html[data-kid] :where(.hj-score){background:var(--kid-surface);color:var(--kid-ink2);box-shadow:var(--kid-shadow-sm)}
+html[data-kid] :where(.hj-score b){color:var(--kid-accent-d)}
+html[data-kid] .hj-hero{background:linear-gradient(135deg,var(--kid-accent-d) 0%,var(--kid-accent) 55%,var(--kid-border-strong) 100%);box-shadow:0 14px 28px var(--kid-glow)}
+html[data-kid] .hj-start{color:var(--kid-accent-d)}
+html[data-kid] :where(.hj-sec h3){color:var(--kid-ink)}
+html[data-kid] :where(.hj-sec span){color:var(--kid-ink3)}
+html[data-kid] :where(.hj-tile){background:var(--kid-surface);border-color:var(--kid-line-soft);box-shadow:var(--kid-shadow-sm)}
+html[data-kid] :where(.hj-tno){color:var(--kid-accent)}
+html[data-kid] :where(.hj-tverb){color:var(--kid-ink);-webkit-text-stroke-color:var(--kid-ink);text-shadow:0 0 .4px var(--kid-ink)}
+html[data-kid] :where(.hj-twords){color:var(--kid-ink2)}
+html[data-kid] :where(.hj-tbadge){color:var(--kid-accent-d);background:var(--kid-accent-soft)}
+html[data-kid] .hj-tile.done{border-color:var(--kid-border-strong);background:linear-gradient(180deg,var(--kid-surface),var(--kid-accent-soft))}
+html[data-kid] .hj-tile.done .hj-tbadge{color:var(--kid-accent-d);background:var(--kid-accent-l)}
+html[data-kid] .hj-tile.done .hj-tno{color:var(--kid-accent)}
+html[data-kid] :where(.hj-bk){background:var(--kid-surface);color:var(--kid-accent-d);box-shadow:var(--kid-shadow-sm)}
+html[data-kid] :where(.hj-ltitle){color:var(--kid-ink)}
+html[data-kid] :where(.hj-lsub,.hj-quote,.hj-qready){color:var(--kid-ink3)}
+html[data-kid] :where(.hj-lcount){color:var(--kid-ink2)}
+html[data-kid] :where(.hj-steps){background:var(--kid-chip)}
+html[data-kid] .hj-steps button.on{background:linear-gradient(135deg,var(--kid-accent),var(--kid-border-strong));color:#fff;box-shadow:var(--kid-glow)}
+html[data-kid] :where(.hj-sum){background:var(--kid-surface);border-left-color:var(--kid-accent);color:var(--kid-ink2);box-shadow:var(--kid-shadow-sm)}
+html[data-kid] :where(.hj-w,.hj-pair,.hj-qcard,.hj-result){background:var(--kid-surface);box-shadow:var(--kid-shadow-sm)}
+html[data-kid] :where(.hj-wtop b,.hj-pt,.hj-qtext,.hj-result h3){color:var(--kid-ink)}
+html[data-kid] :where(.hj-opt){background:var(--kid-accent-soft);color:var(--kid-ink)}
+html[data-kid] :where(.hj-full){background:linear-gradient(135deg,var(--kid-accent),var(--kid-border-strong));box-shadow:0 8px 18px var(--kid-glow)}
+html[data-kid] .hj-rbtns button.pri{background:linear-gradient(135deg,var(--kid-accent),var(--kid-border-strong));box-shadow:0 8px 16px var(--kid-glow)}
+html[data-kid] :where(.hj-rbtns button){background:var(--kid-accent-soft);color:var(--kid-accent-d)}
+html[data-kid] .hj-rbtns button.pri{color:#fff}
+
+/* ============================================================
+   📺 배움방 (EBS)
+   ============================================================ */
+html[data-kid] :where(.eb-back){background:var(--kid-surface);border-color:var(--kid-line-soft);color:var(--kid-ink2);box-shadow:var(--kid-shadow-sm)}
+html[data-kid] :where(.eb-who){background:var(--kid-chip)}
+html[data-kid] .eb-wbt.yun,html[data-kid] .eb-wbt.bom{color:var(--kid-ink3)}
+html[data-kid] .eb-wbt.yun.on,html[data-kid] .eb-wbt.bom.on{background:var(--kid-accent);color:#fff;box-shadow:0 2px 6px var(--kid-glow)}
+html[data-kid] :where(.eb-titlerow h1){color:var(--kid-ink)}
+html[data-kid] :where(.eb-sub){color:var(--kid-ink2)}
+html[data-kid] :where(.eb-titletag,.eb-free){color:var(--kid-accent-d);background:var(--kid-accent-soft);border-color:var(--kid-line)}
+html[data-kid] :where(.eb-chip){background:var(--kid-surface);border-color:var(--kid-line-soft);box-shadow:var(--kid-shadow-sm)}
+html[data-kid] .eb-chip.on{background:var(--kid-accent-soft);border-color:var(--kid-accent);box-shadow:0 3px 9px var(--kid-glow)}
+html[data-kid] .eb-chip.on .eb-cn{color:var(--kid-accent-d)}
+html[data-kid] .eb-chip.on .eb-cc{color:var(--kid-accent)}
+html[data-kid] :where(.eb-chip .eb-cn,.eb-ctitle,.eb-pginfo b,.eb-row .eb-ttl){color:var(--kid-ink)}
+html[data-kid] :where(.eb-chip .eb-cc,.eb-metatxt,.eb-pginfo,.eb-foot){color:var(--kid-ink3)}
+html[data-kid] :where(.eb-card,.eb-row){background:var(--kid-surface);border-color:var(--kid-line-soft);box-shadow:var(--kid-shadow-sm)}
+html[data-kid] :where(.eb-prog .eb-bar){background:var(--kid-accent-l)}
+html[data-kid] .eb-prog .eb-bar i{background:var(--kid-accent)}
+html[data-kid] :where(.eb-ptxt b,.eb-ppct,.eb-foot b){color:var(--kid-accent-d)}
+html[data-kid] :where(.eb-row .eb-num){color:var(--kid-accent-d);background:var(--kid-accent-soft)}
+html[data-kid] .eb-row.done{background:var(--kid-accent-soft);border-color:var(--kid-line)}
+html[data-kid] .eb-row.done .eb-cb{background:var(--kid-accent);border-color:var(--kid-accent)}
+html[data-kid] .eb-row.done .eb-num{background:var(--kid-accent-l);color:var(--kid-accent-d)}
+html[data-kid] :where(.eb-row .eb-watch){color:var(--kid-accent-d);background:var(--kid-accent-soft);border-color:var(--kid-line)}
+html[data-kid] :where(.eb-link){color:var(--kid-accent-d);background:var(--kid-accent-soft);border-color:var(--kid-line)}
+html[data-kid] :where(.eb-pg){background:var(--kid-surface);border-color:var(--kid-line-soft);color:var(--kid-ink2)}
+html[data-kid] :where(.eb-pg.off){background:var(--kid-surface-2);border-color:var(--kid-line-soft);color:var(--kid-ink3)}
+
+/* ============================================================
+   📐 주말 수학 퀴즈
+   ============================================================ */
+html[data-kid] :where(.wq-bk,.wq2-bk){background:var(--kid-surface);color:var(--kid-accent-d);box-shadow:var(--kid-shadow-sm)}
+html[data-kid] :where(.wq-lt,.wq2-ttl,.wq-intro b){color:var(--kid-ink)}
+html[data-kid] :where(.wq-ls,.wq-lc,.wq-intro span,.wq-foot){color:var(--kid-ink2)}
+html[data-kid] :where(.wq-intro){background:var(--kid-surface);border:1.5px solid var(--kid-line-soft);box-shadow:var(--kid-shadow-sm)}
+html[data-kid] :where(.wq2-tabs){background:var(--kid-surface);border-color:var(--kid-line-soft);box-shadow:var(--kid-shadow-sm)}
+html[data-kid] :where(.wq2-tab){color:var(--kid-ink3)}
+html[data-kid] .wq2-tab.on{background:var(--kid-accent-l);color:var(--kid-accent-d);box-shadow:var(--kid-shadow-sm)}
+html[data-kid] :where(.wq2-chip){background:var(--kid-surface);border-color:var(--kid-line-soft);color:var(--kid-ink2)}
+html[data-kid] .wq2-chip.on{background:var(--kid-accent-l);border-color:var(--kid-border-strong);color:var(--kid-accent-d)}
+html[data-kid] :where(.wq2-card){background:var(--kid-surface);border-color:var(--kid-line);box-shadow:var(--kid-shadow)}
+html[data-kid] :where(.wq2-prompt){color:var(--kid-ink)}
+html[data-kid] :where(.wq2-opt){background:var(--kid-surface);border-color:var(--kid-line-soft);color:var(--kid-ink);box-shadow:0 4px 0 var(--kid-line-soft)}
+html[data-kid] :where(.wq2-next){background:var(--kid-accent);color:#fff;box-shadow:0 4px 0 var(--kid-accent-d)}
+html[data-kid] :where(.wq2-rs,.wq2-rbig){color:var(--kid-ink)}
+html[data-kid] :where(.wq2-rk,.wq2-rsm,.wq2-link){color:var(--kid-ink2)}
+html[data-kid] :where(.wq2-backrow){margin-top:8px}
+
+/* ============================================================
+   ✨ 슬기로운 겨울방학 (vv-*) — '지금!' 노란 배지·민트 테두리는 건드리지 않는다
+   ============================================================ */
+html[data-kid] :where(.vv-back){background:var(--kid-surface);border-color:var(--kid-line-soft);color:var(--kid-ink2);box-shadow:var(--kid-shadow-sm)}
+html[data-kid] :where(.vv-kids){background:var(--kid-chip);border-color:var(--kid-line-soft)}
+html[data-kid] :where(.vv-kid){color:var(--kid-ink3)}
+html[data-kid] .vv-kid.on{background:var(--kid-accent);color:#fff;box-shadow:0 2px 7px var(--kid-glow)}
+html[data-kid] .vv-hero{background:linear-gradient(155deg,var(--kid-accent-d) 0%,var(--kid-accent) 56%,var(--kid-border-strong) 100%);box-shadow:0 10px 24px var(--kid-glow)}
+html[data-kid] .vv-hero:after{background:var(--kid-accent-d);opacity:.30}
+html[data-kid] .vv-hbar i{background:rgba(255,255,255,.88)}
+html[data-kid] :where(.vv-tab){background:var(--kid-surface);border-color:var(--kid-line-soft);color:var(--kid-ink2);box-shadow:var(--kid-shadow-sm)}
+html[data-kid] .vv-tab.t-weekly.on,html[data-kid] .vv-tab.t-today.on,html[data-kid] .vv-tab.t-goals.on,html[data-kid] .vv-tab.t-outing.on,html[data-kid] .vv-tab.t-reading.on,html[data-kid] .vv-tab.t-cal.on{background:var(--kid-accent);border-color:var(--kid-accent);color:#fff;box-shadow:0 5px 13px var(--kid-glow)}
+html[data-kid] :where(.vv-card){background:var(--kid-surface);border-color:var(--kid-line-soft);box-shadow:var(--kid-shadow-sm)}
+html[data-kid] :where(.vv-cardttl b,.vv-weeklab b,.vv-ctltitle,.vv-daycenter b,.vv-daybar b,.vv-calttl b,.vv-gwbhead b,.vv-pinfo b,.vv-mmain,.vv-gwlab){color:var(--kid-ink)}
+html[data-kid] :where(.vv-cardsub,.vv-weeklab small,.vv-daysub,.vv-progline,.vv-gstat,.vv-calttl small,.vv-callegend,.vv-lline,.vv-lsub){color:var(--kid-ink2)}
+html[data-kid] :where(.vv-ctltitle){color:var(--kid-ink2)}
+html[data-kid] :where(.vv-seg){background:var(--kid-chip)}
+html[data-kid] :where(.vv-seg button){color:var(--kid-ink3)}
+html[data-kid] .vv-viewseg button.on{background:var(--kid-surface);color:var(--kid-accent-d);box-shadow:var(--kid-shadow-sm)}
+html[data-kid] :where(.vv-chip){background:var(--kid-surface);border-color:var(--kid-line-soft);color:var(--kid-ink2)}
+html[data-kid] :where(.vv-col){background:var(--kid-surface-2);border-color:var(--kid-line-soft)}
+html[data-kid] .vv-col.today{border-color:var(--kid-accent);background:var(--kid-accent-soft);box-shadow:var(--kid-shadow-sm)}
+html[data-kid] .vv-col.today .vv-colhead b{color:var(--kid-accent-d)}
+html[data-kid] :where(.vv-colhead b){color:var(--kid-ink)}
+html[data-kid] :where(.vv-colhead small,.vv-colhead em){color:var(--kid-ink3)}
+html[data-kid] :where(.vv-dowtab){background:var(--kid-surface);border-color:var(--kid-line-soft)}
+html[data-kid] .vv-dowtab.on{background:var(--kid-accent);border-color:var(--kid-accent);box-shadow:0 4px 10px var(--kid-glow)}
+html[data-kid] .vv-dowtab.today:not(.on){border-color:var(--kid-accent);background:var(--kid-accent-soft)}
+html[data-kid] :where(.vv-navbtn){background:var(--kid-surface-2);border-color:var(--kid-line-soft);color:var(--kid-accent-d)}
+html[data-kid] :where(.vv-daybar b,.vv-daycenter b){color:var(--kid-ink)}
+html[data-kid] :where(.vv-todaypill){background:var(--kid-accent)}
+html[data-kid] :where(.vv-todaybtn){color:var(--kid-accent-d);background:var(--kid-accent-soft);border-color:var(--kid-line)}
+html[data-kid] :where(.vv-progline b){color:var(--kid-accent-d)}
+html[data-kid] :where(.vv-bar){background:var(--kid-accent-l)}
+html[data-kid] .vv-bar i{background:var(--kid-accent)}
+html[data-kid] :where(.vv-rit){background:var(--kid-surface)}
+html[data-kid] .vv-rit.done:not(.now){background:var(--kid-accent-soft);border-color:var(--kid-border-strong)}
+html[data-kid] .vv-rit.done:not(.now) .vv-rtitle{color:var(--kid-accent-d)}
+html[data-kid] .vv-rit.done:not(.now) .vv-chk{background:var(--kid-accent);border-color:var(--kid-accent)}
+html[data-kid] :where(.vv-rtitle){color:var(--kid-ink)}
+html[data-kid] :where(.vv-rtime){color:var(--kid-ink2)}
+html[data-kid] :where(.vv-chk){border-color:var(--kid-border-strong)}
+html[data-kid] :where(.vv-linked){background:var(--kid-accent-soft);border-color:var(--kid-line)}
+html[data-kid] :where(.vv-lhead b,.vv-lline b){color:var(--kid-accent-d)}
+html[data-kid] :where(.vv-lline){color:var(--kid-ink2)}
+html[data-kid] :where(.vv-refbtn){background:var(--kid-accent);box-shadow:0 3px 8px var(--kid-glow)}
+html[data-kid] :where(.vv-goalwb){background:var(--kid-surface-2);border-color:var(--kid-line-soft)}
+html[data-kid] :where(.vv-gwbhead b){color:var(--kid-accent-d)}
+html[data-kid] :where(.vv-goalrow){background:var(--kid-surface);border-color:var(--kid-line-soft)}
+html[data-kid] :where(.vv-goalrow.all){border-color:var(--kid-border-strong);background:var(--kid-accent-soft)}
+html[data-kid] .vv-goalrow.all .vv-gstat{color:var(--kid-accent-d)}
+html[data-kid] .vv-goalrow.all .vv-gdot{background:var(--kid-accent)}
+html[data-kid] .vv-goalrow.some{border-color:var(--kid-line);background:var(--kid-accent-soft)}
+html[data-kid] .vv-goalrow.some .vv-gstat{color:var(--kid-accent-d)}
+html[data-kid] .vv-goalrow.some .vv-gdot{background:var(--kid-border-strong)}
+html[data-kid] :where(.vv-place){background:var(--kid-surface);border-color:var(--kid-line-soft)}
+html[data-kid] .vv-place.done{background:var(--kid-accent-soft);border-color:var(--kid-border-strong)}
+html[data-kid] .vv-place.done .vv-pchk{background:var(--kid-accent);border-color:var(--kid-accent)}
+html[data-kid] :where(.vv-pinfo small){color:var(--kid-ink3)}
+html[data-kid] :where(.vv-plink){color:var(--kid-accent-d);background:var(--kid-accent-soft);border-color:var(--kid-line)}
+
+/* ============================================================
+   🎮 영단어 게임 모드 (vg-*)
+   ============================================================ */
+.vg-home{padding-bottom:4px}
+.vg-hero{position:relative;overflow:hidden;border-radius:24px;padding:16px 14px 14px;background:linear-gradient(135deg,var(--kid-hero-1) 0%,var(--kid-hero-2) 100%);border:1.5px solid var(--kid-line);box-shadow:var(--kid-shadow);margin-bottom:12px}
+.vg-hero-ttl{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:6px;font-family:'Jua',sans-serif;font-size:21px;line-height:1.15;color:var(--kid-hero-ink);letter-spacing:-.3px}
+.vg-hero-ico{font-size:22px;line-height:1}
+.vg-hero-sub{position:relative;z-index:1;margin-top:3px;text-align:center;font-size:12px;color:var(--kid-ink2);line-height:1.4}
+.vg-hero-sub b{color:var(--kid-accent-d);font-weight:700}
+.vg-hero-deco{position:absolute;inset:0;pointer-events:none}
+.vg-hero-deco i{position:absolute;font-style:normal;color:var(--kid-accent);opacity:.22;font-size:16px;line-height:1}
+.vg-hero-deco i:nth-child(1){left:16px;top:14px}
+.vg-hero-deco i:nth-child(2){right:22px;top:18px;font-size:12px}
+.vg-hero-deco i:nth-child(3){right:56px;bottom:12px;font-size:11px}
+.vg-hero-deco i:nth-child(4){left:44px;bottom:16px;font-size:10px}
+.vg-stats{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+.vg-stat{background:var(--kid-surface);border:1px solid var(--kid-line-soft);border-radius:14px;padding:8px 3px 7px;text-align:center;min-width:0;box-shadow:var(--kid-shadow-sm)}
+.vg-stat span{display:block;font-size:9.5px;line-height:1.15;color:var(--kid-ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.3px}
+.vg-stat b{display:block;margin-top:2px;font-family:'Jua',sans-serif;font-weight:400;font-size:15.5px;line-height:1.15;color:var(--kid-accent-d);white-space:nowrap}
+.vg-rangehd{display:flex;align-items:baseline;gap:6px;margin:0 2px 6px}
+.vg-rangehd b{font-family:'Jua',sans-serif;font-weight:400;font-size:14.5px;color:var(--kid-ink)}
+.vg-rangehd span{margin-left:auto;font-size:10.5px;color:var(--kid-ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vg-ranges{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px 4px;max-width:calc(100% + 4px);-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.vg-ranges::-webkit-scrollbar{display:none}
+.vg-rchip{flex:0 0 auto;font-size:11.5px;font-weight:700;line-height:1.1;color:var(--kid-ink2);background:var(--kid-surface);border:1.5px solid var(--kid-line-soft);border-radius:999px;padding:8px 11px 8px;white-space:nowrap;box-shadow:var(--kid-shadow-sm);transition:.12s}
+.vg-rchip.on{background:var(--kid-accent);border-color:var(--kid-accent);color:#fff;box-shadow:0 4px 10px var(--kid-glow)}
+.vg-rchip:active{transform:scale(.97)}
+.vg-games{display:flex;flex-direction:column;gap:9px;margin-top:2px}
+.vg-game{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--kid-surface);border:1.5px solid var(--kid-line-soft);border-radius:20px;padding:11px 11px 11px 12px;box-shadow:var(--kid-shadow-sm);transition:transform .12s ease}
+.vg-game:active{transform:scale(.985)}
+.vg-game.g-time{border-color:var(--kid-line)}
+.vg-gico{flex:0 0 46px;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:23px;line-height:1;background:var(--kid-accent-soft);border:1px solid var(--kid-line-soft)}
+.vg-game.g-time .vg-gico{background:var(--kid-accent-l)}
+.vg-game.g-surv .vg-gico{background:#FDECEE;border-color:#F8D3D8}
+.vg-game.g-match .vg-gico{background:var(--kid-accent-soft)}
+.vg-gtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.vg-gtx b{font-family:'Jua',sans-serif;font-weight:400;font-size:16px;line-height:1.2;color:var(--kid-ink);letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vg-gtx small{font-size:11px;line-height:1.3;color:var(--kid-ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vg-play{flex:0 0 34px;width:34px;height:34px;border-radius:12px;background:var(--kid-accent);color:#fff;font-size:13px;line-height:1;display:grid;place-items:center;box-shadow:0 4px 10px var(--kid-glow)}
+
+/* 전체 화면 게임 */
+.vg-lv{position:fixed;inset:0;z-index:58;display:none;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:linear-gradient(180deg,var(--kid-bg-grad) 0,var(--kid-bg) 230px)}
+.vg-lv.on{display:block}
+.vg-lv > #vgLearn{max-width:470px;margin:0 auto;padding:14px 14px calc(26px + env(safe-area-inset-bottom));min-height:100vh}
+.vg-top{display:flex;align-items:center;gap:8px;margin-bottom:11px}
+.vg-bk{flex:0 0 36px;width:36px;height:36px;border-radius:50%;background:var(--kid-surface);border:1.5px solid var(--kid-line-soft);box-shadow:var(--kid-shadow-sm);font-size:16px;color:var(--kid-accent-d);display:grid;place-items:center}
+.vg-bk:active{transform:scale(.94)}
+.vg-ttl{flex:1;min-width:0;line-height:1.2}
+.vg-ttl b{display:block;font-family:'Jua',sans-serif;font-weight:400;font-size:16.5px;color:var(--kid-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px}
+.vg-ttl small{display:block;font-size:10.5px;color:var(--kid-ink3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vg-badge{flex:0 0 auto;font-size:11px;font-weight:700;color:var(--kid-accent-d);background:var(--kid-accent-soft);border:1px solid var(--kid-line);border-radius:999px;padding:5px 9px;white-space:nowrap}
+.vg-ready{background:var(--kid-surface);border:1.5px solid var(--kid-line-soft);border-radius:26px;padding:24px 18px 20px;text-align:center;box-shadow:var(--kid-shadow)}
+.vg-ready-em{font-size:52px;line-height:1}
+.vg-ready h2{font-family:'Jua',sans-serif;font-weight:400;font-size:23px;color:var(--kid-ink);margin:8px 0 5px;letter-spacing:-.3px}
+.vg-ready p{margin:0 0 3px;font-size:13px;line-height:1.55;color:var(--kid-ink2);word-break:keep-all}
+.vg-heartdemo{font-size:26px;letter-spacing:4px;margin:10px 0 2px;line-height:1}
+.vg-tip{margin:14px 0 0;padding:10px 12px;border-radius:14px;background:var(--kid-accent-soft);border:1px solid var(--kid-line-soft);font-size:11.5px;line-height:1.5;color:var(--kid-ink2);word-break:keep-all}
+.vg-startbtn{display:block;width:100%;margin-top:16px;border-radius:16px;padding:14px 10px 15px;background:var(--kid-accent);color:#fff;font-family:'Jua',sans-serif;font-size:17px;line-height:1;letter-spacing:-.2px;box-shadow:0 6px 16px var(--kid-glow)}
+.vg-startbtn:active{transform:translateY(2px);box-shadow:0 3px 9px var(--kid-glow)}
+.vg-hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.vg-hudpill{display:flex;align-items:center;justify-content:center;gap:4px;background:var(--kid-surface);border:1.5px solid var(--kid-line-soft);border-radius:14px;padding:8px 4px 7px;min-width:0;box-shadow:var(--kid-shadow-sm);white-space:nowrap}
+.vg-hudpill span{font-size:10px;color:var(--kid-ink2);line-height:1.1}
+.vg-hudpill b{font-family:'Jua',sans-serif;font-weight:400;font-size:15px;color:var(--kid-ink);line-height:1.1}
+.vg-hudpill.time b{color:var(--kid-accent-d);font-size:16.5px}
+.vg-hudpill.time small{font-size:10px;color:var(--kid-accent)}
+.vg-hudpill.combo.hot{background:var(--kid-accent-l);border-color:var(--kid-line)}
+.vg-hudpill.combo.hot b{color:var(--kid-accent-d)}
+.vg-timebar{height:8px;border-radius:999px;background:var(--kid-accent-l);overflow:hidden;margin:0 2px 11px}
+.vg-timebar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--kid-border-strong),var(--kid-accent));transition:width .1s linear}
+.vg-qcard{background:var(--kid-surface);border:1.5px solid var(--kid-line-soft);border-radius:24px;padding:16px 14px 15px;box-shadow:var(--kid-shadow)}
+.vg-qtype{display:inline-block;font-size:10.5px;font-weight:700;color:var(--kid-accent-d);background:var(--kid-accent-soft);border-radius:999px;padding:4px 10px}
+.vg-qword{font-family:'Jua',sans-serif;font-size:31px;line-height:1.25;color:var(--kid-hero-ink);text-align:center;margin:9px 0 3px;word-break:break-word;letter-spacing:-.2px}
+.vg-qword small{display:block;font-family:'Jua',sans-serif;font-size:12.5px;color:var(--kid-ink3);letter-spacing:.04em;margin-top:3px;font-weight:400}
+.vg-say{display:block;margin:6px auto 0;background:var(--kid-accent-soft);color:var(--kid-accent-d);border:1.3px solid var(--kid-line);border-radius:999px;padding:7px 13px;font-size:11.5px;font-weight:700}
+.vg-opts{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+.vg-opt{text-align:left;background:var(--kid-surface-2);border:2px solid transparent;border-radius:15px;padding:13px 13px;font-size:14.5px;font-weight:700;line-height:1.35;color:var(--kid-ink);word-break:keep-all;transition:background .14s,border-color .14s}
+.vg-opt:active{background:var(--kid-accent-l)}
+.vg-opt.ok{background:#E6F4EC;border-color:#7FCFAB;color:#17654A}
+.vg-opt.no{background:#FBECEA;border-color:#EFB4AA;color:#AC5346}
+.vg-fb{margin-top:11px;border-radius:15px;padding:10px 12px;font-size:12.5px;line-height:1.5;word-break:keep-all}
+.vg-fb.ok{background:#E6F4EC;color:#1B6E52}
+.vg-fb.no{background:#FBECEA;color:#AC5346}
+.vg-fb b{font-size:13px}
+.vg-foot{margin-top:11px;text-align:center;font-size:11px;color:var(--kid-ink3);line-height:1.5}
+.vg-mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.vg-card{background:var(--kid-surface);border:1.8px solid var(--kid-line-soft);border-radius:16px;padding:13px 7px;min-height:58px;font-size:13.5px;line-height:1.25;font-weight:700;color:var(--kid-ink);display:grid;place-items:center;text-align:center;word-break:break-word;box-shadow:var(--kid-shadow-sm);transition:background .12s,border-color .12s,transform .12s}
+.vg-card.ko{background:var(--kid-accent-soft);border-color:var(--kid-line)}
+.vg-card:active{transform:scale(.97)}
+.vg-card.sel{background:var(--kid-accent-l);border-color:var(--kid-accent);color:var(--kid-accent-d);box-shadow:0 0 0 2px var(--kid-line)}
+.vg-card.done{opacity:.34;background:var(--kid-accent-soft);border-style:dashed;pointer-events:none}
+.vg-card.bad{background:#FBECEA;border-color:#EFB4AA;color:#AC5346;animation:vgshake .3s}
+@keyframes vgshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.vg-result{background:var(--kid-surface);border:1.5px solid var(--kid-line-soft);border-radius:26px;padding:22px 16px 18px;text-align:center;box-shadow:var(--kid-shadow)}
+.vg-rem{font-size:50px;line-height:1}
+.vg-result h3{font-family:'Jua',sans-serif;font-weight:400;font-size:21px;margin:8px 0 3px;color:var(--kid-ink);word-break:keep-all}
+.vg-score{font-family:'Jua',sans-serif;font-size:42px;line-height:1.1;color:var(--kid-accent-d);margin:2px 0 6px}
+.vg-score small{font-size:17px;color:var(--kid-ink3);margin-left:2px}
+.vg-newrec{display:inline-block;font-size:12.5px;font-weight:700;color:var(--kid-accent-d);background:var(--kid-accent-l);border:1.3px solid var(--kid-line);border-radius:999px;padding:5px 11px;margin:2px 2px 0}
+.vg-bestline{font-size:11.5px;color:var(--kid-ink2);line-height:1.5;margin-top:4px}
+.vg-bestline b{color:var(--kid-accent-d);font-weight:700}
+.vg-rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:13px}
+.vg-rcell{background:var(--kid-accent-soft);border:1px solid var(--kid-line-soft);border-radius:14px;padding:8px 3px 7px;min-width:0}
+.vg-rcell span{display:block;font-size:9.5px;color:var(--kid-ink2);line-height:1.15;white-space:nowrap}
+.vg-rcell b{display:block;margin-top:2px;font-family:'Jua',sans-serif;font-weight:400;font-size:15px;color:var(--kid-accent-d);line-height:1.15;white-space:nowrap}
+.vg-xpline{margin-top:10px;font-size:11.5px;color:var(--kid-ink2)}
+.vg-xpline b{color:var(--kid-accent-d);font-weight:700}
+.vg-rbtns{display:flex;gap:7px;margin-top:15px}
+.vg-rbtns button{flex:1;border-radius:15px;padding:13px 6px;font-family:'Jua',sans-serif;font-size:13.5px;line-height:1.1;letter-spacing:-.2px}
+.vg-rbtn{background:var(--kid-accent-soft);border:1.3px solid var(--kid-line-soft);color:var(--kid-accent-d)}
+.vg-rbtn.pri{background:var(--kid-accent);border-color:var(--kid-accent);color:#fff;box-shadow:0 6px 14px var(--kid-glow)}
+.vg-rbtns button:active{transform:scale(.98)}
+
+@media (max-width:360px){
+  .vg-hero-ttl{font-size:19px}
+  .vg-stat span{font-size:9px}
+  .vg-stat b{font-size:14px}
+  .vg-gtx b{font-size:15px}
+  .vg-card{font-size:12.5px;min-height:54px;padding:11px 5px}
+  .vg-qword{font-size:27px}
+}

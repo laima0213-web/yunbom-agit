@@ -177,7 +177,7 @@
 
   /* ---------- 상태 ---------- */
   var VS = {
-    track: null, mode: 'home',
+    track: null, mode: 'home', tab: 'learn',   /* tab: 'learn'(기본 학습) | 'game'(🎮 게임 모드) */
     day: 0, ci: 0, flip: false,
     q: null, qi: 0, pick: -1, res: null,
     m: null, noteOn: false, timer: null,
@@ -207,8 +207,11 @@
     var whoChanged = !!w && w !== VS.whoSeen;    /* 로그인한 아이가 바뀜 */
     VS.viewOn = on;
     if (w) VS.whoSeen = w;
+    /* 🎮 게임 화면이 열린 채 영단어 화면을 벗어나거나 아이가 바뀌면 게임 화면을 닫는다 */
+    if (window.VG && VG.isOpen && VG.isOpen() && (!on || whoChanged)) VG.close(true);
     if (opened || whoChanged) {
       VS.track = whoTrack();
+      if (whoChanged) VS.tab = 'learn';          /* 아이가 바뀌면 기본 학습 탭부터 (게임 모드는 그대로 존재) */
       if (VS.open) { closeToHome(true); return; }
       if (on) renderHome();
       return;
@@ -274,6 +277,18 @@
       '<span class="vc-pill star">★ <b>' + star + '</b> / ' + totalW + '</span>' +
       '<button class="vc-snd' + (SND ? ' on' : '') + '" data-vc="snd">♫ ' + (SND ? '효과음 켜짐' : '효과음 꺼짐') + '</button>' +
       '</div>';
+
+    /* 학습 | 🎮 게임 모드 전환 알약 (기본 = 학습 · 기존 학습 화면은 그대로 보존) */
+    html += '<div class="vc-modes" role="tablist" aria-label="영단어 모드">' +
+      '<button type="button" role="tab" aria-selected="' + (VS.tab !== 'game') + '" class="' + (VS.tab !== 'game' ? 'on' : '') + '" data-vc="tab" data-t="learn"><span class="vc-mode-ic" aria-hidden="true">📖</span>학습</button>' +
+      '<button type="button" role="tab" aria-selected="' + (VS.tab === 'game') + '" class="' + (VS.tab === 'game' ? 'on' : '') + '" data-vc="tab" data-t="game"><span class="vc-mode-ic" aria-hidden="true">🎮</span>게임 모드</button>' +
+      '</div>';
+
+    if (VS.tab === 'game' && window.VG) {
+      html += window.VG.homeHtml();
+      body.innerHTML = html;
+      return;
+    }
 
     html += '<div class="vc-tracks">' +
       '<button class="' + (VS.track === 'k1' ? 'on' : '') + '" data-vc="track" data-t="k1">' + trackName('k1') + '</button>' +
@@ -714,6 +729,15 @@
         if (SND) sfx('ok');
         renderHome();
         break;
+      case 'tab': {
+        var tb = el.getAttribute('data-t') === 'game' ? 'game' : 'learn';
+        if (VS.tab === tb) break;
+        VS.tab = tb;
+        sfx('tap');
+        if (VS.open) closeToHome(true);
+        else renderHome();
+        break;
+      }
       case 'track':
         VS.track = el.getAttribute('data-t');
         store('agit.voca.track', VS.track);
@@ -769,12 +793,14 @@
       renderHome();
     },
     pop: pop,
-    /* 엄마 메뉴에서 초기화한 뒤 홈을 새로 그린다 */
+    /* 엄마 메뉴에서 초기화한 뒤 홈을 새로 그린다 · 게임 모드도 이 홈을 쓴다 */
     refreshHome: function () {
       if (VS.open) closeToHome(true);
       else renderHome();
     },
-    open: function (n) { startQuiz(n || nextDay() || 1); }
+    open: function (n) { startQuiz(n || nextDay() || 1); },
+    sfx: sfx,   /* 🎮 영단어 게임 모드가 같은 효과음 설정을 쓴다 */
+    say: say    /* 🎮 영단어 게임 모드 발음 듣기 */
   };
 
   /* 아이 전환·뒤로가기처럼 클릭 밖에서 화면이 바뀌는 경우도 살핀다 (아주 가벼운 확인) */
