@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="css/wquiz.css?v=1">
 <link rel="stylesheet" href="css/vacation.css?v=13">
 <link rel="stylesheet" href="css/theme.css?v=2"><!-- 🎨 윤(민트)·봄(코랄피치) 아이별 파스텔 테마 + 🎮 영단어 게임 모드 -->
+<link rel="stylesheet" href="css/speaking.css?v=1"><!-- 🎙️ 윤·봄 영어 스피킹 (아지트 전용 코너 · 10회 도장판) -->
 </head>
 <body>
 <div id="app">
@@ -67,6 +68,10 @@
       </button>
       <button class="bub b-eng" data-act="go" data-view="voca">
         <b>🌿 영단어 탐험</b><i>800단어 도전!</i><span class="tail"></span>
+      </button>
+      <!-- 🎙️ 영어 스피킹 — 왼쪽 아래 빈 바닥(입구·화분 아래). 기존 8개 말풍선·캐릭터와 겹침 0 -->
+      <button class="bub b-speak" data-act="go" data-view="speak">
+        <b>🎙️ 영어 스피킹</b><i>10회 도장 도전!</i><span class="tail"></span>
       </button>
       <div class="bub2wrap">
         <button class="bub2 ebs" data-act="go" data-view="ebs">
@@ -129,6 +134,11 @@
   <!-- ===== 📺 배움방 (EBS 무료 강좌 + EBSMath 초3·초6 추천 · 윤 6개 / 봄 7개) ===== -->
   <section id="view-ebs" class="screen ebs">
     <div id="ebBody"></div>
+  </section>
+
+  <!-- ===== 🎙️ 윤·봄 영어 스피킹 (10회 도장판 · 다음 통화 주제/미션 · 회차별 피드백 · 읽기 전용) ===== -->
+  <section id="view-speak" class="screen speak">
+    <div id="spkBody"></div>
   </section>
 
   <!-- ===== 소원 쿠폰 ===== -->
@@ -208,7 +218,8 @@
 <script src="js/ebs-data.js?v=2"></script><!-- 📺 배움방: EBS 무료 강좌 7종 + EBSMath 초3·초6 추천 실제 회차 데이터 -->
 <script src="js/ebs.js?v=3"></script>
 <script src="js/vacation.js?v=14"></script>
-<script src="js/app.js?v=44"></script>
+<script src="js/speaking.js?v=1"></script><!-- 🎙️ 윤·봄 영어 스피킹 (englishSpeaking/{k1|k2} 읽기 전용) -->
+<script src="js/app.js?v=45"></script>
 <script src="font-pref.js?v=1"></script>
 </body>
 </html>
