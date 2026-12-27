@@ -24,6 +24,7 @@
   var DAYMS = 86400000;
   var PATH_STATE = 'homes/6013b071e038aa90/state';
   var PATH_ACAD = 'homes/6013b071e038aa90/academy/yunbom_schedule_v1';
+  var PATH_TBROAD = 'homes/6013b071e038aa90/textbook_roadmap_v1';   /* 📚 시기별 교재 전환 — 윤봄패밀리와 공유하는 새 잎 경로만 쓴다 */
   var WD = ['일', '월', '화', '수', '목', '금', '토'];
   var RKEY = 'A';                       /* 아이당 루틴 1개 — 저장 잎 경로 vacation/routines/<kid>/A (화면에는 A/B 없음) */
   var ALL_DAYS = '0123456', DAYS_WEEK = '12345', DAYS_WEEKEND = '06';
@@ -122,8 +123,14 @@
     acad: null, acadOk: false, acadErr: false,
     study: null, studyOk: false, studyErr: false,
     reading: null, readOk: false, readErr: false,
+    tb: null, tbOk: false, tbErr: false,
     syncAt: 0
   };
+  /* 📚 시기별 교재 전환 — 마지막으로 받은 내용을 폰에 기억해 오프라인에서도 보여 준다 */
+  var TB_CACHE = 'agit.tbroadmap.v1';
+  var TB_COLORS = { en: '파랑', ma: '민트', ko: '노랑', sc: '코랄', pu: '보라' };
+  var TB_COLOR_KEYS = ['en', 'ma', 'ko', 'sc', 'pu'];
+  try { var TBV0 = JSON.parse(localStorage.getItem(TB_CACHE) || 'null'); if (TBV0 && typeof TBV0 === 'object') SYNC.tb = TBV0; } catch (e) { }
 
   /* ---------- 작은 도구 ---------- */
   function esc(s) {
@@ -703,6 +710,13 @@
         SYNC.reading = snap.val() || null; SYNC.readOk = true; SYNC.readErr = false; SYNC.syncAt = Date.now();
         if (V.open) render();
       }, function () { SYNC.readErr = true; if (V.open) render(); });
+      /* 📚 시기별 교재 전환 — 새 잎 경로만 읽는다 (윤봄패밀리와 양방향 실시간 연동) */
+      db.ref(PATH_TBROAD).on('value', function (snap) {
+        var v = snap.val() || {};
+        SYNC.tb = v; SYNC.tbOk = true; SYNC.tbErr = false; SYNC.syncAt = Date.now();
+        try { localStorage.setItem(TB_CACHE, JSON.stringify(v)); } catch (e) { }
+        if (V.open) render();
+      }, function () { SYNC.tbErr = true; if (V.open) render(); });
     } catch (e) { SYNC.attached = false; }
   }
   function refreshDash() {
@@ -715,11 +729,14 @@
     Promise.all([
       db.ref(PATH_ACAD).once('value'),
       db.ref(PATH_STATE + '/study').once('value'),
-      db.ref(PATH_STATE + '/reading').once('value')
+      db.ref(PATH_STATE + '/reading').once('value'),
+      db.ref(PATH_TBROAD).once('value')
     ]).then(function (snaps) {
       SYNC.acad = snaps[0].val() || null; SYNC.acadOk = true; SYNC.acadErr = false;
       SYNC.study = snaps[1].val() || null; SYNC.studyOk = true; SYNC.studyErr = false;
       SYNC.reading = snaps[2].val() || null; SYNC.readOk = true; SYNC.readErr = false;
+      SYNC.tb = snaps[3].val() || {}; SYNC.tbOk = true; SYNC.tbErr = false;
+      try { localStorage.setItem(TB_CACHE, JSON.stringify(SYNC.tb)); } catch (e) { }
       SYNC.syncAt = Date.now();
       toast('🔄 윤봄패밀리 최신 정보로 새로고침!');
       render();
@@ -787,6 +804,170 @@
     var on = !!outingMap()[id];
     if (window.write) window.write('vacation/outings/' + id, on ? null : true);
     render();
+  }
+
+  /* ---------- 📚 시기별 교재 전환 (2026-12-27) ----------
+     · 저장: homes/6013b071e038aa90/textbook_roadmap_v1/{k1|k2}/{rowId}
+         = { subject, color:'en'|'ma'|'ko'|'sc'|'pu', text, order, updatedAt }
+     · 윤봄패밀리 '오늘의 기록' 아래 카드와 같은 잎 경로를 실시간으로 읽고 쓴다 (양방향 연동)
+     · 처음에는 비어 있다 — 아이별 0줄이면 안내 한 줄만 · 비번 없이 바로 추가/수정/삭제 */
+  function tbRows(kid) {
+    var m = (SYNC.tb || {})[kid];
+    var out = [];
+    if (!m || typeof m !== 'object') return out;
+    Object.keys(m).forEach(function (id) {
+      var r = m[id]; if (!r || typeof r !== 'object') return;
+      out.push({
+        id: id,
+        subject: String(r.subject == null ? '' : r.subject),
+        color: TB_COLORS[r.color] ? r.color : 'en',
+        text: String(r.text == null ? '' : r.text),
+        order: Number(r.order) || 0,
+        updatedAt: Number(r.updatedAt) || 0
+      });
+    });
+    out.sort(function (a, b) { return (a.order - b.order) || (a.updatedAt - b.updatedAt); });
+    return out;
+  }
+  function tbArrowHtml(t) {
+    return String(t || '').split(/\s*(?:→|->)\s*/).map(function (p) { return esc(p); }).join('<span class="tbr-arw">→</span>');
+  }
+  function tbStripHtml(kid) {
+    var rows = tbRows(kid);
+    var h = '<div class="tbr ' + (kid === 'k2' ? 'k2' : 'k1') + '" id="vvTbStrip" aria-label="시기별 교재 전환">'
+      + '<div class="tbr-hd"><b>📚 시기별 교재 전환</b><span class="tbr-sub">방학·학기 흐름</span>'
+      + '<button type="button" class="tbr-add" data-vv="tb-add" aria-label="교재 전환 추가">+ 추가</button></div>';
+    if (!rows.length) {
+      h += '<div class="tbr-empty">아직 등록된 교재가 없어요 · + 추가를 눌러 적어 보세요!</div>';
+    } else {
+      h += '<div class="tbr-rows">' + rows.map(function (r) {
+        return '<button type="button" class="tbr-row" data-vv="tb-edit" data-id="' + esc(r.id) + '" title="눌러서 수정·삭제">'
+          + '<span class="tbr-tag c-' + r.color + '">' + esc(r.subject || '교재') + '</span>'
+          + '<span class="tbr-txt">' + tbArrowHtml(r.text) + '</span></button>';
+      }).join('') + '</div>';
+    }
+    return h + '</div>';
+  }
+  /* ✏️ 교재 전환 추가·수정 시트 (루틴 편집 시트와 같은 모양 · 비번 없음) */
+  var TBED = { open: false, kid: null, mode: '', id: '', subject: '', text: '', color: 'en', err: '' };
+  function tbLayerEl() {
+    var el = document.getElementById('vvTbLv');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'vvTbLv'; el.className = 'vve-lv';
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+  function tbEditorHtml() {
+    var isEdit = TBED.mode === 'edit';
+    var chips = TB_COLOR_KEYS.map(function (k) {
+      return '<button type="button" class="vve-chip tbr-chip c-' + k + (TBED.color === k ? ' on' : '') + '" data-vv="tb-color" data-c="' + k + '" aria-pressed="' + (TBED.color === k ? 'true' : 'false') + '">' + TB_COLORS[k] + '</button>';
+    }).join('');
+    return '<div class="vve-bg" data-vv="tb-close" aria-hidden="true"></div>'
+      + '<div class="vve-sheet tbr-sheet" role="dialog" aria-modal="true" aria-label="시기별 교재 전환">'
+      + '<div class="vve-grab" aria-hidden="true"></div>'
+      + '<div class="vve-head"><div class="vve-ttl"><b>' + (isEdit ? '✏️ 교재 전환 수정' : '📚 교재 전환 추가') + '</b><small>' + kidLabel(TBED.kid || curKid()) + ' · 윤봄패밀리와 실시간으로 함께 바뀌어요</small></div>'
+      + '<button type="button" class="vve-x" data-vv="tb-close" aria-label="닫기">✕</button></div>'
+      + '<div class="vve-body">'
+      + '<div class="vve-form tbr-form">'
+      + '<label class="vve-lab" for="tbSubject">과목</label>'
+      + '<input class="vve-inp" id="tbSubject" type="text" maxlength="12" autocomplete="off" placeholder="예: 영어" value="' + esc(TBED.subject) + '">'
+      + '<div class="vve-lab">색상</div><div class="vve-chips tbr-chips">' + chips + '</div>'
+      + '<label class="vve-lab" for="tbText">교재 흐름</label>'
+      + '<input class="vve-inp" id="tbText" type="text" maxlength="160" autocomplete="off" placeholder="예: ~1/15 하루그래머 → 1/18~ EBS 영문법 → 2월 단어장" value="' + esc(TBED.text) + '">'
+      + '<div class="vve-ferr" id="tbErr">' + esc(TBED.err) + '</div>'
+      + '<div class="vve-fbtns"><button type="button" class="vve-save" data-vv="tb-save">저장</button>'
+      + (isEdit ? '<button type="button" class="vve-cancel tbr-del" data-vv="tb-del">삭제</button>' : '')
+      + '<button type="button" class="vve-cancel" data-vv="tb-close">취소</button></div>'
+      + '</div></div></div>';
+  }
+  function tbRenderEditor() { tbLayerEl().innerHTML = tbEditorHtml(); }
+  function tbOpenEditor(mode, id) {
+    if (!V.open || !window.S || !S.who) return;
+    var kid = curKid(), cur = null;
+    if (mode === 'edit') tbRows(kid).forEach(function (r) { if (r.id === id) cur = r; });
+    if (mode === 'edit' && !cur) return;
+    TBED.open = true; TBED.kid = kid; TBED.mode = (mode === 'edit') ? 'edit' : 'add';
+    TBED.id = cur ? cur.id : ''; TBED.subject = cur ? cur.subject : ''; TBED.text = cur ? cur.text : '';
+    TBED.color = cur ? cur.color : 'en'; TBED.err = '';
+    tbLayerEl().classList.add('on');
+    tbRenderEditor();
+    document.body.style.overflow = 'hidden';
+    if (TBED.mode === 'add') setTimeout(function () { var s = document.getElementById('tbSubject'); if (s) { try { s.focus(); } catch (e) { } } }, 150);
+  }
+  function tbCloseEditor() {
+    if (!TBED.open) return;
+    TBED.open = false; TBED.id = ''; TBED.err = '';
+    var el = document.getElementById('vvTbLv');
+    if (el) { el.classList.remove('on'); el.innerHTML = ''; }
+    document.body.style.overflow = V.open ? 'hidden' : '';
+  }
+  /* 잎 경로 하나에만 쓴다: textbook_roadmap_v1/{kid}/{rowId} (row === null 이면 삭제) */
+  function tbWrite(kid, id, row, done) {
+    if (!window.FB || !FB.db || !FB.user) { toast('가족 암호로 연결되면 저장돼요'); if (done) done(false); return; }
+    try {
+      var ref = FB.db.ref(PATH_TBROAD + '/' + kid + '/' + id);
+      var p = (row === null) ? ref.remove() : ref.set(row);
+      p.then(function () {
+        if (!SYNC.tb || typeof SYNC.tb !== 'object') SYNC.tb = {};
+        if (!SYNC.tb[kid] || typeof SYNC.tb[kid] !== 'object') SYNC.tb[kid] = {};
+        if (row === null) delete SYNC.tb[kid][id]; else SYNC.tb[kid][id] = row;
+        try { localStorage.setItem(TB_CACHE, JSON.stringify(SYNC.tb)); } catch (e) { }
+        if (V.open) render();
+        if (done) done(true);
+      }).catch(function () { toast('저장하지 못했어요 · 잠시 뒤 다시 해 주세요'); if (done) done(false); });
+    } catch (e) { toast('저장하지 못했어요 · 잠시 뒤 다시 해 주세요'); if (done) done(false); }
+  }
+  function tbSaveForm() {
+    var kid = TBED.kid || curKid();
+    var subjEl = document.getElementById('tbSubject'), txtEl = document.getElementById('tbText');
+    var subject = subjEl ? String(subjEl.value || '').replace(/\s+/g, ' ').trim().slice(0, 12) : '';
+    var text = txtEl ? String(txtEl.value || '').replace(/\s+/g, ' ').trim().slice(0, 160) : '';
+    var color = TB_COLORS[TBED.color] ? TBED.color : 'en';
+    if (!subject) { TBED.err = '과목을 적어 주세요'; tbRenderEditor(); var s1 = document.getElementById('tbSubject'); if (s1) { try { s1.focus(); } catch (e) { } } return; }
+    if (!text) { TBED.err = '교재 흐름을 적어 주세요'; tbRenderEditor(); var s2 = document.getElementById('tbText'); if (s2) { try { s2.focus(); } catch (e) { } } return; }
+    var isEdit = (TBED.mode === 'edit' && TBED.id);
+    var rows = tbRows(kid), order = 1, cur = null;
+    if (isEdit) { rows.forEach(function (r) { if (r.id === TBED.id) cur = r; }); order = cur ? (Number(cur.order) || 0) : (rows.length + 1); }
+    else { rows.forEach(function (r) { order = Math.max(order, (Number(r.order) || 0) + 1); }); }
+    var id = isEdit ? TBED.id : ('r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+    var row = { subject: subject, color: color, text: text, order: order, updatedAt: Date.now() };
+    tbWrite(kid, id, row, function (ok) {
+      if (!ok) return;
+      tbCloseEditor();
+      toast(isEdit ? '✏️ 저장했어요' : '📚 「' + subject + '」 추가했어요');
+    });
+  }
+  function tbDeleteRow() {
+    if (TBED.mode !== 'edit' || !TBED.id) return;
+    var kid = TBED.kid || curKid(), cur = null;
+    tbRows(kid).forEach(function (r) { if (r.id === TBED.id) cur = r; });
+    if (!cur) return;
+    if (typeof window.confirm === 'function' && !window.confirm('「' + (cur.subject || '교재') + '」 교재 전환을 삭제할까요?')) return;
+    var id = TBED.id, nm = cur.subject || '교재';
+    tbWrite(kid, id, null, function (ok) {
+      if (!ok) return;
+      tbCloseEditor();
+      toast('🗑 「' + nm + '」 삭제했어요');
+    });
+  }
+  function tbEditorAction(a, el) {
+    if (a === 'tb-close') { tbCloseEditor(); return; }
+    if (a === 'tb-add') { tbOpenEditor('add'); return; }
+    if (a === 'tb-edit') { tbOpenEditor('edit', el.getAttribute('data-id')); return; }
+    if (a === 'tb-color') {
+      var c = el.getAttribute('data-c');
+      TBED.color = TB_COLORS[c] ? c : 'en';
+      var w = tbLayerEl().querySelector('.tbr-chips');
+      if (w) Array.prototype.forEach.call(w.querySelectorAll('.vve-chip'), function (b) {
+        var on = b.getAttribute('data-c') === TBED.color;
+        b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      return;
+    }
+    if (a === 'tb-save') { tbSaveForm(); return; }
+    if (a === 'tb-del') { tbDeleteRow(); return; }
   }
 
   /* ---------- 📚 독서·한줄평 (윤봄패밀리 독서리스트 읽기 전용 + 전용 잎 경로 bookReviews) ----------
@@ -1363,7 +1544,8 @@
     return h;
   }
   function weeklyHtml(kid) {
-    var h = '<div class="vv-card">';
+    var h = tbStripHtml(kid);   /* 📚 시기별 교재 전환 — 주간 일정 위 컴팩트 띠 (윤봄패밀리와 실시간 연동) */
+    h += '<div class="vv-card">';
     h += '<div class="vv-row">'
       + '<button type="button" class="vv-editbtn" data-vv="redopen">✏️ 루틴 편집</button>'
       + '<div class="vv-seg vv-viewseg">'
@@ -1749,6 +1931,7 @@
   }
   function close(noHist) {
     if (!V.open) return;
+    if (TBED.open) tbCloseEditor();
     if (ED.open) closeEditor();
     V.open = false;
     stopNowTimer();
@@ -1758,6 +1941,7 @@
     if (!noHist && window.histDrop) histDrop();
   }
   function pop() {
+    if (TBED.open) { tbCloseEditor(); return true; }
     if (ED.open) { closeEditor(); return true; }
     if (!V.open) return false;
     close(true);
@@ -1834,6 +2018,7 @@
     if (a === 'mweek') { V.mealWeek = Math.max(0, Math.min(4, Number(el.getAttribute('data-w')) || 0)); render(); if (ED.open) renderEditor(); return; }
     if (a === 'calprev') { if (V.calMon > 0) { V.calMon--; render(); } return; }
     if (a === 'calnext') { if (V.calMon < 1) { V.calMon++; render(); } return; }
+    if (a.indexOf('tb-') === 0) { tbEditorAction(a, el); return; }
     if (a.indexOf('red') === 0) { editorAction(a, el); return; }
   });
 
@@ -2462,8 +2647,10 @@
     h.textContent = (s && isFinite(d) && d > 0) ? ('→ ' + toHM(toMin(s) + d) + '에 끝나요') : '';
   }
   document.addEventListener('input', function (ev) {
-    if (!ED.open || !ED.form) return;
     var t = ev.target;
+    if (TBED.open && t && t.id === 'tbSubject') { TBED.subject = t.value; if (TBED.err) { TBED.err = ''; var e0 = document.getElementById('tbErr'); if (e0) e0.textContent = ''; } return; }
+    if (TBED.open && t && t.id === 'tbText') { TBED.text = t.value; if (TBED.err) { TBED.err = ''; var e1 = document.getElementById('tbErr'); if (e1) e1.textContent = ''; } return; }
+    if (!ED.open || !ED.form) return;
     if (!t || !t.id) return;
     if (t.id === 'vveTitle') ED.form.title = t.value;
     else if (t.id === 'vveStart') { ED.form.start = t.value; updateEndHint(); }
@@ -2499,8 +2686,10 @@
         outingCount: outingList().length, outingCustom: !!outingWrap(),
         mealCount: mealList().length, mealCustom: !!mealWrap(),
         bookCount: readAllBooks(curKid()).length, reviewCount: Object.keys(bookReviewMap(curKid())).length,
+        tbCount: tbRows(curKid()).length, tbEditing: TBED.open,
         sync: {
-          attached: SYNC.attached, acadOk: SYNC.acadOk, studyOk: SYNC.studyOk, readOk: SYNC.readOk
+          attached: SYNC.attached, acadOk: SYNC.acadOk, studyOk: SYNC.studyOk, readOk: SYNC.readOk,
+          tbOk: SYNC.tbOk, tbErr: SYNC.tbErr
         }
       };
     },

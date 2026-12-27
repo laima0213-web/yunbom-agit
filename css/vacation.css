@@ -600,3 +600,41 @@
   .vv-spauthor{font-size:8px;letter-spacing:.1px}
   .vv-rdvbtn{padding:6px 9px 7px}
 }
+
+/* ---------- 📚 시기별 교재 전환 (2026-12-27) — 주간 일정 위 컴팩트 띠 · 윤봄패밀리와 실시간 양방향 연동 ---------- */
+.tbr{margin:0 0 8px;padding:8px 10px;border-radius:12px;border:1.5px solid #A8DFD0;
+  background:linear-gradient(160deg,#EFF9F6,#F6FCFA)}
+.tbr.k2{border-color:#F8C5B4;background:linear-gradient(160deg,#FFF3EE,#FFF8F4)}
+.tbr-hd{display:flex;align-items:center;gap:5px;margin-bottom:1px;min-width:0}
+.tbr-hd b{font-size:12.5px;font-weight:800;color:#16745E;letter-spacing:-.4px;white-space:nowrap}
+.tbr.k2 .tbr-hd b{color:#BA4E30}
+.tbr-sub{font-size:10px;font-weight:700;color:#1F8E73;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tbr.k2 .tbr-sub{color:#D86544}
+.tbr-add{margin-left:auto;flex:0 0 auto;border:1px solid #A8DFD0;background:#fff;color:#16745E;
+  border-radius:999px;font-size:10.5px;font-weight:800;padding:2px 8px 3px;line-height:1.2;white-space:nowrap}
+.tbr.k2 .tbr-add{border-color:#F8C5B4;color:#BA4E30}
+.tbr-add:active{transform:scale(.95)}
+.tbr-rows{display:flex;flex-direction:column}
+.tbr-row{display:flex;align-items:center;gap:6px;width:100%;text-align:left;background:none;border:0;border-top:1px solid #D3EEE6;
+  padding:2.5px 0;min-height:0;line-height:1.25;font-size:11.5px;color:#3B4A45}
+.tbr.k2 .tbr-row{border-top-color:#FADDD1;color:#4A3A33}
+.tbr-row:first-child{border-top:0}
+.tbr-row:active{opacity:.65}
+.tbr-tag{flex:0 0 auto;min-width:36px;text-align:center;font-size:10px;font-weight:800;border-radius:6px;padding:1px 6px 2px;line-height:1.25;letter-spacing:-.2px;white-space:nowrap}
+.tbr-txt{flex:1;min-width:0;font-size:11.5px;word-break:keep-all;overflow-wrap:anywhere}
+.tbr-arw{display:inline-block;margin:0 2px;color:#1F8E73;font-weight:800}
+.tbr.k2 .tbr-arw{color:#D86544}
+.tbr-empty{font-size:11.5px;font-weight:700;color:#1F8E73;padding:2px 0 1px;line-height:1.3;word-break:keep-all}
+.tbr.k2 .tbr-empty{color:#BA4E30}
+.tbr-tag.c-en{background:#E1EEFD;color:#2F6BB8}
+.tbr-tag.c-ma{background:#DFF4EA;color:#1F8A66}
+.tbr-tag.c-ko{background:#FFF1CC;color:#97660F}
+.tbr-tag.c-sc{background:#FDE3E9;color:#BC4A6A}
+.tbr-tag.c-pu{background:#EDE5FC;color:#6A52B8}
+/* 교재 전환 추가·수정 시트 (루틴 편집 시트와 같은 .vve-* 모양) */
+.vve-lv .tbr-chip.c-en{--bg:#E1EEFD;--bd:#B7D3F6;--fg:#2F6BB8}
+.vve-lv .tbr-chip.c-ma{--bg:#DFF4EA;--bd:#A8DFC7;--fg:#1F8A66}
+.vve-lv .tbr-chip.c-ko{--bg:#FFF1CC;--bd:#F0D79E;--fg:#97660F}
+.vve-lv .tbr-chip.c-sc{--bg:#FDE3E9;--bd:#F2BDCF;--fg:#BC4A6A}
+.vve-lv .tbr-chip.c-pu{--bg:#EDE5FC;--bd:#D5C8F2;--fg:#6A52B8}
+.vve-cancel.tbr-del{flex:0 0 70px;color:#BC4E72;background:#FDECF2;border-color:#F2BDCF}

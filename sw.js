@@ -1,11 +1,11 @@
 /* 윤·봄 비밀 아지트 — service worker */
-var V = 'agit-v73';
+var V = 'agit-v74';
 var CORE = [
   './',
   'index.html',
   'css/app.css?v=37',
   'css/wquiz.css?v=1',
-  'css/vacation.css?v=13',
+  'css/vacation.css?v=14',
   'css/theme.css?v=2',
   'css/speaking.css?v=1',
   'css/study.css?v=2',
@@ -25,7 +25,7 @@ var CORE = [
   'js/listening.js?v=2',
   'js/ebs-data.js?v=2',
   'js/ebs.js?v=3',
-  'js/vacation.js?v=14',
+  'js/vacation.js?v=15',
   'js/speaking.js?v=1',
   'js/app.js?v=46',
   'font-pref.js',
