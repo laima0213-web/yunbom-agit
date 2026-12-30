@@ -18,7 +18,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css?v=37">
 <link rel="stylesheet" href="css/wquiz.css?v=1">
-<link rel="stylesheet" href="css/vacation.css?v=14">
+<link rel="stylesheet" href="css/vacation.css?v=15">
+<link rel="stylesheet" href="css/banghakkok.css?v=1"><!-- 📚 방학콕 (슬기로운 겨울방학 안 · 오늘 계획 · 강의 모아보기 · 달력) -->
 <link rel="stylesheet" href="css/theme.css?v=2"><!-- 🎨 윤(민트)·봄(코랄피치) 아이별 파스텔 테마 + 🎮 영단어 게임 모드 -->
 <link rel="stylesheet" href="css/speaking.css?v=1"><!-- 🎙️ 윤·봄 영어 스피킹 (아지트 전용 코너 · 10회 도장판) -->
 <link rel="stylesheet" href="css/study.css?v=2"><!-- 📚 공부방 허브(유리 방 · 반투명 카드 5장 · 열공 너구리+곰+토끼 배경) + 아지트 5말풍선 + 5칸 하단 탭 -->
@@ -183,6 +184,11 @@
   <div id="vvLearn"></div>
 </div>
 
+<!-- ===== 📚 방학콕 (슬기로운 겨울방학 안 · 예비 초6 민트 / 예비 초3 코랄피치 · 뒤로가기로 방학 화면 복귀) ===== -->
+<div id="vvBkView" class="bk-lv">
+  <div id="vvBkLearn"></div>
+</div>
+
 <div id="backdrop" class="backdrop"></div>
 <div id="sheet" class="sheet"></div>
 <div id="pmodal" class="pmodal"></div>
@@ -213,7 +219,8 @@
 <script src="js/listening.js?v=2"></script><!-- 🎧 영어 듣기: 화면에서는 빼고 파일만 보존 -->
 <script src="js/ebs-data.js?v=2"></script><!-- 📺 배움방: EBS 무료 강좌 7종 + EBSMath 초3·초6 추천 실제 회차 데이터 -->
 <script src="js/ebs.js?v=3"></script>
-<script src="js/vacation.js?v=15"></script>
+<script src="js/vacation.js?v=16"></script>
+<script src="js/banghakkok.js?v=1"></script><!-- 📚 방학콕 (오늘 계획 · 강의 모아보기 · 달력 · banghakkok/{k1|k2}/{날짜}/{항목} 잎 경로만) -->
 <script src="js/speaking.js?v=1"></script><!-- 🎙️ 윤·봄 영어 스피킹 (englishSpeaking/{k1|k2} 읽기 전용) -->
 <script src="js/app.js?v=46"></script>
 <script src="font-pref.js?v=1"></script>

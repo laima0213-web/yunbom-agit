@@ -1839,6 +1839,11 @@
       + '<button type="button" data-vv="go" data-view="ebs">📺 배움방 ↗</button>'
       + '<button type="button" data-vv="go" data-view="voca">🌿 영단어 ↗</button>'
       + '</div></section>';
+    /* 📚 방학콕 — 겨울방학 공부 코너 (오늘 계획 · 강의 모아보기 · 달력) */
+    h += '<button type="button" class="vv-bk-entry" data-vv="bk-open" aria-label="방학콕 열기">'
+      + '<span class="vv-bk-ico">📚</span>'
+      + '<span class="vv-bk-tx"><b>방학콕</b><i>겨울방학 공부 콕! 오늘 계획 · EBS 강의 · 달력</i></span>'
+      + '<span class="vv-bk-go">›</span></button>';
     h += '<div class="vv-tabs" role="tablist">' + [['weekly', '🗓️', '주간 일정'], ['today', '📝', '오늘 일정'], ['goals', '🎯', '34일 목표'], ['outing', '📍', '나들이'], ['reading', '📚', '독서·한줄평'], ['cal', '📅', '달성 달력']].map(function (tb) {
       return '<button type="button" role="tab" aria-selected="' + (V.tab === tb[0] ? 'true' : 'false') + '" class="vv-tab t-' + tb[0] + (V.tab === tb[0] ? ' on' : '') + '" data-vv="tab" data-t="' + tb[0] + '"><span>' + tb[1] + '</span>' + tb[2] + '</button>';
     }).join('') + '</div>';
@@ -1931,6 +1936,7 @@
   }
   function close(noHist) {
     if (!V.open) return;
+    if (window.BHKK && BHKK.isOpen && BHKK.isOpen()) BHKK.close(true);
     if (TBED.open) tbCloseEditor();
     if (ED.open) closeEditor();
     V.open = false;
@@ -1941,6 +1947,7 @@
     if (!noHist && window.histDrop) histDrop();
   }
   function pop() {
+    if (window.BHKK && BHKK.isOpen && BHKK.isOpen()) return BHKK.pop();   /* 📚 방학콕 한 층 먼저 닫기 */
     if (TBED.open) { tbCloseEditor(); return true; }
     if (ED.open) { closeEditor(); return true; }
     if (!V.open) return false;
@@ -1971,6 +1978,7 @@
     var a = el.getAttribute('data-vv');
     if (a === 'close') { close(); return; }
     if (a === 'who') { switchWho(el.getAttribute('data-kid')); return; }
+    if (a === 'bk-open') { if (window.BHKK && BHKK.open) BHKK.open(); return; }   /* 📚 방학콕 */
     if (a === 'tab') {
       V.tab = el.getAttribute('data-t') || 'weekly';
       V._top = true;
@@ -2676,7 +2684,7 @@
 
   window.VACA = {
     open: open, close: close, pop: pop, connect: connect, rootChanged: rootChanged,
-    refresh: refreshDash,
+    refresh: refreshDash, switchWho: switchWho,
     /* 테스트용 */
     state: function () {
       return {

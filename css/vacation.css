@@ -638,3 +638,16 @@
 .vve-lv .tbr-chip.c-sc{--bg:#FDE3E9;--bd:#F2BDCF;--fg:#BC4A6A}
 .vve-lv .tbr-chip.c-pu{--bg:#EDE5FC;--bd:#D5C8F2;--fg:#6A52B8}
 .vve-cancel.tbr-del{flex:0 0 70px;color:#BC4E72;background:#FDECF2;border-color:#F2BDCF}
+
+/* ---------- 📚 방학콕 진입 버튼 (2026-12-31 · 히어로 아래 · 누르면 방학콕 화면) ---------- */
+.vv-bk-entry{display:flex;align-items:center;gap:9px;width:100%;margin:0 0 10px;padding:11px 13px;border-radius:18px;
+  background:#FFFDF8;border:1.5px solid #BFE6D9;box-shadow:0 5px 14px rgba(80,150,130,.14);text-align:left}
+.vv-bk-entry:active{transform:scale(.985)}
+html[data-kid="k2"] .vv-bk-entry{border-color:#F8CFC1;box-shadow:0 5px 14px rgba(210,120,95,.14)}
+.vv-bk-ico{flex:0 0 auto;width:34px;height:34px;border-radius:12px;background:#E9F6F1;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1}
+html[data-kid="k2"] .vv-bk-ico{background:#FCEEE8}
+.vv-bk-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.vv-bk-tx b{font-size:15px;font-weight:800;color:#2E2A25;letter-spacing:-.3px;line-height:1.25}
+.vv-bk-tx i{font-style:normal;font-size:11px;font-weight:700;color:#8A8277;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.vv-bk-go{flex:0 0 auto;font-size:18px;font-weight:800;color:#2F9479;line-height:1}
+html[data-kid="k2"] .vv-bk-go{color:#C9614A}

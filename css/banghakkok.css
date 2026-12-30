@@ -1,0 +1,156 @@
+/* ===== 📚 방학콕 — 슬기로운 겨울방학 안 겨울방학 공부 코너 (2026-12-31 · agit-v75) =====
+   · 부드러운 파스텔 크림/아이보리 바탕 · 흰 둥근 카드 · 여백 · 광택 3D 그라데이션 없음
+   · data-kid="k1" 예비 초6 = 차분한 민트(#7CC9B0) · data-kid="k2" 예비 초3 = 따뜻한 코랄피치(#F29F8A) */
+.bk-lv{position:fixed;inset:0;z-index:58;display:none;overflow-y:auto;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;background:#FAF5EC;
+  --bk:#7CC9B0;--bk-d:#2F9479;--bk-l:#E9F6F1;--bk-b:#C4E7DA;
+  --ink:#2E2A25;--mut:#8A8277;--line:#EFE7DA}
+.bk-lv.on{display:block}
+.bk-lv[data-kid="k1"]{--bk:#7CC9B0;--bk-d:#2F9479;--bk-l:#E9F6F1;--bk-b:#C4E7DA}
+.bk-lv[data-kid="k2"]{--bk:#F29F8A;--bk-d:#C9614A;--bk-l:#FCEEE8;--bk-b:#F8CDBF}
+.bk-lv #vvBkLearn{max-width:470px;margin:0 auto;padding:14px 16px calc(44px + env(safe-area-inset-bottom));min-height:100vh}
+.bk-lv *{box-sizing:border-box}
+.bk-lv button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+/* ---------- 상단 헤더 · 학년 토글 ---------- */
+.bk-top{display:flex;align-items:baseline;gap:10px;margin:2px 0 12px;min-width:0}
+.bk-back{flex:0 0 auto;font-size:12.5px;font-weight:700;color:#8A8277;background:none;border:0;padding:4px 0}
+.bk-back:active{opacity:.6}
+.bk-title{font-size:21px;font-weight:800;color:#2E2A25;letter-spacing:-.5px;margin:0;line-height:1.15}
+.bk-grades{display:flex;gap:4px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:4px;margin-bottom:10px}
+.bk-grade{flex:1;font-size:13.5px;font-weight:800;color:#9A9185;border-radius:999px;padding:8px 4px 9px;letter-spacing:-.3px;
+  background:transparent;border:0;line-height:1.15;white-space:nowrap}
+.bk-grade:active{transform:scale(.98)}
+.bk-grade.k1.on{color:#fff;background:#7CC9B0;box-shadow:0 3px 9px rgba(80,170,140,.28)}
+.bk-grade.k2.on{color:#fff;background:#F29F8A;box-shadow:0 3px 9px rgba(220,130,105,.28)}
+
+/* ---------- 방학 요약 바 (기간 · 목표 비중 · 오늘 진행률) ---------- */
+.bk-sum{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:13px 14px 12px;
+  box-shadow:0 4px 12px rgba(140,115,85,.07);margin-bottom:12px}
+.bk-sum-top{font-size:13px;font-weight:700;color:#5D554B;letter-spacing:-.2px}
+.bk-sum-top b{color:#2E2A25;font-weight:800}
+.bk-goallabel{font-size:11px;font-weight:800;color:#9A9185;margin-top:10px}
+.bk-goalbar{display:flex;height:7px;border-radius:999px;overflow:hidden;background:#F3ECE1;margin-top:5px;gap:2px}
+.bk-goalbar i{display:block;height:100%;border-radius:999px;background:var(--bk)}
+.bk-goalbar i.w2{opacity:.72}
+.bk-goalbar i.w3{opacity:.48}
+.bk-goalbar i.w4{opacity:.28}
+.bk-goalchips{display:flex;flex-wrap:wrap;gap:4px 9px;margin-top:7px;font-size:11.5px;font-weight:700;color:#6E6559}
+.bk-goalchips span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.bk-goalchips i{width:7px;height:7px;border-radius:50%;background:var(--bk);display:inline-block}
+.bk-goalchips span:nth-child(2) i{opacity:.72}
+.bk-goalchips span:nth-child(3) i{opacity:.48}
+.bk-goalchips span:nth-child(4) i{opacity:.28}
+.bk-today{display:flex;align-items:center;gap:9px;margin-top:10px}
+.bk-tbar{flex:1;height:8px;border-radius:999px;background:#F3ECE1;overflow:hidden}
+.bk-tbar i{display:block;height:100%;border-radius:999px;background:var(--bk);transition:width .25s}
+.bk-tcnt{flex:0 0 auto;font-size:12px;font-weight:700;color:#6E6559;white-space:nowrap}
+.bk-tcnt b{color:var(--bk-d);font-weight:800}
+
+/* ---------- 서브탭 3개 ---------- */
+.bk-tabs{display:flex;gap:2px;border-bottom:1.5px solid #E9E0D2;margin:2px 0 12px}
+.bk-tab{flex:1;font-size:13.5px;font-weight:800;color:#9A9185;background:none;border:0;padding:9px 2px 10px;
+  position:relative;letter-spacing:-.3px;white-space:nowrap}
+.bk-tab.on{color:var(--bk-d)}
+.bk-tab.on:after{content:'';position:absolute;left:14%;right:14%;bottom:-1.5px;height:3px;border-radius:3px 3px 0 0;background:var(--bk)}
+
+/* ---------- 카드 공통 ---------- */
+.bk-card{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:13px 14px 12px;
+  box-shadow:0 4px 12px rgba(140,115,85,.07);margin-bottom:10px}
+.bk-tag{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px 4px;line-height:1.1;
+  letter-spacing:-.1px;white-space:nowrap}
+.bk-tag.t-rev{background:#EAF2FC;color:#3B74B5}
+.bk-tag.t-pre{background:#E6F5EF;color:#24836A}
+.bk-tag.t-adv{background:#FDEDE7;color:#BE5C45}
+.bk-tag.t-hab{background:#FFF4D6;color:#8A6210}
+.bk-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.bk-chip{display:inline-block;font-size:11px;font-weight:700;color:#6E6559;background:#F5F0E7;border-radius:8px;
+  padding:4px 8px 5px;line-height:1.2;letter-spacing:-.1px;word-break:keep-all}
+.bk-chip.fee,.bk-chip.cost{background:var(--bk-l);color:var(--bk-d)}
+.bk-chip.cost{background:#F5F0E7;color:#6E6559}
+.bk-links{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:5px;margin-top:9px}
+.bk-link{display:inline-block;font-size:12px;font-weight:800;color:#5B5246;background:#fff;border:1.5px solid #E5DBCB;
+  border-radius:999px;padding:5px 11px 6px;text-decoration:none;white-space:nowrap;line-height:1.2}
+.bk-link:active{background:#F6F0E6}
+.bk-note{font-size:10.8px;font-weight:600;color:#9A9185;line-height:1.5;background:#F4EEE3;border-radius:12px;
+  padding:8px 10px;margin:0 0 10px;word-break:keep-all}
+.bk-notefoot{margin:2px 0 0;text-align:center}
+.bk-empty{font-size:12.5px;font-weight:700;color:#9A9185;text-align:center;padding:18px 0}
+
+/* ---------- (1) 오늘 계획 ---------- */
+.bk-todayhd{display:flex;align-items:baseline;gap:7px;margin:0 2px 8px}
+.bk-todayhd b{font-size:14px;font-weight:800;color:#2E2A25}
+.bk-todayhd span{font-size:11.5px;font-weight:700;color:#9A9185}
+.bk-weaku{margin:0 0 10px}
+.bk-weak{display:inline-block;font-size:11.5px;font-weight:700;color:var(--bk-d);background:var(--bk-l);
+  border:1px solid var(--bk-b);border-radius:999px;padding:5px 10px 6px;line-height:1.3;word-break:keep-all}
+.bk-plan{position:relative;padding-left:46px}
+.bk-plan:active{transform:scale(.995)}
+.bk-chk{position:absolute;left:14px;top:14px;width:24px;height:24px;border-radius:50%;border:2px solid #D9D0C1;
+  background:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;line-height:1}
+.bk-plan.on{border-color:var(--bk-b);background:#FFFEFB}
+.bk-plan.on .bk-chk{background:var(--bk);border-color:var(--bk)}
+.bk-plan.on .bk-chk:after{content:'✓'}
+.bk-plan.on .bk-plan-ttl{color:#5A544C}
+.bk-tagrow{display:flex;gap:5px;margin-bottom:4px}
+.bk-plan-ttl{font-size:15.5px;font-weight:800;color:#2E2A25;letter-spacing:-.3px;line-height:1.3;word-break:keep-all}
+.bk-plan-sub{font-size:12px;font-weight:600;color:#8A8277;margin-top:3px;line-height:1.35;word-break:keep-all}
+
+/* ---------- (2) 강의 모아보기 ---------- */
+.bk-lfilters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 9px}
+.bk-lf{font-size:12px;font-weight:800;color:#7B7266;background:#fff;border:1.5px solid var(--line);border-radius:999px;
+  padding:6px 12px 7px;white-space:nowrap;line-height:1.15}
+.bk-lf.on{color:var(--bk-d);background:var(--bk-l);border-color:var(--bk)}
+.bk-lec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px}
+.bk-lec-ttl{font-size:16px;font-weight:800;color:#2E2A25;letter-spacing:-.3px;line-height:1.3;word-break:keep-all}
+.bk-lec-who{font-size:11.5px;font-weight:700;color:#9A9185}
+.bk-rows{display:flex;flex-wrap:wrap;gap:3px 0;margin:8px 0 0;padding:0;list-style:none}
+.bk-rows li{font-size:11.8px;font-weight:600;color:#6E6559;line-height:1.45;word-break:keep-all}
+.bk-rows li + li:before{content:'·';margin:0 5px;color:#C9BFAE}
+.bk-src{font-size:11px;font-weight:600;color:#9A9185;margin-top:6px;line-height:1.45;word-break:keep-all}
+
+/* ---------- (3) 달력 ---------- */
+.bk-calhd{display:flex;align-items:baseline;gap:7px;margin:0 2px 6px;flex-wrap:wrap}
+.bk-calhd b{font-size:13.5px;font-weight:800;color:#2E2A25}
+.bk-calhd span{font-size:11.5px;font-weight:700;color:#9A9185}
+.bk-callegend{display:flex;gap:4px 12px;flex-wrap:wrap;font-size:10.8px;font-weight:700;color:#8A8277;margin:0 2px 9px}
+.bk-callegend i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--bk-d);margin-right:4px;vertical-align:middle}
+.bk-cal-ttl{font-size:14px;font-weight:800;color:#2E2A25;margin-bottom:7px}
+.bk-cal-wd{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px}
+.bk-cal-wd span{text-align:center;font-size:10.5px;font-weight:800;color:#A79D90}
+.bk-cal-wd span.sun{color:#D08A7A}
+.bk-cal-wd span.sat{color:#7FA5CF}
+.bk-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.bk-calpad{display:block}
+.bk-day{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  min-height:46px;padding:4px 1px 3px;border-radius:12px;border:1.5px solid transparent;background:#FAF6EE;
+  font-size:12.5px;font-weight:800;color:#4A443C;line-height:1.1}
+.bk-day.out{background:transparent;color:#CFC7BA;font-weight:600}
+.bk-day.in{background:#fff;border-color:#F0E8DC}
+.bk-day.has{background:var(--bk-l);border-color:var(--bk-b)}
+.bk-day.today{box-shadow:0 0 0 1.5px var(--bk) inset}
+.bk-day.sel{background:var(--bk);border-color:var(--bk);color:#fff}
+.bk-day.sel .bk-dev{color:#fff;opacity:.95}
+.bk-day.sel .bk-dots i{background:#fff}
+.bk-day:active{transform:scale(.96)}
+.bk-dnum{font-size:12.5px;line-height:1.15}
+.bk-dev{font-style:normal;font-size:8.8px;font-weight:800;color:var(--bk-d);margin-top:1px;letter-spacing:-.3px;white-space:nowrap}
+.bk-dots{display:flex;gap:2px;margin-top:2px;height:5px;align-items:center}
+.bk-dots i{display:block;width:4px;height:4px;border-radius:50%;background:var(--bk-d)}
+.bk-selttl{font-size:14px;font-weight:800;color:#2E2A25;margin-bottom:7px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.bk-selpill{font-size:10.5px;font-weight:800;color:var(--bk-d);background:var(--bk-l);border:1px solid var(--bk-b);
+  border-radius:999px;padding:2px 8px 3px;white-space:nowrap}
+.bk-selrow{display:flex;align-items:flex-start;gap:7px;padding:6px 0;border-top:1px solid #F2ECE1;font-size:13px;
+  font-weight:700;color:#3B352E;line-height:1.4;word-break:keep-all}
+.bk-selrow:first-of-type{border-top:0;padding-top:1px}
+.bk-selrow .bk-tag{flex:0 0 auto;margin-top:1px}
+.bk-selempty{font-size:12.5px;font-weight:700;color:#9A9185;padding:6px 0 2px}
+
+@media (max-width:374px){
+  .bk-lv #vvBkLearn{padding:12px 12px calc(44px + env(safe-area-inset-bottom))}
+  .bk-plan-ttl{font-size:14.5px}
+  .bk-lec-ttl{font-size:15px}
+  .bk-day{min-height:42px}
+  .bk-dev{font-size:8px}
+  .bk-tab{font-size:12.5px}
+}
