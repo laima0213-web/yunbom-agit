@@ -165,7 +165,7 @@
   var NOTE = '소득·자격·지역·학교코드 제한 항목 및 유료 구독 VOD 제외 · Instagram 미수집(EBS 공식·Threads·Google 교차 확인)';
 
   /* ---------- 상태 ---------- */
-  var BK = { open: false, tab: 'today', lecFilter: 'all', calSel: '' };
+  var BK = { open: false, tab: 'today', lecFilter: 'all', calSel: '', from: 'vacation' };
   var SYNC = { attached: false, bk: {}, ok: false, err: false };
   try { var c0 = JSON.parse(localStorage.getItem(CACHE) || 'null'); if (c0 && typeof c0 === 'object') SYNC.bk = c0; } catch (e) { }
 
@@ -259,8 +259,9 @@
 
   /* ---------- 화면 조각 ---------- */
   function topHtml(kid) {
+    var fromEbs = BK.from === 'ebs';   /* 📺 배움방에서 열면 뒤로가기는 배움방으로 (2027-01-02) */
     return '<div class="bk-top">'
-      + '<button type="button" class="bk-back" data-bk="close" aria-label="슬기로운 겨울방학으로 돌아가기">‹ 슬기로운 겨울방학</button>'
+      + '<button type="button" class="bk-back" data-bk="close" aria-label="' + (fromEbs ? '배움방으로 돌아가기' : '슬기로운 겨울방학으로 돌아가기') + '">' + (fromEbs ? '‹ 배움방' : '‹ 슬기로운 겨울방학') + '</button>'
       + '<h2 class="bk-title">방학콕</h2>'
       + '</div>'
       + '<div class="bk-grades" role="tablist" aria-label="학년 선택">'
@@ -424,12 +425,13 @@
   }
 
   /* ---------- 열고 닫기 ---------- */
-  function open() {
+  function open(from) {
     if (BK.open) return;
     if (!window.S || !S.who) return;
     var el = document.getElementById('vvBkView');
     if (!el) return;
     BK.open = true;
+    BK.from = (from === 'ebs') ? 'ebs' : 'vacation';
     BK.tab = 'today';
     BK.lecFilter = 'all';
     BK.calSel = todayStr();
@@ -447,7 +449,7 @@
     if (el) el.classList.remove('on');
     if (!noHist && window.histDrop) histDrop();
     var vacOpen = !!(window.VACA && VACA.state && VACA.state().open);
-    document.body.style.overflow = vacOpen ? 'hidden' : '';
+    document.body.style.overflow = (BK.from !== 'ebs' && vacOpen) ? 'hidden' : '';
   }
   function pop() {
     if (!BK.open) return false;
@@ -511,7 +513,7 @@
     state: function () {
       var kid = curKid(), t = todayStr();
       return {
-        open: BK.open, tab: BK.tab, kid: kid, filter: BK.lecFilter, calSel: BK.calSel,
+        open: BK.open, from: BK.from, tab: BK.tab, kid: kid, filter: BK.lecFilter, calSel: BK.calSel,
         today: t, todayDone: bkCount(kid, t), todayTotal: (PLAN[kid] || []).length,
         lecCount: lecForKid(kid).length,
         sync: { attached: SYNC.attached, ok: SYNC.ok, err: SYNC.err }

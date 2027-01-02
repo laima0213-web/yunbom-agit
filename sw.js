@@ -1,5 +1,5 @@
 /* 윤·봄 비밀 아지트 — service worker */
-var V = 'agit-v75';
+var V = 'agit-v76';
 var CORE = [
   './',
   'index.html',
@@ -10,6 +10,7 @@ var CORE = [
   'css/theme.css?v=2',
   'css/speaking.css?v=1',
   'css/study.css?v=2',
+  'css/world-history.css?v=1',
   'img/study-glass-room.webp?v=2',
   'fonts/KyoboHandwriting2019.woff',
   'js/pets.js',
@@ -25,11 +26,12 @@ var CORE = [
   'js/wquiz.js?v=34',
   'js/listening.js?v=2',
   'js/ebs-data.js?v=2',
-  'js/ebs.js?v=3',
+  'js/ebs.js?v=4',
+  'js/world-history.js?v=1',
   'js/vacation.js?v=16',
-  'js/banghakkok.js?v=1',
+  'js/banghakkok.js?v=2',
   'js/speaking.js?v=1',
-  'js/app.js?v=46',
+  'js/app.js?v=47',
   'font-pref.js',
   'manifest.json?v=yb20261221',
   'agit-map.jpg',

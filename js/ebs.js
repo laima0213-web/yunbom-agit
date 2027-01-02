@@ -146,6 +146,12 @@
     h += '<div class="eb-titlerow"><h1>📺 배움방</h1><span class="eb-titletag">무료 강좌</span></div>';
     h += '<p class="eb-sub">EBS 무료 강좌를 한 번에 모았어요</p>';
 
+    /* 📌 방학콕 입구 (2027-01-02 · 방학 때 이건 꼭 하자!) — 기존 방학콕 화면(BHKK)을 그대로 연다 */
+    h += '<button class="eb-bkcard" type="button" data-eb="bhk" aria-label="방학콕 열기 — 방학 때 이건 꼭 하자">' +
+      '<span class="eb-bk-ic" aria-hidden="true">📌</span>' +
+      '<span class="eb-bk-mid"><b>방학콕 · 방학 때 이건 꼭 하자!</b><span>목표 비중 · 방학 추천 루틴</span></span>' +
+      '<span class="eb-bk-go">열기 ›</span></button>';
+
     /* 강좌 선택 칩 (2열 그리드 · 홀수면 마지막 칩 전체 폭: 윤 6개 = 2×3, 봄 7개 = 2×3 + 1 전체 폭) */
     h += '<div class="eb-chips" role="tablist" aria-label="강좌 선택">';
     for (i = 0; i < list.length; i++) {
@@ -208,8 +214,12 @@
                                       (isPri ? '처음 한 번은 EBS 무료 로그인 후 <b>강좌 홈(학습신청)</b>을 눌러 두면 바로 재생돼요'
                                              : '처음 한 번 EBS 무료 로그인만 해 두면 전체 영상을 볼 수 있어요')) + '</p>';
 
+    /* 📺 겨울방학 세계사 유튜브 (8주) — EBS 무료 강좌 아래 새 섹션 (2027-01-02 · js/world-history.js) */
+    h += '<div id="whYt"></div>';
+
     h += '</div>';
     box.innerHTML = h;
+    if (window.WHYT && WHYT.render) WHYT.render(kid);
   }
 
   function pop() { return false; }
@@ -226,6 +236,7 @@
     else if (a === 'prev') { setPage(S.who || 'k1', (ST[S.who || 'k1'] || { p: 0 }).p - 1); }
     else if (a === 'next') { setPage(S.who || 'k1', (ST[S.who || 'k1'] || { p: 0 }).p + 1); }
     else if (a === 'toggle') { if (S.who) toggle(S.who, selCourse(S.who).key, el.getAttribute('data-id')); }
+    else if (a === 'bhk') { if (window.BHKK && BHKK.open) BHKK.open('ebs'); }   /* 📌 방학콕 (배움방에서 열면 뒤로가기는 배움방으로) */
   });
 
   window.EBS = {

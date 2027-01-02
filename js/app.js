@@ -132,7 +132,8 @@ function normRoot(r) {
   return { k1: normKid(r.k1), k2: normKid(r.k2), coupons: r.coupons || {}, wquizImgs: r.wquizImgs || {},
     vacation: (r.vacation && typeof r.vacation === 'object') ? r.vacation : {},   /* ✨ 슬기로운 겨울방학 — 새 잎 경로만 */
     vocabGame: (r.vocabGame && typeof r.vocabGame === 'object') ? r.vocabGame : {},   /* 🎮 영단어 게임 기록 — 새 잎 경로만 (기존 학습·별 기록은 그대로) */
-    englishSpeaking: (r.englishSpeaking && typeof r.englishSpeaking === 'object') ? r.englishSpeaking : {} };   /* 🎙️ 윤·봄 영어 스피킹 — 새 잎 경로 englishSpeaking/{k1|k2} 읽기만 (기존 기록 그대로) */
+    englishSpeaking: (r.englishSpeaking && typeof r.englishSpeaking === 'object') ? r.englishSpeaking : {},   /* 🎙️ 윤·봄 영어 스피킹 — 새 잎 경로 englishSpeaking/{k1|k2} 읽기만 (기존 기록 그대로) */
+    worldHistoryYt: (r.worldHistoryYt && typeof r.worldHistoryYt === 'object') ? r.worldHistoryYt : {} };   /* 📺 겨울방학 세계사 유튜브 — 새 잎 경로 worldHistoryYt/{k1|k2}/{itemId}만 쓴다 */
 }
 function K() { return S.root[S.who]; }
 function kidOf(id) { return S.root[id]; }

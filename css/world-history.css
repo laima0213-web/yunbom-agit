@@ -1,0 +1,164 @@
+/* ===== 📺 겨울방학 세계사 유튜브 (8주) — 📺 배움방 아래 새 섹션 (2027-01-02 · agit-v76) =====
+   · 윤(민트)·봄(코랄피치) 아이별 파스텔 테마 변수(--kid-*)를 그대로 따른다
+   · 크림 바탕 · 흰 둥근 카드 · 여백 넉넉 · 광택 그라데이션 없음 · Jua 둥근 글씨
+   · 알림창 없이 인라인 토스트(#toast)만 쓴다 */
+.wh-wrap{
+  margin-top:22px;padding-top:16px;
+  border-top:2px dashed var(--kid-line-soft,#F3E9DC);
+  --wh-accent:var(--kid-accent,#5E9E86);
+  --wh-accent-d:var(--kid-accent-d,#3F7A65);
+  --wh-accent-l:var(--kid-accent-l,#E6F4EC);
+  --wh-accent-soft:var(--kid-accent-soft,#F1FAF5);
+  --wh-surface:var(--kid-surface,#FFFDF9);
+  --wh-surface-2:var(--kid-surface-2,#FBF5EC);
+  --wh-line:var(--kid-line,#EFE4D6);
+  --wh-line-soft:var(--kid-line-soft,#F3E9DC);
+  --wh-border-strong:var(--kid-border-strong,#E4D4C2);
+  --wh-chip:var(--kid-chip,#F3EAE3);
+  --wh-ink:var(--kid-ink,#6B4B3A);
+  --wh-ink2:var(--kid-ink2,#8C6A56);
+  --wh-ink3:var(--kid-ink3,#B39B88);
+  --wh-shadow-sm:var(--kid-shadow-sm,0 3px 10px rgba(120,88,58,.08));
+  --wh-glow:var(--kid-glow,rgba(120,88,58,.12));
+}
+
+/* ---------- 머리말 ---------- */
+.wh-head{display:block}
+.wh-titrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wh-title{margin:0;font-family:'Jua',sans-serif;font-weight:400;font-size:21px;line-height:1.2;letter-spacing:-.4px;
+  color:var(--wh-ink);word-break:keep-all}
+.wh-badge{display:inline-flex;align-items:center;font-family:'Jua',sans-serif;font-size:11.5px;line-height:1.2;
+  color:var(--wh-accent-d);background:var(--wh-accent-soft);border:1px solid var(--wh-line);border-radius:999px;
+  padding:4px 9px;white-space:nowrap;margin-top:2px}
+.wh-sub{margin:4px 0 0 2px;font-size:12.5px;line-height:1.45;color:var(--wh-ink2);letter-spacing:-.1px;word-break:keep-all}
+
+/* TV로 크게 보는 법 */
+.wh-tip{margin-top:11px;padding:11px 13px 12px;border-radius:16px;background:var(--wh-accent-soft);
+  border:1.5px dashed var(--wh-line)}
+.wh-tip-t{display:block;font-family:'Jua',sans-serif;font-weight:400;font-size:13px;line-height:1.25;
+  color:var(--wh-accent-d);letter-spacing:-.2px;margin-bottom:4px}
+.wh-tip-b{display:block;font-size:12px;line-height:1.65;color:var(--wh-ink2);letter-spacing:-.1px;word-break:keep-all}
+.wh-tip-b em{font-style:normal;font-family:'Jua',sans-serif;font-size:11.5px;line-height:1.3;
+  color:var(--wh-accent-d);background:var(--wh-surface);border:1px solid var(--wh-line);border-radius:6px;
+  padding:1px 5px;margin:0 1px;white-space:nowrap}
+
+/* 진행률 — 고른 아이(윤/봄) 기준 */
+.wh-prog{display:flex;align-items:center;gap:8px;margin-top:12px}
+.wh-ptxt{font-size:12.5px;color:var(--wh-ink2);white-space:nowrap;letter-spacing:-.1px}
+.wh-ptxt b{font-family:'Jua',sans-serif;font-weight:400;font-size:12.5px;color:var(--wh-accent-d)}
+.wh-bar{flex:1;height:8px;border-radius:999px;background:var(--wh-accent-l);overflow:hidden;min-width:36px}
+.wh-bar i{display:block;height:100%;border-radius:999px;background:var(--wh-accent);transition:width .25s ease}
+.wh-ppct{font-family:'Jua',sans-serif;font-size:11.5px;color:var(--wh-accent-d);white-space:nowrap;min-width:30px;text-align:right}
+
+.wh-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.wh-tools-who{font-size:11.5px;color:var(--wh-ink3);letter-spacing:-.1px}
+.wh-allbtn{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 12px;border-radius:999px;
+  font-family:'Jua',sans-serif;font-size:12px;line-height:1;letter-spacing:-.1px;color:var(--wh-accent-d);
+  background:var(--wh-surface);border:1.5px solid var(--wh-line-soft);box-shadow:var(--wh-shadow-sm)}
+
+/* ---------- 주차 아코디언 ---------- */
+.wh-weeks{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.wh-week{display:block}
+.wh-whead{display:flex;align-items:center;gap:8px;width:100%;min-height:54px;padding:10px 11px 10px 12px;
+  border-radius:16px;text-align:left;background:var(--wh-surface);border:1.5px solid var(--wh-line-soft);
+  box-shadow:var(--wh-shadow-sm);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wh-week.open .wh-whead{background:var(--wh-accent-soft);border-color:var(--wh-border-strong)}
+.wh-wno{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;font-family:'Jua',sans-serif;
+  font-size:12px;line-height:1.15;color:#fff;background:var(--wh-accent-d);border-radius:999px;padding:4px 9px;
+  white-space:nowrap;letter-spacing:-.1px}
+.wh-wno.ex{background:var(--wh-surface);color:var(--wh-accent-d);border:1px solid var(--wh-line)}
+.wh-wmid{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.wh-wera{font-family:'Jua',sans-serif;font-weight:400;font-size:15px;line-height:1.25;letter-spacing:-.2px;
+  color:var(--wh-ink);word-break:keep-all}
+.wh-wdate{font-size:11.5px;line-height:1.3;color:var(--wh-ink3);letter-spacing:-.1px;word-break:keep-all}
+.wh-wcnt{flex:0 0 auto;font-family:'Jua',sans-serif;font-size:12px;line-height:1.2;color:var(--wh-accent-d);
+  background:var(--wh-accent-soft);border:1px solid var(--wh-line-soft);border-radius:999px;padding:3px 8px;white-space:nowrap}
+.wh-week.open .wh-wcnt{background:var(--wh-surface)}
+.wh-wcnt.full{background:var(--wh-accent-d);border-color:var(--wh-accent-d);color:#fff}
+.wh-chev{flex:0 0 auto;font-family:'Jua',sans-serif;font-size:16px;line-height:1;color:var(--wh-ink3);
+  display:inline-block;transition:transform .18s ease}
+.wh-week.open .wh-chev{transform:rotate(180deg)}
+
+.wh-items{display:flex;flex-direction:column;gap:8px;margin-top:8px;padding:0 1px 2px}
+.wh-items[hidden]{display:none!important}
+.wh-glabel{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:5px 2px -1px}
+.wh-glabel b{font-family:'Jua',sans-serif;font-weight:400;font-size:13px;color:var(--wh-accent-d);letter-spacing:-.2px}
+.wh-glabel span{font-size:11.5px;color:var(--wh-ink3);letter-spacing:-.1px}
+
+/* ---------- 영상 카드 ---------- */
+.wh-item{background:var(--wh-surface);border:1.5px solid var(--wh-line-soft);border-radius:16px;
+  padding:11px 11px 12px;box-shadow:0 2px 6px var(--wh-glow)}
+.wh-item.done{background:var(--wh-accent-soft);border-color:var(--wh-line)}
+.wh-itop{display:flex;align-items:flex-start;gap:7px}
+.wh-cb{flex:0 0 auto;width:24px;height:24px;border-radius:8px;border:2px solid var(--wh-border-strong);
+  background:var(--wh-surface);color:#fff;font-family:'Jua',sans-serif;font-size:14px;line-height:1;font-weight:700;
+  display:grid;place-items:center;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wh-item.done .wh-cb{background:var(--wh-accent);border-color:var(--wh-accent)}
+.wh-day{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;height:22px;min-width:24px;
+  padding:0 6px;border-radius:8px;font-family:'Jua',sans-serif;font-size:12px;line-height:1;margin-top:1px;
+  letter-spacing:-.1px}
+.wh-day.tue{background:var(--wh-accent-l);color:var(--wh-accent-d);border:1px solid var(--wh-line)}
+.wh-day.thu{background:var(--wh-chip);color:var(--wh-ink2);border:1px solid var(--wh-line-soft)}
+.wh-ttl{flex:1;min-width:0;margin:2px 0 0;font-family:'Jua',sans-serif;font-weight:400;font-size:14px;line-height:1.34;
+  color:var(--wh-ink);letter-spacing:-.2px;word-break:keep-all;overflow-wrap:anywhere}
+.wh-item.done .wh-ttl{color:var(--wh-ink2)}
+.wh-meta{margin:5px 0 0 31px;font-size:11.5px;line-height:1.4;color:var(--wh-ink3);letter-spacing:-.1px;
+  word-break:keep-all;overflow-wrap:anywhere}
+.wh-note{margin:4px 0 0 31px;font-size:11px;line-height:1.45;color:var(--wh-ink2);letter-spacing:-.1px;
+  background:var(--wh-surface-2);border-radius:8px;padding:4px 8px;word-break:keep-all;overflow-wrap:anywhere}
+
+.wh-act{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:9px 0 0 31px}
+.wh-open{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 13px;border-radius:11px;
+  font-family:'Jua',sans-serif;font-size:13px;line-height:1;letter-spacing:-.1px;white-space:nowrap;text-decoration:none;
+  color:#fff;background:var(--wh-accent-d);border:1.5px solid var(--wh-accent-d);box-shadow:0 2px 6px var(--wh-glow)}
+.wh-open.alt{color:var(--wh-accent-d);background:var(--wh-accent-soft);border-color:var(--wh-line);box-shadow:none}
+.wh-copy{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 11px;border-radius:11px;
+  font-family:'Jua',sans-serif;font-size:12.5px;line-height:1;letter-spacing:-.1px;white-space:nowrap;cursor:pointer;
+  color:var(--wh-ink2);background:var(--wh-surface);border:1.5px solid var(--wh-line-soft);
+  -webkit-tap-highlight-color:transparent}
+.wh-item.done .wh-copy{background:var(--wh-surface)}
+.wh-copy.sm{min-height:32px;padding:0 10px;font-size:12px}
+
+/* 7주차 목 — 안네의 일기부터 바로 보기 보조 링크 */
+.wh-subrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 0 31px;padding-top:8px;
+  border-top:1px dashed var(--wh-line-soft)}
+.wh-sublink{display:inline-block;flex:1 1 auto;min-width:0;font-family:'Jua',sans-serif;font-size:12px;line-height:1.35;
+  color:var(--wh-accent-d);background:var(--wh-accent-soft);border:1.5px solid var(--wh-line);border-radius:10px;
+  padding:7px 10px;text-decoration:none;word-break:keep-all;overflow-wrap:anywhere}
+.wh-item.done .wh-sublink{background:var(--wh-surface)}
+
+.wh-foot{margin:11px 2px 0;font-size:11.5px;line-height:1.55;color:var(--wh-ink3);letter-spacing:-.1px;text-align:center}
+
+/* ---------- 화면 크기 ---------- */
+@media (min-width:768px){
+  .wh-title{font-size:24px}
+  .wh-item{padding:13px 14px 14px}
+}
+@media (max-width:360px){
+  .wh-title{font-size:19px}
+  .wh-sub{font-size:11.5px}
+  .wh-tip{padding:10px 11px 11px}
+  .wh-whead{gap:6px;padding:9px 9px 9px 10px}
+  .wh-wera{font-size:14px}
+  .wh-item{padding:10px 9px 11px}
+  .wh-ttl{font-size:13px}
+  .wh-meta,.wh-note,.wh-act,.wh-subrow{margin-left:0}
+  .wh-open{padding:0 11px;font-size:12.5px}
+  .wh-copy{padding:0 9px;font-size:12px}
+}
+
+/* ---------- 📌 배움방 위 방학콕 입구 카드 (2027-01-02 · 방학 때 이건 꼭 하자!) ---------- */
+.eb-bkcard{display:flex;align-items:center;gap:10px;width:100%;margin-top:11px;padding:10px 11px 10px 10px;
+  border-radius:16px;text-align:left;background:var(--kid-surface,#FFFDF9);
+  border:1.5px solid var(--kid-line,#EFE4D6);box-shadow:var(--kid-shadow-sm,0 3px 10px rgba(120,88,58,.08));
+  cursor:pointer;-webkit-tap-highlight-color:transparent}
+.eb-bkcard:active{transform:scale(.995)}
+.eb-bk-ic{flex:0 0 auto;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:17px;
+  background:var(--kid-accent-soft,#F1FAF5);border:1px solid var(--kid-line-soft,#F3E9DC)}
+.eb-bk-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.eb-bk-mid b{font-family:'Jua',sans-serif;font-weight:400;font-size:14.5px;line-height:1.25;letter-spacing:-.2px;
+  color:var(--kid-ink,#6B4B3A);word-break:keep-all}
+.eb-bk-mid span{font-size:11.5px;line-height:1.3;color:var(--kid-ink3,#B39B88);letter-spacing:-.1px}
+.eb-bk-go{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;font-family:'Jua',sans-serif;
+  font-size:12px;line-height:1;color:var(--kid-accent-d,#3F7A65);background:var(--kid-accent-soft,#F1FAF5);
+  border:1px solid var(--kid-line,#EFE4D6);border-radius:999px;padding:6px 10px;white-space:nowrap}
